@@ -271,7 +271,7 @@ const config = {
       "value": "prisma-client-js"
     },
     "output": {
-      "value": "/Users/devops/livepro/connectionKeys/personalAWS/gptGroup/basecode/phrase-score-insight/backend/generated/prisma",
+      "value": "/Users/anishsuman/Documents/Cohort Project/girlpowertalk/domainanalyzerBackend/generated/prisma",
       "fromEnvVar": null
     },
     "config": {
@@ -285,7 +285,7 @@ const config = {
       }
     ],
     "previewFeatures": [],
-    "sourceFilePath": "/Users/devops/livepro/connectionKeys/personalAWS/gptGroup/basecode/phrase-score-insight/backend/prisma/schema.prisma",
+    "sourceFilePath": "/Users/anishsuman/Documents/Cohort Project/girlpowertalk/domainanalyzerBackend/prisma/schema.prisma",
     "isCustomOutput": true
   },
   "relativeEnvPaths": {
