@@ -311,7 +311,17 @@ router.post('/analyze', authenticateToken, asyncHandler(async (req: Authenticate
     }
 
     // Analyze with AI
-    const result = await aiQueryService.analyzePhrase(phrase, domain.url);
+    // const result = await aiQueryService.analyzePhrase(phrase, domain.url);
+    // Instead, use aiQueryService.query and aiQueryService.scoreResponse
+    const aiQuery = await aiQueryService.query(phrase, 'GPT-4o Mini', domain.url);
+    const scores = await aiQueryService.scoreResponse(phrase, aiQuery.response, 'GPT-4o Mini', domain.url);
+    const result = {
+      model: 'GPT-4o Mini',
+      response: aiQuery.response,
+      latency: 0, // Optionally calculate if needed
+      cost: aiQuery.cost,
+      scores
+    };
 
     // Save the result
     const aiResult = await prisma.aIQueryResult.create({
@@ -409,7 +419,17 @@ router.post('/batch-analyze', authenticateToken, asyncHandler(async (req: Authen
         }
 
         // Analyze with AI
-        const result = await aiQueryService.analyzePhrase(phrase, domain.url);
+        // const result = await aiQueryService.analyzePhrase(phrase, domain.url);
+        // Instead, use aiQueryService.query and aiQueryService.scoreResponse
+        const aiQuery = await aiQueryService.query(phrase, 'GPT-4o Mini', domain.url);
+        const scores = await aiQueryService.scoreResponse(phrase, aiQuery.response, 'GPT-4o Mini', domain.url);
+        const result = {
+          model: 'GPT-4o Mini',
+          response: aiQuery.response,
+          latency: 0, // Optionally calculate if needed
+          cost: aiQuery.cost,
+          scores
+        };
 
         // Save the result
         const aiResult = await prisma.aIQueryResult.create({
@@ -434,7 +454,11 @@ router.post('/batch-analyze', authenticateToken, asyncHandler(async (req: Authen
         });
       } catch (error) {
         console.error(`Error analyzing phrase "${phraseData.phrase}":`, error);
-        errors.push({ phrase: phraseData.phrase, error: error.message });
+        if (error instanceof Error) {
+          errors.push({ phrase: phraseData.phrase, error: error.message });
+        } else {
+          errors.push({ phrase: phraseData.phrase, error: String(error) });
+        }
       }
     }
 
@@ -554,7 +578,7 @@ router.delete('/results/:resultId', authenticateToken, asyncHandler(async (req: 
       return res.status(404).json({ error: 'AI query result not found' });
     }
 
-    if (result.phrase.keyword.domain.userId !== req.user.userId) {
+    if (result.phrase.keyword.domain && result.phrase.keyword.domain.userId !== req.user.userId) {
       return res.status(403).json({ error: 'Access denied' });
     }
 

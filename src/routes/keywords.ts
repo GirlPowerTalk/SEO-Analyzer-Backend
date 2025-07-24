@@ -8,7 +8,8 @@ const router = Router();
 const prisma = new PrismaClient();
 
 // GET /keywords/:domainId - get keywords for a domain
-router.get('/:domainId', authenticateToken, async (req: AuthenticatedRequest, res: Response) => {
+router.get('/:domainId', authenticateToken, async (req: Request, res: Response) => {
+  const authReq = req as AuthenticatedRequest;
   const domainId = Number(req.params.domainId);
   const { versionId } = req.query; // Get versionId from query params
   if (!domainId) { res.status(400).json({ error: 'Domain ID is required' }); return; }
@@ -43,10 +44,10 @@ router.get('/:domainId', authenticateToken, async (req: AuthenticatedRequest, re
     // Get domain for context
     const domain = await prisma.domain.findUnique({
       where: { id: domainId },
-      select: { url: true, context: true }
+      select: { url: true, context: true, userId: true }
     });
 
-    if (!domain || domain.userId !== req.user.userId) {
+    if (!domain || domain.userId !== authReq.user.userId) {
       return res.status(403).json({ error: 'Access denied' });
     }
 

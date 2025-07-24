@@ -87,9 +87,10 @@ router.post('/:domainId', authenticateToken, asyncHandler(async (req: Authentica
     const analysis = {
       domainId: parseInt(domainId),
       competitorList: competitors.join('\n'),
-      analysis: 'Competitor analysis would be generated here',
-      insights: [],
-      recommendations: []
+      competitors: JSON.stringify(competitors),
+      marketInsights: JSON.stringify([]),
+      strategicRecommendations: JSON.stringify([]),
+      competitiveAnalysis: JSON.stringify({}),
     };
 
     // Save the analysis
