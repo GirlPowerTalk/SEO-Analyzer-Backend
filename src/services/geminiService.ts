@@ -290,7 +290,8 @@ export async function crawlAndExtractWithGpt4o(
   domains: string[] | string,
   onProgress?: ProgressCallback,
   customPaths?: string[],
-  priorityUrls?: string[]
+  priorityUrls?: string[],
+  location?: string // Add location param
 ): Promise<ExtractionResult> {
   try {
     // Support both string and array for backward compatibility
@@ -329,6 +330,7 @@ export async function crawlAndExtractWithGpt4o(
     });
 
     // Use GPT-4o for AI analysis
+    const locationContext = location ? `\nLocation: ${location}` : '';
     const analysisPrompt = `Analyze this website content and extract comprehensive business context. Focus on:
 
 1. **Business Overview**: What does this company do? What are their main products/services?
@@ -337,7 +339,7 @@ export async function crawlAndExtractWithGpt4o(
 4. **Brand Positioning**: How do they position themselves in the market?
 5. **Key Differentiators**: What are their competitive advantages?
 6. **Industry Context**: What industry/niche are they in?
-7. **Geographic Focus**: Where do they operate?
+7. **Geographic Focus**: Where do they operate?${locationContext}
 8. **Company Size/Type**: Are they a startup, enterprise, agency, etc.?
 
 Website Content:
@@ -407,10 +409,11 @@ Return a comprehensive analysis that captures the essence of this business for S
   }
 }
 
-export async function generatePhrases(keyword: string, domain?: string, context?: string): Promise<{ phrases: string[], tokenUsage: number }> {
+export async function generatePhrases(keyword: string, domain?: string, context?: string, location?: string): Promise<{ phrases: string[], tokenUsage: number }> {
   try {
     const domainContext = domain ? `\nDomain: ${domain}` : '';
     const businessContext = context ? `\nBusiness Context: ${context}` : '';
+    const locationContext = location ? `\nLocation: ${location}` : '';
     
     const prompt = `Generate 5 high-converting search phrases for the keyword "${keyword}". These should be natural, user-intent focused phrases that people would actually search for.
 
@@ -422,7 +425,7 @@ Requirements:
 - Make them specific and actionable
 - Avoid overly generic phrases
 
-${domainContext}${businessContext}
+${domainContext}${businessContext}${locationContext}
 
 Return ONLY a JSON array of 5 strings, no other text:
 ["phrase 1", "phrase 2", "phrase 3", "phrase 4", "phrase 5"]`;
@@ -454,26 +457,13 @@ Return ONLY a JSON array of 5 strings, no other text:
   }
 }
 
-export class EnhancedApiService {
-  async submitDomainWithProgress(
-    domain: string,
-    onProgress: ProgressCallback
-  ): Promise<ExtractionResult> {
-    return await crawlAndExtractWithGpt4o(domain, onProgress);
-  }
-
-  async getDomain(domainId: number) {
-    // Implementation for getting domain data
-    return { id: domainId, url: 'example.com' };
-  }
-}
-
-export async function generateKeywordsForDomain(domain: string, context: string): Promise<{ keywords: Array<{ term: string, volume: number, difficulty: string, cpc: number }>, tokenUsage: number }> {
+export async function generateKeywordsForDomain(domain: string, context: string, location?: string): Promise<{ keywords: Array<{ term: string, volume: number, difficulty: string, cpc: number }>, tokenUsage: number }> {
   try {
+    const locationContext = location ? `\nLocation: ${location}` : '';
     const prompt = `Generate 20 relevant SEO keywords for this domain and business context. Focus on high-value, searchable terms that would drive qualified traffic.
 
 Domain: ${domain}
-Business Context: ${context}
+Business Context: ${context}${locationContext}
 
 Requirements:
 - Mix of high, medium, and low volume keywords

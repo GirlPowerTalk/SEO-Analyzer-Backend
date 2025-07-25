@@ -65,6 +65,7 @@ router.get('/:domainId', async (req: any, res: Response) => {
     }
     const domain = domainObj?.url || '';
     const context = domainObj?.context || '';
+    const location = domainObj?.location || undefined;
 
     if (!keywords.length) {
       console.log(`No selected keywords found for domain ${domainId}, versionId: ${versionId}`);
@@ -92,7 +93,7 @@ router.get('/:domainId', async (req: any, res: Response) => {
         sendEvent('progress', { message: `Generating high-converting phrases for "${term}" (${i+1}/${keywords.length}) - Analyzing search intent patterns...` });
         
         // Generate phrases using AI, now with domain and context
-        const phrasesResult = await gptService.generatePhrases(term, domain, context);
+        const phrasesResult = await gptService.generatePhrases(term, domain, context, location);
         totalAIQueries += 1; // Count each AI call
         
         phrasesPerKeyword[term] = 0;

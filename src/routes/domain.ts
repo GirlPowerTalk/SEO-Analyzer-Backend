@@ -91,7 +91,7 @@ router.get('/check/:url', authenticateToken, asyncHandler(async (req: Request, r
 // POST /domain - create/find domain, run extraction, and stream progress
 router.post('/', authenticateToken, asyncHandler(async (req: Request, res: Response) => {
   const authReq = req as AuthenticatedRequest;
-  const { url, subdomains, customPaths, priorityUrls, createNewVersion = false, versionName } = req.body;
+  const { url, subdomains, customPaths, priorityUrls, createNewVersion = false, versionName, location } = req.body;
   
   // Validate input before setting SSE headers
   if (!url) {
@@ -145,6 +145,14 @@ router.post('/', authenticateToken, asyncHandler(async (req: Request, res: Respo
         sendErrorAndEnd('Access denied', 'You do not have permission to access this domain');
         return;
       }
+      // Update location if provided and different
+      if (location && location !== domain.location) {
+        await prisma.domain.update({
+          where: { id: domain.id },
+          data: { location }
+        });
+        domain.location = location;
+      }
       if (createNewVersion) {
         // Create new version
         const nextVersion = domain.version + 1;
@@ -174,7 +182,8 @@ router.post('/', authenticateToken, asyncHandler(async (req: Request, res: Respo
         data: { 
           url: domainsToExtract[0],
           version: 1,
-          userId: authReq.user.userId
+          userId: authReq.user.userId,
+          location: location || null
         },
         include: {
           versions: true

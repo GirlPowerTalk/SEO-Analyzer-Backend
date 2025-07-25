@@ -3064,6 +3064,7 @@ export namespace Prisma {
     userId: number | null
     createdAt: Date | null
     updatedAt: Date | null
+    location: string | null
   }
 
   export type DomainMaxAggregateOutputType = {
@@ -3074,6 +3075,7 @@ export namespace Prisma {
     userId: number | null
     createdAt: Date | null
     updatedAt: Date | null
+    location: string | null
   }
 
   export type DomainCountAggregateOutputType = {
@@ -3084,6 +3086,7 @@ export namespace Prisma {
     userId: number
     createdAt: number
     updatedAt: number
+    location: number
     _all: number
   }
 
@@ -3108,6 +3111,7 @@ export namespace Prisma {
     userId?: true
     createdAt?: true
     updatedAt?: true
+    location?: true
   }
 
   export type DomainMaxAggregateInputType = {
@@ -3118,6 +3122,7 @@ export namespace Prisma {
     userId?: true
     createdAt?: true
     updatedAt?: true
+    location?: true
   }
 
   export type DomainCountAggregateInputType = {
@@ -3128,6 +3133,7 @@ export namespace Prisma {
     userId?: true
     createdAt?: true
     updatedAt?: true
+    location?: true
     _all?: true
   }
 
@@ -3225,6 +3231,7 @@ export namespace Prisma {
     userId: number | null
     createdAt: Date
     updatedAt: Date
+    location: string | null
     _count: DomainCountAggregateOutputType | null
     _avg: DomainAvgAggregateOutputType | null
     _sum: DomainSumAggregateOutputType | null
@@ -3254,6 +3261,7 @@ export namespace Prisma {
     userId?: boolean
     createdAt?: boolean
     updatedAt?: boolean
+    location?: boolean
     user?: boolean | Domain$userArgs<ExtArgs>
     crawlResults?: boolean | Domain$crawlResultsArgs<ExtArgs>
     keywords?: boolean | Domain$keywordsArgs<ExtArgs>
@@ -3273,6 +3281,7 @@ export namespace Prisma {
     userId?: boolean
     createdAt?: boolean
     updatedAt?: boolean
+    location?: boolean
     user?: boolean | Domain$userArgs<ExtArgs>
   }, ExtArgs["result"]["domain"]>
 
@@ -3285,9 +3294,10 @@ export namespace Prisma {
     userId?: boolean
     createdAt?: boolean
     updatedAt?: boolean
+    location?: boolean
   }
 
-  export type DomainOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "url" | "context" | "version" | "userId" | "createdAt" | "updatedAt", ExtArgs["result"]["domain"]>
+  export type DomainOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "url" | "context" | "version" | "userId" | "createdAt" | "updatedAt" | "location", ExtArgs["result"]["domain"]>
   export type DomainInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     user?: boolean | Domain$userArgs<ExtArgs>
     crawlResults?: boolean | Domain$crawlResultsArgs<ExtArgs>
@@ -3323,6 +3333,7 @@ export namespace Prisma {
       userId: number | null
       createdAt: Date
       updatedAt: Date
+      location: string | null
     }, ExtArgs["result"]["domain"]>
     composites: {}
   }
@@ -3731,6 +3742,7 @@ export namespace Prisma {
     readonly userId: FieldRef<"Domain", 'Int'>
     readonly createdAt: FieldRef<"Domain", 'DateTime'>
     readonly updatedAt: FieldRef<"Domain", 'DateTime'>
+    readonly location: FieldRef<"Domain", 'String'>
   }
     
 
@@ -14426,7 +14438,8 @@ export namespace Prisma {
     version: 'version',
     userId: 'userId',
     createdAt: 'createdAt',
-    updatedAt: 'updatedAt'
+    updatedAt: 'updatedAt',
+    location: 'location'
   };
 
   export type DomainScalarFieldEnum = (typeof DomainScalarFieldEnum)[keyof typeof DomainScalarFieldEnum]
@@ -14763,6 +14776,7 @@ export namespace Prisma {
     userId?: IntNullableFilter<"Domain"> | number | null
     createdAt?: DateTimeFilter<"Domain"> | Date | string
     updatedAt?: DateTimeFilter<"Domain"> | Date | string
+    location?: StringNullableFilter<"Domain"> | string | null
     user?: XOR<UserNullableRelationFilter, UserWhereInput> | null
     crawlResults?: CrawlResultListRelationFilter
     keywords?: KeywordListRelationFilter
@@ -14781,6 +14795,7 @@ export namespace Prisma {
     userId?: SortOrderInput | SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
+    location?: SortOrderInput | SortOrder
     user?: UserOrderByWithRelationInput
     crawlResults?: CrawlResultOrderByRelationAggregateInput
     keywords?: KeywordOrderByRelationAggregateInput
@@ -14802,6 +14817,7 @@ export namespace Prisma {
     userId?: IntNullableFilter<"Domain"> | number | null
     createdAt?: DateTimeFilter<"Domain"> | Date | string
     updatedAt?: DateTimeFilter<"Domain"> | Date | string
+    location?: StringNullableFilter<"Domain"> | string | null
     user?: XOR<UserNullableRelationFilter, UserWhereInput> | null
     crawlResults?: CrawlResultListRelationFilter
     keywords?: KeywordListRelationFilter
@@ -14820,6 +14836,7 @@ export namespace Prisma {
     userId?: SortOrderInput | SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
+    location?: SortOrderInput | SortOrder
     _count?: DomainCountOrderByAggregateInput
     _avg?: DomainAvgOrderByAggregateInput
     _max?: DomainMaxOrderByAggregateInput
@@ -14838,6 +14855,7 @@ export namespace Prisma {
     userId?: IntNullableWithAggregatesFilter<"Domain"> | number | null
     createdAt?: DateTimeWithAggregatesFilter<"Domain"> | Date | string
     updatedAt?: DateTimeWithAggregatesFilter<"Domain"> | Date | string
+    location?: StringNullableWithAggregatesFilter<"Domain"> | string | null
   }
 
   export type DomainVersionWhereInput = {
@@ -15633,6 +15651,7 @@ export namespace Prisma {
     version?: number
     createdAt?: Date | string
     updatedAt?: Date | string
+    location?: string | null
     user?: UserCreateNestedOneWithoutDomainsInput
     crawlResults?: CrawlResultCreateNestedManyWithoutDomainInput
     keywords?: KeywordCreateNestedManyWithoutDomainInput
@@ -15651,6 +15670,7 @@ export namespace Prisma {
     userId?: number | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    location?: string | null
     crawlResults?: CrawlResultUncheckedCreateNestedManyWithoutDomainInput
     keywords?: KeywordUncheckedCreateNestedManyWithoutDomainInput
     dashboardAnalyses?: DashboardAnalysisUncheckedCreateNestedManyWithoutDomainInput
@@ -15666,6 +15686,7 @@ export namespace Prisma {
     version?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    location?: NullableStringFieldUpdateOperationsInput | string | null
     user?: UserUpdateOneWithoutDomainsNestedInput
     crawlResults?: CrawlResultUpdateManyWithoutDomainNestedInput
     keywords?: KeywordUpdateManyWithoutDomainNestedInput
@@ -15684,6 +15705,7 @@ export namespace Prisma {
     userId?: NullableIntFieldUpdateOperationsInput | number | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    location?: NullableStringFieldUpdateOperationsInput | string | null
     crawlResults?: CrawlResultUncheckedUpdateManyWithoutDomainNestedInput
     keywords?: KeywordUncheckedUpdateManyWithoutDomainNestedInput
     dashboardAnalyses?: DashboardAnalysisUncheckedUpdateManyWithoutDomainNestedInput
@@ -15701,6 +15723,7 @@ export namespace Prisma {
     userId?: number | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    location?: string | null
   }
 
   export type DomainUpdateManyMutationInput = {
@@ -15709,6 +15732,7 @@ export namespace Prisma {
     version?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    location?: NullableStringFieldUpdateOperationsInput | string | null
   }
 
   export type DomainUncheckedUpdateManyInput = {
@@ -15719,6 +15743,7 @@ export namespace Prisma {
     userId?: NullableIntFieldUpdateOperationsInput | number | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    location?: NullableStringFieldUpdateOperationsInput | string | null
   }
 
   export type DomainVersionCreateInput = {
@@ -16708,6 +16733,7 @@ export namespace Prisma {
     userId?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
+    location?: SortOrder
   }
 
   export type DomainAvgOrderByAggregateInput = {
@@ -16724,6 +16750,7 @@ export namespace Prisma {
     userId?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
+    location?: SortOrder
   }
 
   export type DomainMinOrderByAggregateInput = {
@@ -16734,6 +16761,7 @@ export namespace Prisma {
     userId?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
+    location?: SortOrder
   }
 
   export type DomainSumOrderByAggregateInput = {
@@ -18590,6 +18618,7 @@ export namespace Prisma {
     version?: number
     createdAt?: Date | string
     updatedAt?: Date | string
+    location?: string | null
     crawlResults?: CrawlResultCreateNestedManyWithoutDomainInput
     keywords?: KeywordCreateNestedManyWithoutDomainInput
     dashboardAnalyses?: DashboardAnalysisCreateNestedManyWithoutDomainInput
@@ -18606,6 +18635,7 @@ export namespace Prisma {
     version?: number
     createdAt?: Date | string
     updatedAt?: Date | string
+    location?: string | null
     crawlResults?: CrawlResultUncheckedCreateNestedManyWithoutDomainInput
     keywords?: KeywordUncheckedCreateNestedManyWithoutDomainInput
     dashboardAnalyses?: DashboardAnalysisUncheckedCreateNestedManyWithoutDomainInput
@@ -18652,6 +18682,7 @@ export namespace Prisma {
     userId?: IntNullableFilter<"Domain"> | number | null
     createdAt?: DateTimeFilter<"Domain"> | Date | string
     updatedAt?: DateTimeFilter<"Domain"> | Date | string
+    location?: StringNullableFilter<"Domain"> | string | null
   }
 
   export type UserCreateWithoutDomainsInput = {
@@ -19152,6 +19183,7 @@ export namespace Prisma {
     version?: number
     createdAt?: Date | string
     updatedAt?: Date | string
+    location?: string | null
     user?: UserCreateNestedOneWithoutDomainsInput
     crawlResults?: CrawlResultCreateNestedManyWithoutDomainInput
     keywords?: KeywordCreateNestedManyWithoutDomainInput
@@ -19169,6 +19201,7 @@ export namespace Prisma {
     userId?: number | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    location?: string | null
     crawlResults?: CrawlResultUncheckedCreateNestedManyWithoutDomainInput
     keywords?: KeywordUncheckedCreateNestedManyWithoutDomainInput
     dashboardAnalyses?: DashboardAnalysisUncheckedCreateNestedManyWithoutDomainInput
@@ -19389,6 +19422,7 @@ export namespace Prisma {
     version?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    location?: NullableStringFieldUpdateOperationsInput | string | null
     user?: UserUpdateOneWithoutDomainsNestedInput
     crawlResults?: CrawlResultUpdateManyWithoutDomainNestedInput
     keywords?: KeywordUpdateManyWithoutDomainNestedInput
@@ -19406,6 +19440,7 @@ export namespace Prisma {
     userId?: NullableIntFieldUpdateOperationsInput | number | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    location?: NullableStringFieldUpdateOperationsInput | string | null
     crawlResults?: CrawlResultUncheckedUpdateManyWithoutDomainNestedInput
     keywords?: KeywordUncheckedUpdateManyWithoutDomainNestedInput
     dashboardAnalyses?: DashboardAnalysisUncheckedUpdateManyWithoutDomainNestedInput
@@ -19516,6 +19551,7 @@ export namespace Prisma {
     version?: number
     createdAt?: Date | string
     updatedAt?: Date | string
+    location?: string | null
     user?: UserCreateNestedOneWithoutDomainsInput
     keywords?: KeywordCreateNestedManyWithoutDomainInput
     dashboardAnalyses?: DashboardAnalysisCreateNestedManyWithoutDomainInput
@@ -19533,6 +19569,7 @@ export namespace Prisma {
     userId?: number | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    location?: string | null
     keywords?: KeywordUncheckedCreateNestedManyWithoutDomainInput
     dashboardAnalyses?: DashboardAnalysisUncheckedCreateNestedManyWithoutDomainInput
     competitorAnalyses?: CompetitorAnalysisUncheckedCreateNestedManyWithoutDomainInput
@@ -19595,6 +19632,7 @@ export namespace Prisma {
     version?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    location?: NullableStringFieldUpdateOperationsInput | string | null
     user?: UserUpdateOneWithoutDomainsNestedInput
     keywords?: KeywordUpdateManyWithoutDomainNestedInput
     dashboardAnalyses?: DashboardAnalysisUpdateManyWithoutDomainNestedInput
@@ -19612,6 +19650,7 @@ export namespace Prisma {
     userId?: NullableIntFieldUpdateOperationsInput | number | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    location?: NullableStringFieldUpdateOperationsInput | string | null
     keywords?: KeywordUncheckedUpdateManyWithoutDomainNestedInput
     dashboardAnalyses?: DashboardAnalysisUncheckedUpdateManyWithoutDomainNestedInput
     competitorAnalyses?: CompetitorAnalysisUncheckedUpdateManyWithoutDomainNestedInput
@@ -19664,6 +19703,7 @@ export namespace Prisma {
     version?: number
     createdAt?: Date | string
     updatedAt?: Date | string
+    location?: string | null
     user?: UserCreateNestedOneWithoutDomainsInput
     crawlResults?: CrawlResultCreateNestedManyWithoutDomainInput
     dashboardAnalyses?: DashboardAnalysisCreateNestedManyWithoutDomainInput
@@ -19681,6 +19721,7 @@ export namespace Prisma {
     userId?: number | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    location?: string | null
     crawlResults?: CrawlResultUncheckedCreateNestedManyWithoutDomainInput
     dashboardAnalyses?: DashboardAnalysisUncheckedCreateNestedManyWithoutDomainInput
     competitorAnalyses?: CompetitorAnalysisUncheckedCreateNestedManyWithoutDomainInput
@@ -19768,6 +19809,7 @@ export namespace Prisma {
     version?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    location?: NullableStringFieldUpdateOperationsInput | string | null
     user?: UserUpdateOneWithoutDomainsNestedInput
     crawlResults?: CrawlResultUpdateManyWithoutDomainNestedInput
     dashboardAnalyses?: DashboardAnalysisUpdateManyWithoutDomainNestedInput
@@ -19785,6 +19827,7 @@ export namespace Prisma {
     userId?: NullableIntFieldUpdateOperationsInput | number | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    location?: NullableStringFieldUpdateOperationsInput | string | null
     crawlResults?: CrawlResultUncheckedUpdateManyWithoutDomainNestedInput
     dashboardAnalyses?: DashboardAnalysisUncheckedUpdateManyWithoutDomainNestedInput
     competitorAnalyses?: CompetitorAnalysisUncheckedUpdateManyWithoutDomainNestedInput
@@ -20047,6 +20090,7 @@ export namespace Prisma {
     version?: number
     createdAt?: Date | string
     updatedAt?: Date | string
+    location?: string | null
     user?: UserCreateNestedOneWithoutDomainsInput
     crawlResults?: CrawlResultCreateNestedManyWithoutDomainInput
     keywords?: KeywordCreateNestedManyWithoutDomainInput
@@ -20064,6 +20108,7 @@ export namespace Prisma {
     userId?: number | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    location?: string | null
     crawlResults?: CrawlResultUncheckedCreateNestedManyWithoutDomainInput
     keywords?: KeywordUncheckedCreateNestedManyWithoutDomainInput
     competitorAnalyses?: CompetitorAnalysisUncheckedCreateNestedManyWithoutDomainInput
@@ -20126,6 +20171,7 @@ export namespace Prisma {
     version?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    location?: NullableStringFieldUpdateOperationsInput | string | null
     user?: UserUpdateOneWithoutDomainsNestedInput
     crawlResults?: CrawlResultUpdateManyWithoutDomainNestedInput
     keywords?: KeywordUpdateManyWithoutDomainNestedInput
@@ -20143,6 +20189,7 @@ export namespace Prisma {
     userId?: NullableIntFieldUpdateOperationsInput | number | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    location?: NullableStringFieldUpdateOperationsInput | string | null
     crawlResults?: CrawlResultUncheckedUpdateManyWithoutDomainNestedInput
     keywords?: KeywordUncheckedUpdateManyWithoutDomainNestedInput
     competitorAnalyses?: CompetitorAnalysisUncheckedUpdateManyWithoutDomainNestedInput
@@ -20195,6 +20242,7 @@ export namespace Prisma {
     version?: number
     createdAt?: Date | string
     updatedAt?: Date | string
+    location?: string | null
     user?: UserCreateNestedOneWithoutDomainsInput
     crawlResults?: CrawlResultCreateNestedManyWithoutDomainInput
     keywords?: KeywordCreateNestedManyWithoutDomainInput
@@ -20212,6 +20260,7 @@ export namespace Prisma {
     userId?: number | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    location?: string | null
     crawlResults?: CrawlResultUncheckedCreateNestedManyWithoutDomainInput
     keywords?: KeywordUncheckedCreateNestedManyWithoutDomainInput
     dashboardAnalyses?: DashboardAnalysisUncheckedCreateNestedManyWithoutDomainInput
@@ -20274,6 +20323,7 @@ export namespace Prisma {
     version?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    location?: NullableStringFieldUpdateOperationsInput | string | null
     user?: UserUpdateOneWithoutDomainsNestedInput
     crawlResults?: CrawlResultUpdateManyWithoutDomainNestedInput
     keywords?: KeywordUpdateManyWithoutDomainNestedInput
@@ -20291,6 +20341,7 @@ export namespace Prisma {
     userId?: NullableIntFieldUpdateOperationsInput | number | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    location?: NullableStringFieldUpdateOperationsInput | string | null
     crawlResults?: CrawlResultUncheckedUpdateManyWithoutDomainNestedInput
     keywords?: KeywordUncheckedUpdateManyWithoutDomainNestedInput
     dashboardAnalyses?: DashboardAnalysisUncheckedUpdateManyWithoutDomainNestedInput
@@ -20343,6 +20394,7 @@ export namespace Prisma {
     version?: number
     createdAt?: Date | string
     updatedAt?: Date | string
+    location?: string | null
     user?: UserCreateNestedOneWithoutDomainsInput
     crawlResults?: CrawlResultCreateNestedManyWithoutDomainInput
     keywords?: KeywordCreateNestedManyWithoutDomainInput
@@ -20360,6 +20412,7 @@ export namespace Prisma {
     userId?: number | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    location?: string | null
     crawlResults?: CrawlResultUncheckedCreateNestedManyWithoutDomainInput
     keywords?: KeywordUncheckedCreateNestedManyWithoutDomainInput
     dashboardAnalyses?: DashboardAnalysisUncheckedCreateNestedManyWithoutDomainInput
@@ -20422,6 +20475,7 @@ export namespace Prisma {
     version?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    location?: NullableStringFieldUpdateOperationsInput | string | null
     user?: UserUpdateOneWithoutDomainsNestedInput
     crawlResults?: CrawlResultUpdateManyWithoutDomainNestedInput
     keywords?: KeywordUpdateManyWithoutDomainNestedInput
@@ -20439,6 +20493,7 @@ export namespace Prisma {
     userId?: NullableIntFieldUpdateOperationsInput | number | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    location?: NullableStringFieldUpdateOperationsInput | string | null
     crawlResults?: CrawlResultUncheckedUpdateManyWithoutDomainNestedInput
     keywords?: KeywordUncheckedUpdateManyWithoutDomainNestedInput
     dashboardAnalyses?: DashboardAnalysisUncheckedUpdateManyWithoutDomainNestedInput
@@ -20491,6 +20546,7 @@ export namespace Prisma {
     version?: number
     createdAt?: Date | string
     updatedAt?: Date | string
+    location?: string | null
     user?: UserCreateNestedOneWithoutDomainsInput
     crawlResults?: CrawlResultCreateNestedManyWithoutDomainInput
     keywords?: KeywordCreateNestedManyWithoutDomainInput
@@ -20508,6 +20564,7 @@ export namespace Prisma {
     userId?: number | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    location?: string | null
     crawlResults?: CrawlResultUncheckedCreateNestedManyWithoutDomainInput
     keywords?: KeywordUncheckedCreateNestedManyWithoutDomainInput
     dashboardAnalyses?: DashboardAnalysisUncheckedCreateNestedManyWithoutDomainInput
@@ -20570,6 +20627,7 @@ export namespace Prisma {
     version?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    location?: NullableStringFieldUpdateOperationsInput | string | null
     user?: UserUpdateOneWithoutDomainsNestedInput
     crawlResults?: CrawlResultUpdateManyWithoutDomainNestedInput
     keywords?: KeywordUpdateManyWithoutDomainNestedInput
@@ -20587,6 +20645,7 @@ export namespace Prisma {
     userId?: NullableIntFieldUpdateOperationsInput | number | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    location?: NullableStringFieldUpdateOperationsInput | string | null
     crawlResults?: CrawlResultUncheckedUpdateManyWithoutDomainNestedInput
     keywords?: KeywordUncheckedUpdateManyWithoutDomainNestedInput
     dashboardAnalyses?: DashboardAnalysisUncheckedUpdateManyWithoutDomainNestedInput
@@ -20640,6 +20699,7 @@ export namespace Prisma {
     version?: number
     createdAt?: Date | string
     updatedAt?: Date | string
+    location?: string | null
   }
 
   export type DomainUpdateWithoutUserInput = {
@@ -20648,6 +20708,7 @@ export namespace Prisma {
     version?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    location?: NullableStringFieldUpdateOperationsInput | string | null
     crawlResults?: CrawlResultUpdateManyWithoutDomainNestedInput
     keywords?: KeywordUpdateManyWithoutDomainNestedInput
     dashboardAnalyses?: DashboardAnalysisUpdateManyWithoutDomainNestedInput
@@ -20664,6 +20725,7 @@ export namespace Prisma {
     version?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    location?: NullableStringFieldUpdateOperationsInput | string | null
     crawlResults?: CrawlResultUncheckedUpdateManyWithoutDomainNestedInput
     keywords?: KeywordUncheckedUpdateManyWithoutDomainNestedInput
     dashboardAnalyses?: DashboardAnalysisUncheckedUpdateManyWithoutDomainNestedInput
@@ -20680,6 +20742,7 @@ export namespace Prisma {
     version?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    location?: NullableStringFieldUpdateOperationsInput | string | null
   }
 
   export type CrawlResultCreateManyDomainInput = {
