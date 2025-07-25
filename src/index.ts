@@ -23,6 +23,7 @@ const allowedOrigins = [
   'http://localhost:3000',
   'http://localhost:5173',
   'http://localhost:4173',
+  'https://aichecker.blueoceanglobaltech.com',
   'https://phrase-score-insight-lxkj.vercel.app',
   'https://domainanalyzer-rosy.vercel.app'
 ];
