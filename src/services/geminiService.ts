@@ -163,27 +163,21 @@ async function crawlWebsiteWithProgress(
 
   let progressIncrement = 50 / Math.max(1, queue.length);
 
-  while (queue.length > 0 && visited.size < maxPages) {
-    const url = queue.shift();
-    if (!url || visited.has(url)) continue;
-
+  // Helper function to crawl a single page
+  async function crawlSinglePage(url: string) {
+    if (!url || visited.has(url)) return;
     try {
       console.log(`Crawling: ${url}`); // Debug log
-      
       const response = await axios.get(url, {
         timeout: 10000,
         headers: {
           'User-Agent': 'Mozilla/5.0 (compatible; SEO-Analyzer/1.0)',
         }
       });
-      
       visited.add(url);
       discoveredUrls.push(url);
       stats.pagesScanned = visited.size;
-      
       const $ = cheerio.load(response.data);
-
-      // ENHANCED: More comprehensive content extraction
       const contentSelectors = [
         'p', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6',
         'article', 'section', '.content', '.main',
@@ -199,8 +193,6 @@ async function crawlWebsiteWithProgress(
         '.benefits', '.advantages', '.process',
         '.portfolio', '.projects', '.work'
       ];
-
-      // Extract content
       contentSelectors.forEach(selector => {
         $(selector).each((_, element) => {
           const text = $(element).text().trim();
@@ -209,8 +201,6 @@ async function crawlWebsiteWithProgress(
           }
         });
       });
-
-      // Extract metadata
       const title = $('title').text().trim();
       const description = $('meta[name="description"]').attr('content');
       const keywords = $('meta[name="keywords"]').attr('content');
@@ -219,8 +209,6 @@ async function crawlWebsiteWithProgress(
       const ogType = $('meta[property="og:type"]').attr('content');
       const twitterTitle = $('meta[name="twitter:title"]').attr('content');
       const twitterDescription = $('meta[name="twitter:description"]').attr('content');
-      
-      // Extract schema.org structured data
       const schemaScripts = $('script[type="application/ld+json"]');
       schemaScripts.each((_, script) => {
         try {
@@ -232,11 +220,7 @@ async function crawlWebsiteWithProgress(
           // Ignore invalid JSON
         }
       });
-      
-      // Add URL context for better analysis
       contentBlocks.push(`Page URL: ${url}`);
-      
-      // Add all meta information
       if (title) contentBlocks.push(`Page Title: ${title}`);
       if (description) contentBlocks.push(`Meta Description: ${description}`);
       if (keywords) contentBlocks.push(`Meta Keywords: ${keywords}`);
@@ -245,27 +229,16 @@ async function crawlWebsiteWithProgress(
       if (ogType) contentBlocks.push(`Open Graph Type: ${ogType}`);
       if (twitterTitle) contentBlocks.push(`Twitter Title: ${twitterTitle}`);
       if (twitterDescription) contentBlocks.push(`Twitter Description: ${twitterDescription}`);
-
-      // Extract navigation and footer content
       const nav = $('nav, .nav, .navigation, .menu, .navbar').text().trim();
       if (nav.length > 10) contentBlocks.push(`Navigation: ${nav}`);
-
       const footer = $('footer, .footer, .site-footer').text().trim();
       if (footer.length > 10) contentBlocks.push(`Footer: ${footer}`);
-
-      // Extract contact information
       const contactInfo = $('.contact, .contact-info, .address, .phone, .email').text().trim();
       if (contactInfo.length > 10) contentBlocks.push(`Contact Info: ${contactInfo}`);
-
-      // Extract business information
       const businessInfo = $('.about, .company, .business, .mission, .vision, .values').text().trim();
       if (businessInfo.length > 10) contentBlocks.push(`Business Info: ${businessInfo}`);
-
-      // Extract services/products
       const services = $('.services, .products, .offerings, .solutions').text().trim();
       if (services.length > 10) contentBlocks.push(`Services: ${services}`);
-
-      // Update progress
       stats.contentBlocks = contentBlocks.length;
       onProgress?.({
         phase: 'content',
@@ -273,14 +246,51 @@ async function crawlWebsiteWithProgress(
         progress: 20 + (visited.size / maxPages) * 30,
         stats
       });
-
-      // Add delay to be respectful
-      await delay(500);
-
+      // --- Link Discovery ---
+      // Only add new links if we haven't hit maxPages yet
+      if (visited.size < maxPages) {
+        const pageDomain = (() => {
+          try {
+            return new URL(url).hostname.replace(/^www\./, '');
+          } catch { return null; }
+        })();
+        $('a[href]').each((_, el) => {
+          const href = $(el).attr('href');
+          if (!href) return;
+          let fullUrl = '';
+          if (href.startsWith('http')) {
+            try {
+              const linkDomain = new URL(href).hostname.replace(/^www\./, '');
+              if (linkDomain === pageDomain) fullUrl = href;
+            } catch { /* ignore invalid URLs */ }
+          } else if (href.startsWith('/')) {
+            fullUrl = `https://${pageDomain}${href}`;
+          }
+          // Only add if not visited, not already queued, and within maxPages
+          if (fullUrl && !visited.has(fullUrl) && !queue.includes(fullUrl) && (queue.length + visited.size) < maxPages) {
+            queue.push(fullUrl);
+          }
+        });
+      }
+      await delay(50);
     } catch (error) {
       console.warn(`Failed to crawl ${url}:`, error);
       // Continue with other URLs
     }
+  }
+
+  // Parallel crawling with concurrency limit
+  const CONCURRENCY = 3;
+  while (queue.length > 0 && visited.size < maxPages) {
+    const batch: string[] = [];
+    while (batch.length < CONCURRENCY && queue.length > 0 && visited.size + batch.length < maxPages) {
+      const nextUrl = queue.shift();
+      if (nextUrl && !visited.has(nextUrl)) {
+        batch.push(nextUrl);
+      }
+    }
+    if (batch.length === 0) break;
+    await Promise.all(batch.map(url => crawlSinglePage(url)));
   }
 
   return { contentBlocks, urls: discoveredUrls };
@@ -331,6 +341,8 @@ export async function crawlAndExtractWithGpt4o(
 
     // Use GPT-4o for AI analysis
     const locationContext = location ? `\nLocation: ${location}` : '';
+    // Deduplicate and limit content blocks
+    const uniqueBlocks = Array.from(new Set(allContentBlocks)).slice(0, 20);
     const analysisPrompt = `Analyze this website content and extract comprehensive business context. Focus on:
 
 1. **Business Overview**: What does this company do? What are their main products/services?
@@ -343,7 +355,7 @@ export async function crawlAndExtractWithGpt4o(
 8. **Company Size/Type**: Are they a startup, enterprise, agency, etc.?
 
 Website Content:
-${allContentBlocks.slice(0, 50).join('\n\n')}
+${uniqueBlocks.join('\n\n')}
 
 Return a comprehensive analysis that captures the essence of this business for SEO and marketing purposes. Be specific and detailed.`;
 
