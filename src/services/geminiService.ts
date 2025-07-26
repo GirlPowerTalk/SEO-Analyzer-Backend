@@ -485,10 +485,13 @@ Requirements:
 - Include long-tail variations
 - Consider the business type and industry
 
-For each keyword, provide realistic SEO metrics:
-- Volume: Monthly search volume (100-50000)
-- Difficulty: SEO competition level (Low/Medium/High)
-- CPC: Cost per click for PPC (0.50-15.00)
+For each keyword, provide realistic SEO metrics based on real-world data:
+- Volume: Monthly search volume (100-50000) - be realistic based on term length and specificity
+- Difficulty: SEO competition level (Low/Medium/High) based on:
+  * Low: 100-1,000 searches, niche terms, long-tail phrases, local terms
+  * Medium: 1,000-10,000 searches, industry terms, moderate competition
+  * High: 10,000+ searches, broad terms, major brand competition
+- CPC: Cost per click for PPC (0.50-15.00) - higher for commercial intent
 
 Return ONLY a JSON array of objects with this exact structure:
 [
@@ -503,7 +506,7 @@ Return ONLY a JSON array of objects with this exact structure:
     const completion = await openai.chat.completions.create({
       model: 'gpt-4o-mini',
       messages: [
-        { role: 'system', content: 'You are an expert SEO specialist who generates high-value keywords with realistic metrics.' },
+        { role: 'system', content: 'You are an expert SEO specialist who generates high-value keywords with realistic metrics based on real-world search data and competition analysis.' },
         { role: 'user', content: prompt }
       ],
       max_tokens: 2000,
@@ -521,14 +524,32 @@ Return ONLY a JSON array of objects with this exact structure:
       if (!Array.isArray(keywords)) {
         throw new Error('Response is not an array');
       }
-      // Validate and normalize each keyword
+      // Validate and normalize each keyword with improved difficulty logic
       return {
-        keywords: keywords.map((kw: any) => ({
-          term: String(kw.term || '').trim(),
-          volume: Math.max(100, Math.min(50000, Number(kw.volume) || 1000)),
-          difficulty: ['Low', 'Medium', 'High'].includes(kw.difficulty) ? kw.difficulty : 'Medium',
-          cpc: Math.max(0.50, Math.min(15.00, Number(kw.cpc) || 2.50))
-        })).filter(kw => kw.term.length > 0),
+        keywords: keywords.map((kw: any) => {
+          const term = String(kw.term || '').trim();
+          const volume = Math.max(100, Math.min(50000, Number(kw.volume) || 1000));
+          
+          // Improved difficulty calculation based on volume and term characteristics
+          let difficulty = kw.difficulty;
+          if (!['Low', 'Medium', 'High'].includes(difficulty)) {
+            if (volume <= 1000) difficulty = 'Low';
+            else if (volume <= 10000) difficulty = 'Medium';
+            else difficulty = 'High';
+          }
+          
+          // Adjust CPC based on difficulty and commercial intent
+          let cpc = Math.max(0.50, Math.min(15.00, Number(kw.cpc) || 2.50));
+          if (difficulty === 'High') cpc = Math.max(cpc, 3.00);
+          if (difficulty === 'Low') cpc = Math.min(cpc, 5.00);
+          
+          return {
+            term,
+            volume,
+            difficulty,
+            cpc: Math.round(cpc * 100) / 100 // Round to 2 decimal places
+          };
+        }).filter(kw => kw.term.length > 0),
         tokenUsage: completion.usage?.total_tokens || 0
       };
     } catch (parseError) {
@@ -542,29 +563,63 @@ Return ONLY a JSON array of objects with this exact structure:
 }
 
 function generateDomainFallbackKeywords(domain: string, context: string): Array<{ term: string, volume: number, difficulty: string, cpc: number }> {
-  // Fallback keyword generation when AI fails
+  // Enhanced fallback keyword generation with better difficulty distribution
   const domainName = domain.replace(/^www\./, '').replace(/\./g, ' ');
   const words = domainName.split(' ').filter(word => word.length > 2);
   
   const baseKeywords = [
-    ...words,
+    // Low difficulty keywords (long-tail, specific)
+    ...words.map(word => `${word} services near me`),
+    ...words.map(word => `${word} company reviews`),
+    ...words.map(word => `${word} pricing 2024`),
+    ...words.map(word => `${word} contact information`),
+    ...words.map(word => `${word} about us`),
+    
+    // Medium difficulty keywords (industry terms)
     ...words.map(word => `${word} services`),
     ...words.map(word => `${word} company`),
     ...words.map(word => `best ${word}`),
+    ...words.map(word => `${word} solutions`),
+    ...words.map(word => `${word} experts`),
+    
+    // High difficulty keywords (broad terms)
+    ...words,
     ...words.map(word => `${word} near me`),
     ...words.map(word => `${word} reviews`),
     ...words.map(word => `${word} pricing`),
-    ...words.map(word => `${word} contact`),
-    ...words.map(word => `${word} about`),
-    ...words.map(word => `${word} solutions`)
+    ...words.map(word => `${word} contact`)
   ];
 
-  return baseKeywords.slice(0, 20).map((term, index) => ({
-    term: term.toLowerCase(),
-    volume: Math.max(100, 1000 - (index * 50)),
-    difficulty: index < 5 ? 'High' : index < 10 ? 'Medium' : 'Low',
-    cpc: Math.max(0.50, 5.00 - (index * 0.25))
-  }));
+  return baseKeywords.slice(0, 20).map((term, index) => {
+    // Distribute difficulty levels more realistically
+    let difficulty: string;
+    let volume: number;
+    let cpc: number;
+    
+    if (index < 7) {
+      // Low difficulty: long-tail, specific terms
+      difficulty = 'Low';
+      volume = Math.max(100, 500 - (index * 50));
+      cpc = Math.max(0.50, 2.00 - (index * 0.15));
+    } else if (index < 14) {
+      // Medium difficulty: industry terms
+      difficulty = 'Medium';
+      volume = Math.max(1000, 5000 - ((index - 7) * 300));
+      cpc = Math.max(1.50, 4.00 - ((index - 7) * 0.25));
+    } else {
+      // High difficulty: broad terms
+      difficulty = 'High';
+      volume = Math.max(5000, 15000 - ((index - 14) * 500));
+      cpc = Math.max(3.00, 8.00 - ((index - 14) * 0.5));
+    }
+    
+    return {
+      term: term.toLowerCase(),
+      volume,
+      difficulty,
+      cpc: Math.round(cpc * 100) / 100
+    };
+  });
 }
 
 // Export the service for backward compatibility
