@@ -44,7 +44,7 @@ router.get('/:domainId', authenticateToken, async (req: Request, res: Response) 
     // Get domain for context
     const domain = await prisma.domain.findUnique({
       where: { id: domainId },
-      select: { url: true, context: true, userId: true }
+      select: { url: true, context: true, userId: true, location: true }
     });
 
     if (!domain || domain.userId !== authReq.user.userId) {
@@ -55,12 +55,12 @@ router.get('/:domainId', authenticateToken, async (req: Request, res: Response) 
     let context = domain.context;
     if (!context) {
       // Use GPT-4o Mini to extract context if not present
-      const extraction = await crawlAndExtractWithGpt4o(domain.url);
+      const extraction = await crawlAndExtractWithGpt4o(domain.url, undefined, undefined, undefined, domain.location || undefined);
       context = extraction.extractedContext;
       await prisma.domain.update({ where: { id: domainId }, data: { context } });
     }
     
-    const gptKeywords = await gptService.generateKeywordsForDomain(domain.url, context);
+    const gptKeywords = await gptService.generateKeywordsForDomain(domain.url, context, domain.location || undefined);
     
     // Save keywords to database with version support
     const savedKeywords = await Promise.all(

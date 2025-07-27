@@ -136,7 +136,8 @@ exports.Prisma.DomainScalarFieldEnum = {
   version: 'version',
   userId: 'userId',
   createdAt: 'createdAt',
-  updatedAt: 'updatedAt'
+  updatedAt: 'updatedAt',
+  location: 'location'
 };
 
 exports.Prisma.DomainVersionScalarFieldEnum = {
