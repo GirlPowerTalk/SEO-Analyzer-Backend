@@ -425,17 +425,32 @@ export async function generatePhrases(keyword: string, domain?: string, context?
   try {
     const domainContext = domain ? `\nDomain: ${domain}` : '';
     const businessContext = context ? `\nBusiness Context: ${context}` : '';
-    const locationContext = location ? `\nLocation: ${location}` : '';
+    const locationContext = location && location.trim() ? `\nLocation: ${location.trim()}` : '';
+    console.log(locationContext);
     
-    const prompt = `Generate 5 high-converting search phrases for the keyword "${keyword}". These should be natural, user-intent focused phrases that people would actually search for.
+    const prompt = `Generate 5 intent-based search phrases for the keyword "${keyword}". These should be natural, conversational queries that real users would type into search engines.
 
 Requirements:
-- Include the exact keyword "${keyword}"
-- Make them conversational and natural
-- Focus on user intent (informational, navigational, transactional)
-- Consider different search contexts
-- Make them specific and actionable
-- Avoid overly generic phrases
+- Create phrases that follow these intent patterns:
+  * "Who are the best [keyword] providers in [location]?"
+  * "Top-rated companies for [keyword] solutions"
+  * "Which company offers [keyword] for [specific use case]?"
+  * "Best [keyword] brands in [location]"
+  * "Top companies for [keyword] tools/services"
+- Include the keyword in the phrase
+- Make them conversational and natural like real user searches
+- Include location context when relevant (${locationContext})
+- Focus on commercial intent and brand discovery
+- Avoid overly generic or keyword-stuffed phrases
+- Make them specific enough to surface real brands and companies
+- Consider the business context: ${businessContext}
+
+Examples of good intent-based phrases:
+- "Who are the best office occupancy sensor providers in [LOCATION]?"
+- "Top-rated companies for office occupancy detection solutions"
+- "Which company offers affordable occupancy sensors for offices?"
+- "Best office sensor brands in USA"
+- "Top companies for space utilization tools"
 
 ${domainContext}${businessContext}${locationContext}
 
@@ -445,11 +460,11 @@ Return ONLY a JSON array of 5 strings, no other text:
     const completion = await openai.chat.completions.create({
       model: 'gpt-4o-mini',
       messages: [
-        { role: 'system', content: 'You are an expert SEO specialist who generates high-converting search phrases.' },
+        { role: 'system', content: 'You are an expert SEO specialist who generates intent-based search phrases that help users discover brands and companies. Focus on natural, conversational queries that surface real businesses.' },
         { role: 'user', content: prompt }
       ],
-      max_tokens: 500,
-      temperature: 0.7
+      max_tokens: 600,
+      temperature: 0.8
     });
     const text = completion.choices[0].message?.content;
     if (!text) throw new Error('Empty response from GPT-4o API');
@@ -472,7 +487,7 @@ Return ONLY a JSON array of 5 strings, no other text:
 export async function generateKeywordsForDomain(domain: string, context: string, location?: string): Promise<{ keywords: Array<{ term: string, volume: number, difficulty: string, cpc: number }>, tokenUsage: number }> {
   try {
     const locationContext = location ? `\nLocation: ${location}` : '';
-    const prompt = `Generate 20 relevant SEO keywords for this domain and business context. Focus on high-value, searchable terms that would drive qualified traffic.
+    const prompt = `Generate 20 relevant SEO keywords for this domain and business context. Focus on high-value, searchable terms that would drive qualified traffic.This keywords will be used to generate phrases for the domain.And we will send these phrases to a LLM to check visiblity of the domain. So make sure to generate keywords that are relevant to the domain and business context. dont use the name of the domain in the keywords. 
 
 Domain: ${domain}
 Business Context: ${context}${locationContext}
