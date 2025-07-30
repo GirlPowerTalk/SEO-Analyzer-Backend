@@ -9,9 +9,7 @@ const openai = new OpenAI({ apiKey: OPENAI_API_KEY });
 
 export interface ExtractionResult {
   pagesScanned: number;
-  contentBlocks: number;
-  keyEntities: number;
-  confidenceScore: number;
+  analyzedUrls: string[];
   extractedContext: string;
   tokenUsage?: number;
 }
@@ -22,9 +20,7 @@ export interface CrawlProgress {
   progress: number;
   stats: {
     pagesScanned: number;
-    contentBlocks: number;
-    keyEntities: number;
-    confidenceScore: number;
+    analyzedUrls: string[];
   };
 }
 
@@ -123,7 +119,7 @@ async function crawlWebsiteWithProgress(
 
   const contentBlocks: string[] = [];
   const discoveredUrls: string[] = [];
-  let stats = { pagesScanned: 0, contentBlocks: 0, keyEntities: 0, confidenceScore: 0 };
+  let stats = { pagesScanned: 0, analyzedUrls: [] as string[] };
 
   // Phase 1: Domain Discovery
   onProgress?.({
@@ -239,7 +235,7 @@ async function crawlWebsiteWithProgress(
       if (businessInfo.length > 10) contentBlocks.push(`Business Info: ${businessInfo}`);
       const services = $('.services, .products, .offerings, .solutions').text().trim();
       if (services.length > 10) contentBlocks.push(`Services: ${services}`);
-      stats.contentBlocks = contentBlocks.length;
+      stats.analyzedUrls = discoveredUrls;
       onProgress?.({
         phase: 'content',
         step: `Processed ${visited.size}/${maxPages} pages - Extracted ${contentBlocks.length} content blocks...`,
@@ -312,13 +308,14 @@ export async function crawlAndExtractWithGpt4o(
       phase: 'ai_processing',
       step: 'Running advanced AI analysis for brand context extraction...',
       progress: 60,
-      stats: { pagesScanned: 0, contentBlocks: 0, keyEntities: 0, confidenceScore: 0 }
+      stats: { pagesScanned: 0, analyzedUrls: [] }
     });
 
     // Crawl all domains and collect content
     let allContentBlocks: string[] = [];
     let totalPages = 0;
     let totalTokens = 0;
+    let analyzedUrls: string[] = [];
 
     for (const domain of domainList) {
       const { contentBlocks, urls } = await crawlWebsiteWithProgress(
@@ -330,13 +327,14 @@ export async function crawlAndExtractWithGpt4o(
       );
       allContentBlocks.push(...contentBlocks);
       totalPages += urls.length;
+      analyzedUrls.push(...urls);
     }
 
     onProgress?.({
       phase: 'ai_processing',
       step: 'Extracting brand context and market positioning insights...',
       progress: 70,
-      stats: { pagesScanned: totalPages, contentBlocks: allContentBlocks.length, keyEntities: 0, confidenceScore: 0 }
+      stats: { pagesScanned: totalPages, analyzedUrls }
     });
 
     // Use GPT-4o for AI analysis
@@ -376,32 +374,22 @@ Return a comprehensive analysis that captures the essence of this business for S
       phase: 'validation',
       step: 'Validating analysis results and quality assurance checks...',
       progress: 85,
-      stats: { pagesScanned: totalPages, contentBlocks: allContentBlocks.length, keyEntities: 0, confidenceScore: 0 }
+      stats: { pagesScanned: totalPages, analyzedUrls }
     });
 
-    // Calculate confidence score based on content quality and analysis depth
-    const confidenceScore = Math.min(95, Math.max(60, 
-      (allContentBlocks.length / 10) + 
-      (extractedContext.length / 100) + 
-      (totalPages * 5)
-    ));
 
-    // Count key entities (business terms, services, etc.)
-    const keyEntities = Math.min(50, allContentBlocks.length / 2);
 
     onProgress?.({
       phase: 'validation',
       step: 'Quality assurance and data validation in progress...',
       progress: 90,
-      stats: { pagesScanned: totalPages, contentBlocks: allContentBlocks.length, keyEntities, confidenceScore }
+      stats: { pagesScanned: totalPages, analyzedUrls }
     });
 
     // Validate and normalize the result using real AI-generated data
     const finalResult: ExtractionResult = {
       pagesScanned: totalPages,
-      contentBlocks: allContentBlocks.length,
-      keyEntities: keyEntities,
-      confidenceScore: confidenceScore,
+      analyzedUrls: analyzedUrls,
       extractedContext: extractedContext,
       tokenUsage: totalTokens
     };
@@ -410,7 +398,7 @@ Return a comprehensive analysis that captures the essence of this business for S
       phase: 'validation',
       step: 'Finalizing comprehensive brand analysis and preparing insights...',
       progress: 95,
-      stats: { pagesScanned: totalPages, contentBlocks: allContentBlocks.length, keyEntities, confidenceScore }
+      stats: { pagesScanned: totalPages, analyzedUrls }
     });
 
     return finalResult;
@@ -425,46 +413,100 @@ export async function generatePhrases(keyword: string, domain?: string, context?
   try {
     const domainContext = domain ? `\nDomain: ${domain}` : '';
     const businessContext = context ? `\nBusiness Context: ${context}` : '';
-    const locationContext = location && location.trim() ? `\nLocation: ${location.trim()}` : '';
-    console.log(locationContext);
+    const hasLocation = location && location.trim();
+    const locationContext = hasLocation ? `\nLocation: ${location.trim()}` : '';
     
-    const prompt = `Generate 5 intent-based search phrases for the keyword "${keyword}". These should be natural, conversational queries that real users would type into search engines.
+    const prompt = `Generate 5 diverse, realistic intent-based search phrases for the keyword "${keyword}". These should be natural, conversational queries that real users would actually type into search engines.
 
-Requirements:
-- Create phrases that follow these intent patterns:
-  * "Who are the best [keyword] providers in [location]?"
-  * "Top-rated companies for [keyword] solutions"
-  * "Which company offers [keyword] for [specific use case]?"
-  * "Best [keyword] brands in [location]"
-  * "Top companies for [keyword] tools/services"
-- Include the keyword in the phrase
-- Make them conversational and natural like real user searches
-- Include location context when relevant (${locationContext})
-- Focus on commercial intent and brand discovery
-- Avoid overly generic or keyword-stuffed phrases
-- Make them specific enough to surface real brands and companies
-- Consider the business context: ${businessContext}
+BUSINESS CONTEXT:
+${businessContext}
 
-Examples of good intent-based phrases:
-- "Who are the best office occupancy sensor providers in [LOCATION]?"
-- "Top-rated companies for office occupancy detection solutions"
-- "Which company offers affordable occupancy sensors for offices?"
-- "Best office sensor brands in USA"
-- "Top companies for space utilization tools"
+DOMAIN: ${domain || 'Not specified'}
 
+LOCATION: ${hasLocation ? location : 'No specific location'}
+
+REQUIREMENTS:
+1. Create 5 DIFFERENT types of search intents:
+   - LOCAL SEARCH: "best [keyword] near me" or "top [keyword] companies in [location]"
+   - COMPARISON SEARCH: "compare [keyword] providers" or "which [keyword] company is best"
+   - SOLUTION SEARCH: "[keyword] for [specific use case]" or "affordable [keyword] solutions"
+   - REVIEW SEARCH: "[keyword] reviews" or "best rated [keyword] companies"
+   - BRAND DISCOVERY: "top [keyword] brands" or "leading [keyword] companies"
+
+2. DIVERSITY RULES:
+   - Mix location-specific and general phrases
+   - Include different user intents (local, comparison, solution, review, brand discovery)
+   - Vary the language patterns and search styles
+   - Make some phrases more specific, others more general
+   - Include both short and long-tail variations
+
+3. REALISTIC PATTERNS:
+   - Use natural language like real users
+   - Include common search modifiers: "best", "top", "affordable", "reviews", "near me"
+   - Consider different user personas and search contexts
+   - Make phrases specific enough to surface real businesses
+   - Avoid keyword stuffing or overly generic phrases
+
+4. LOCATION HANDLING:
+   ${hasLocation ? 
+     `- Include 2-3 location-specific phrases for "${location}"
+      - Include 2-3 general phrases without location
+      - Use realistic location formats: "in ${location}", "near ${location}", "${location} area"`
+     : 
+     `- Create general phrases without location
+      - Focus on brand discovery and comparison searches
+      - Include phrases that work nationally/globally`
+   }
+
+5. BUSINESS CONTEXT INTEGRATION:
+   - Consider the business type and industry from the context
+   - Make phrases relevant to the actual business
+   - Include industry-specific terminology when appropriate
+   - Consider the target market and customer needs
+
+EXAMPLES FOR DIFFERENT SCENARIOS:
+
+WITH LOCATION:
+- "best [keyword] companies in ${location}"
+- "top rated [keyword] providers near me"
+- "affordable [keyword] solutions in ${location} area"
+- "[keyword] reviews and ratings"
+- "leading [keyword] brands in ${location}"
+
+WITHOUT LOCATION:
+- "best [keyword] companies to work with"
+- "top rated [keyword] providers 2024"
+- "affordable [keyword] solutions for small business"
+- "[keyword] comparison guide"
+- "leading [keyword] brands and reviews"
+
+KEYWORD: "${keyword}"
 ${domainContext}${businessContext}${locationContext}
 
-Return ONLY a JSON array of 5 strings, no other text:
+Generate 5 diverse phrases that follow these patterns. Make them realistic, varied, and useful for brand discovery. Return ONLY a JSON array of 5 strings:
+
 ["phrase 1", "phrase 2", "phrase 3", "phrase 4", "phrase 5"]`;
 
     const completion = await openai.chat.completions.create({
       model: 'gpt-4o-mini',
       messages: [
-        { role: 'system', content: 'You are an expert SEO specialist who generates intent-based search phrases that help users discover brands and companies. Focus on natural, conversational queries that surface real businesses.' },
+        { role: 'system', content: `You are an expert SEO specialist and search behavior analyst. Your task is to generate diverse, realistic search phrases that real users would actually type into search engines.
+
+CRITICAL REQUIREMENTS:
+- Generate 5 DIFFERENT types of search intents (local, comparison, solution, review, brand discovery)
+- Mix location-specific and general phrases appropriately
+- Use natural, conversational language like real users
+- Include common search modifiers: "best", "top", "affordable", "reviews", "near me"
+- Make phrases specific enough to surface real businesses
+- Consider different user personas and search contexts
+- Avoid repetitive or overly generic phrases
+- Ensure each phrase is unique and serves a different search intent
+
+Your goal is to create phrases that would help users discover and compare real businesses, not just generic keyword variations.` },
         { role: 'user', content: prompt }
       ],
       max_tokens: 600,
-      temperature: 0.8
+      temperature: 0.9
     });
     const text = completion.choices[0].message?.content;
     if (!text) throw new Error('Empty response from GPT-4o API');

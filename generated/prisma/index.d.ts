@@ -5526,9 +5526,6 @@ export namespace Prisma {
     domainId: number | null
     domainVersionId: number | null
     pagesScanned: number | null
-    contentBlocks: number | null
-    keyEntities: number | null
-    confidenceScore: number | null
     tokenUsage: number | null
   }
 
@@ -5537,9 +5534,6 @@ export namespace Prisma {
     domainId: number | null
     domainVersionId: number | null
     pagesScanned: number | null
-    contentBlocks: number | null
-    keyEntities: number | null
-    confidenceScore: number | null
     tokenUsage: number | null
   }
 
@@ -5548,9 +5542,7 @@ export namespace Prisma {
     domainId: number | null
     domainVersionId: number | null
     pagesScanned: number | null
-    contentBlocks: number | null
-    keyEntities: number | null
-    confidenceScore: number | null
+    analyzedUrls: string | null
     extractedContext: string | null
     tokenUsage: number | null
     createdAt: Date | null
@@ -5561,9 +5553,7 @@ export namespace Prisma {
     domainId: number | null
     domainVersionId: number | null
     pagesScanned: number | null
-    contentBlocks: number | null
-    keyEntities: number | null
-    confidenceScore: number | null
+    analyzedUrls: string | null
     extractedContext: string | null
     tokenUsage: number | null
     createdAt: Date | null
@@ -5574,9 +5564,7 @@ export namespace Prisma {
     domainId: number
     domainVersionId: number
     pagesScanned: number
-    contentBlocks: number
-    keyEntities: number
-    confidenceScore: number
+    analyzedUrls: number
     extractedContext: number
     tokenUsage: number
     createdAt: number
@@ -5589,9 +5577,6 @@ export namespace Prisma {
     domainId?: true
     domainVersionId?: true
     pagesScanned?: true
-    contentBlocks?: true
-    keyEntities?: true
-    confidenceScore?: true
     tokenUsage?: true
   }
 
@@ -5600,9 +5585,6 @@ export namespace Prisma {
     domainId?: true
     domainVersionId?: true
     pagesScanned?: true
-    contentBlocks?: true
-    keyEntities?: true
-    confidenceScore?: true
     tokenUsage?: true
   }
 
@@ -5611,9 +5593,7 @@ export namespace Prisma {
     domainId?: true
     domainVersionId?: true
     pagesScanned?: true
-    contentBlocks?: true
-    keyEntities?: true
-    confidenceScore?: true
+    analyzedUrls?: true
     extractedContext?: true
     tokenUsage?: true
     createdAt?: true
@@ -5624,9 +5604,7 @@ export namespace Prisma {
     domainId?: true
     domainVersionId?: true
     pagesScanned?: true
-    contentBlocks?: true
-    keyEntities?: true
-    confidenceScore?: true
+    analyzedUrls?: true
     extractedContext?: true
     tokenUsage?: true
     createdAt?: true
@@ -5637,9 +5615,7 @@ export namespace Prisma {
     domainId?: true
     domainVersionId?: true
     pagesScanned?: true
-    contentBlocks?: true
-    keyEntities?: true
-    confidenceScore?: true
+    analyzedUrls?: true
     extractedContext?: true
     tokenUsage?: true
     createdAt?: true
@@ -5737,9 +5713,7 @@ export namespace Prisma {
     domainId: number | null
     domainVersionId: number | null
     pagesScanned: number
-    contentBlocks: number
-    keyEntities: number
-    confidenceScore: number
+    analyzedUrls: string
     extractedContext: string
     tokenUsage: number | null
     createdAt: Date
@@ -5769,9 +5743,7 @@ export namespace Prisma {
     domainId?: boolean
     domainVersionId?: boolean
     pagesScanned?: boolean
-    contentBlocks?: boolean
-    keyEntities?: boolean
-    confidenceScore?: boolean
+    analyzedUrls?: boolean
     extractedContext?: boolean
     tokenUsage?: boolean
     createdAt?: boolean
@@ -5784,9 +5756,7 @@ export namespace Prisma {
     domainId?: boolean
     domainVersionId?: boolean
     pagesScanned?: boolean
-    contentBlocks?: boolean
-    keyEntities?: boolean
-    confidenceScore?: boolean
+    analyzedUrls?: boolean
     extractedContext?: boolean
     tokenUsage?: boolean
     createdAt?: boolean
@@ -5800,15 +5770,13 @@ export namespace Prisma {
     domainId?: boolean
     domainVersionId?: boolean
     pagesScanned?: boolean
-    contentBlocks?: boolean
-    keyEntities?: boolean
-    confidenceScore?: boolean
+    analyzedUrls?: boolean
     extractedContext?: boolean
     tokenUsage?: boolean
     createdAt?: boolean
   }
 
-  export type CrawlResultOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "domainId" | "domainVersionId" | "pagesScanned" | "contentBlocks" | "keyEntities" | "confidenceScore" | "extractedContext" | "tokenUsage" | "createdAt", ExtArgs["result"]["crawlResult"]>
+  export type CrawlResultOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "domainId" | "domainVersionId" | "pagesScanned" | "analyzedUrls" | "extractedContext" | "tokenUsage" | "createdAt", ExtArgs["result"]["crawlResult"]>
   export type CrawlResultInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     domain?: boolean | CrawlResult$domainArgs<ExtArgs>
     domainVersion?: boolean | CrawlResult$domainVersionArgs<ExtArgs>
@@ -5829,9 +5797,7 @@ export namespace Prisma {
       domainId: number | null
       domainVersionId: number | null
       pagesScanned: number
-      contentBlocks: number
-      keyEntities: number
-      confidenceScore: number
+      analyzedUrls: string
       extractedContext: string
       tokenUsage: number | null
       createdAt: Date
@@ -6234,9 +6200,7 @@ export namespace Prisma {
     readonly domainId: FieldRef<"CrawlResult", 'Int'>
     readonly domainVersionId: FieldRef<"CrawlResult", 'Int'>
     readonly pagesScanned: FieldRef<"CrawlResult", 'Int'>
-    readonly contentBlocks: FieldRef<"CrawlResult", 'Int'>
-    readonly keyEntities: FieldRef<"CrawlResult", 'Int'>
-    readonly confidenceScore: FieldRef<"CrawlResult", 'Float'>
+    readonly analyzedUrls: FieldRef<"CrawlResult", 'String'>
     readonly extractedContext: FieldRef<"CrawlResult", 'String'>
     readonly tokenUsage: FieldRef<"CrawlResult", 'Int'>
     readonly createdAt: FieldRef<"CrawlResult", 'DateTime'>
@@ -14462,9 +14426,7 @@ export namespace Prisma {
     domainId: 'domainId',
     domainVersionId: 'domainVersionId',
     pagesScanned: 'pagesScanned',
-    contentBlocks: 'contentBlocks',
-    keyEntities: 'keyEntities',
-    confidenceScore: 'confidenceScore',
+    analyzedUrls: 'analyzedUrls',
     extractedContext: 'extractedContext',
     tokenUsage: 'tokenUsage',
     createdAt: 'createdAt'
@@ -14947,9 +14909,7 @@ export namespace Prisma {
     domainId?: IntNullableFilter<"CrawlResult"> | number | null
     domainVersionId?: IntNullableFilter<"CrawlResult"> | number | null
     pagesScanned?: IntFilter<"CrawlResult"> | number
-    contentBlocks?: IntFilter<"CrawlResult"> | number
-    keyEntities?: IntFilter<"CrawlResult"> | number
-    confidenceScore?: FloatFilter<"CrawlResult"> | number
+    analyzedUrls?: StringFilter<"CrawlResult"> | string
     extractedContext?: StringFilter<"CrawlResult"> | string
     tokenUsage?: IntNullableFilter<"CrawlResult"> | number | null
     createdAt?: DateTimeFilter<"CrawlResult"> | Date | string
@@ -14962,9 +14922,7 @@ export namespace Prisma {
     domainId?: SortOrderInput | SortOrder
     domainVersionId?: SortOrderInput | SortOrder
     pagesScanned?: SortOrder
-    contentBlocks?: SortOrder
-    keyEntities?: SortOrder
-    confidenceScore?: SortOrder
+    analyzedUrls?: SortOrder
     extractedContext?: SortOrder
     tokenUsage?: SortOrderInput | SortOrder
     createdAt?: SortOrder
@@ -14980,9 +14938,7 @@ export namespace Prisma {
     domainId?: IntNullableFilter<"CrawlResult"> | number | null
     domainVersionId?: IntNullableFilter<"CrawlResult"> | number | null
     pagesScanned?: IntFilter<"CrawlResult"> | number
-    contentBlocks?: IntFilter<"CrawlResult"> | number
-    keyEntities?: IntFilter<"CrawlResult"> | number
-    confidenceScore?: FloatFilter<"CrawlResult"> | number
+    analyzedUrls?: StringFilter<"CrawlResult"> | string
     extractedContext?: StringFilter<"CrawlResult"> | string
     tokenUsage?: IntNullableFilter<"CrawlResult"> | number | null
     createdAt?: DateTimeFilter<"CrawlResult"> | Date | string
@@ -14995,9 +14951,7 @@ export namespace Prisma {
     domainId?: SortOrderInput | SortOrder
     domainVersionId?: SortOrderInput | SortOrder
     pagesScanned?: SortOrder
-    contentBlocks?: SortOrder
-    keyEntities?: SortOrder
-    confidenceScore?: SortOrder
+    analyzedUrls?: SortOrder
     extractedContext?: SortOrder
     tokenUsage?: SortOrderInput | SortOrder
     createdAt?: SortOrder
@@ -15016,9 +14970,7 @@ export namespace Prisma {
     domainId?: IntNullableWithAggregatesFilter<"CrawlResult"> | number | null
     domainVersionId?: IntNullableWithAggregatesFilter<"CrawlResult"> | number | null
     pagesScanned?: IntWithAggregatesFilter<"CrawlResult"> | number
-    contentBlocks?: IntWithAggregatesFilter<"CrawlResult"> | number
-    keyEntities?: IntWithAggregatesFilter<"CrawlResult"> | number
-    confidenceScore?: FloatWithAggregatesFilter<"CrawlResult"> | number
+    analyzedUrls?: StringWithAggregatesFilter<"CrawlResult"> | string
     extractedContext?: StringWithAggregatesFilter<"CrawlResult"> | string
     tokenUsage?: IntNullableWithAggregatesFilter<"CrawlResult"> | number | null
     createdAt?: DateTimeWithAggregatesFilter<"CrawlResult"> | Date | string
@@ -15831,9 +15783,7 @@ export namespace Prisma {
 
   export type CrawlResultCreateInput = {
     pagesScanned: number
-    contentBlocks: number
-    keyEntities: number
-    confidenceScore: number
+    analyzedUrls: string
     extractedContext: string
     tokenUsage?: number | null
     createdAt?: Date | string
@@ -15846,9 +15796,7 @@ export namespace Prisma {
     domainId?: number | null
     domainVersionId?: number | null
     pagesScanned: number
-    contentBlocks: number
-    keyEntities: number
-    confidenceScore: number
+    analyzedUrls: string
     extractedContext: string
     tokenUsage?: number | null
     createdAt?: Date | string
@@ -15856,9 +15804,7 @@ export namespace Prisma {
 
   export type CrawlResultUpdateInput = {
     pagesScanned?: IntFieldUpdateOperationsInput | number
-    contentBlocks?: IntFieldUpdateOperationsInput | number
-    keyEntities?: IntFieldUpdateOperationsInput | number
-    confidenceScore?: FloatFieldUpdateOperationsInput | number
+    analyzedUrls?: StringFieldUpdateOperationsInput | string
     extractedContext?: StringFieldUpdateOperationsInput | string
     tokenUsage?: NullableIntFieldUpdateOperationsInput | number | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -15871,9 +15817,7 @@ export namespace Prisma {
     domainId?: NullableIntFieldUpdateOperationsInput | number | null
     domainVersionId?: NullableIntFieldUpdateOperationsInput | number | null
     pagesScanned?: IntFieldUpdateOperationsInput | number
-    contentBlocks?: IntFieldUpdateOperationsInput | number
-    keyEntities?: IntFieldUpdateOperationsInput | number
-    confidenceScore?: FloatFieldUpdateOperationsInput | number
+    analyzedUrls?: StringFieldUpdateOperationsInput | string
     extractedContext?: StringFieldUpdateOperationsInput | string
     tokenUsage?: NullableIntFieldUpdateOperationsInput | number | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -15884,9 +15828,7 @@ export namespace Prisma {
     domainId?: number | null
     domainVersionId?: number | null
     pagesScanned: number
-    contentBlocks: number
-    keyEntities: number
-    confidenceScore: number
+    analyzedUrls: string
     extractedContext: string
     tokenUsage?: number | null
     createdAt?: Date | string
@@ -15894,9 +15836,7 @@ export namespace Prisma {
 
   export type CrawlResultUpdateManyMutationInput = {
     pagesScanned?: IntFieldUpdateOperationsInput | number
-    contentBlocks?: IntFieldUpdateOperationsInput | number
-    keyEntities?: IntFieldUpdateOperationsInput | number
-    confidenceScore?: FloatFieldUpdateOperationsInput | number
+    analyzedUrls?: StringFieldUpdateOperationsInput | string
     extractedContext?: StringFieldUpdateOperationsInput | string
     tokenUsage?: NullableIntFieldUpdateOperationsInput | number | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -15907,9 +15847,7 @@ export namespace Prisma {
     domainId?: NullableIntFieldUpdateOperationsInput | number | null
     domainVersionId?: NullableIntFieldUpdateOperationsInput | number | null
     pagesScanned?: IntFieldUpdateOperationsInput | number
-    contentBlocks?: IntFieldUpdateOperationsInput | number
-    keyEntities?: IntFieldUpdateOperationsInput | number
-    confidenceScore?: FloatFieldUpdateOperationsInput | number
+    analyzedUrls?: StringFieldUpdateOperationsInput | string
     extractedContext?: StringFieldUpdateOperationsInput | string
     tokenUsage?: NullableIntFieldUpdateOperationsInput | number | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -16835,17 +16773,6 @@ export namespace Prisma {
     version?: SortOrder
   }
 
-  export type FloatFilter<$PrismaModel = never> = {
-    equals?: number | FloatFieldRefInput<$PrismaModel>
-    in?: number[] | ListFloatFieldRefInput<$PrismaModel>
-    notIn?: number[] | ListFloatFieldRefInput<$PrismaModel>
-    lt?: number | FloatFieldRefInput<$PrismaModel>
-    lte?: number | FloatFieldRefInput<$PrismaModel>
-    gt?: number | FloatFieldRefInput<$PrismaModel>
-    gte?: number | FloatFieldRefInput<$PrismaModel>
-    not?: NestedFloatFilter<$PrismaModel> | number
-  }
-
   export type DomainNullableRelationFilter = {
     is?: DomainWhereInput | null
     isNot?: DomainWhereInput | null
@@ -16861,9 +16788,7 @@ export namespace Prisma {
     domainId?: SortOrder
     domainVersionId?: SortOrder
     pagesScanned?: SortOrder
-    contentBlocks?: SortOrder
-    keyEntities?: SortOrder
-    confidenceScore?: SortOrder
+    analyzedUrls?: SortOrder
     extractedContext?: SortOrder
     tokenUsage?: SortOrder
     createdAt?: SortOrder
@@ -16874,9 +16799,6 @@ export namespace Prisma {
     domainId?: SortOrder
     domainVersionId?: SortOrder
     pagesScanned?: SortOrder
-    contentBlocks?: SortOrder
-    keyEntities?: SortOrder
-    confidenceScore?: SortOrder
     tokenUsage?: SortOrder
   }
 
@@ -16885,9 +16807,7 @@ export namespace Prisma {
     domainId?: SortOrder
     domainVersionId?: SortOrder
     pagesScanned?: SortOrder
-    contentBlocks?: SortOrder
-    keyEntities?: SortOrder
-    confidenceScore?: SortOrder
+    analyzedUrls?: SortOrder
     extractedContext?: SortOrder
     tokenUsage?: SortOrder
     createdAt?: SortOrder
@@ -16898,9 +16818,7 @@ export namespace Prisma {
     domainId?: SortOrder
     domainVersionId?: SortOrder
     pagesScanned?: SortOrder
-    contentBlocks?: SortOrder
-    keyEntities?: SortOrder
-    confidenceScore?: SortOrder
+    analyzedUrls?: SortOrder
     extractedContext?: SortOrder
     tokenUsage?: SortOrder
     createdAt?: SortOrder
@@ -16911,13 +16829,10 @@ export namespace Prisma {
     domainId?: SortOrder
     domainVersionId?: SortOrder
     pagesScanned?: SortOrder
-    contentBlocks?: SortOrder
-    keyEntities?: SortOrder
-    confidenceScore?: SortOrder
     tokenUsage?: SortOrder
   }
 
-  export type FloatWithAggregatesFilter<$PrismaModel = never> = {
+  export type FloatFilter<$PrismaModel = never> = {
     equals?: number | FloatFieldRefInput<$PrismaModel>
     in?: number[] | ListFloatFieldRefInput<$PrismaModel>
     notIn?: number[] | ListFloatFieldRefInput<$PrismaModel>
@@ -16925,12 +16840,7 @@ export namespace Prisma {
     lte?: number | FloatFieldRefInput<$PrismaModel>
     gt?: number | FloatFieldRefInput<$PrismaModel>
     gte?: number | FloatFieldRefInput<$PrismaModel>
-    not?: NestedFloatWithAggregatesFilter<$PrismaModel> | number
-    _count?: NestedIntFilter<$PrismaModel>
-    _avg?: NestedFloatFilter<$PrismaModel>
-    _sum?: NestedFloatFilter<$PrismaModel>
-    _min?: NestedFloatFilter<$PrismaModel>
-    _max?: NestedFloatFilter<$PrismaModel>
+    not?: NestedFloatFilter<$PrismaModel> | number
   }
 
   export type BoolFilter<$PrismaModel = never> = {
@@ -17007,6 +16917,22 @@ export namespace Prisma {
     cpc?: SortOrder
     domainId?: SortOrder
     domainVersionId?: SortOrder
+  }
+
+  export type FloatWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: number | FloatFieldRefInput<$PrismaModel>
+    in?: number[] | ListFloatFieldRefInput<$PrismaModel>
+    notIn?: number[] | ListFloatFieldRefInput<$PrismaModel>
+    lt?: number | FloatFieldRefInput<$PrismaModel>
+    lte?: number | FloatFieldRefInput<$PrismaModel>
+    gt?: number | FloatFieldRefInput<$PrismaModel>
+    gte?: number | FloatFieldRefInput<$PrismaModel>
+    not?: NestedFloatWithAggregatesFilter<$PrismaModel> | number
+    _count?: NestedIntFilter<$PrismaModel>
+    _avg?: NestedFloatFilter<$PrismaModel>
+    _sum?: NestedFloatFilter<$PrismaModel>
+    _min?: NestedFloatFilter<$PrismaModel>
+    _max?: NestedFloatFilter<$PrismaModel>
   }
 
   export type BoolWithAggregatesFilter<$PrismaModel = never> = {
@@ -18072,14 +17998,6 @@ export namespace Prisma {
     connect?: DomainVersionWhereUniqueInput
   }
 
-  export type FloatFieldUpdateOperationsInput = {
-    set?: number
-    increment?: number
-    decrement?: number
-    multiply?: number
-    divide?: number
-  }
-
   export type DomainUpdateOneWithoutCrawlResultsNestedInput = {
     create?: XOR<DomainCreateWithoutCrawlResultsInput, DomainUncheckedCreateWithoutCrawlResultsInput>
     connectOrCreate?: DomainCreateOrConnectWithoutCrawlResultsInput
@@ -18124,6 +18042,14 @@ export namespace Prisma {
     connectOrCreate?: PhraseCreateOrConnectWithoutKeywordInput | PhraseCreateOrConnectWithoutKeywordInput[]
     createMany?: PhraseCreateManyKeywordInputEnvelope
     connect?: PhraseWhereUniqueInput | PhraseWhereUniqueInput[]
+  }
+
+  export type FloatFieldUpdateOperationsInput = {
+    set?: number
+    increment?: number
+    decrement?: number
+    multiply?: number
+    divide?: number
   }
 
   export type BoolFieldUpdateOperationsInput = {
@@ -18539,6 +18465,11 @@ export namespace Prisma {
     not?: NestedFloatNullableFilter<$PrismaModel> | number | null
   }
 
+  export type NestedBoolFilter<$PrismaModel = never> = {
+    equals?: boolean | BooleanFieldRefInput<$PrismaModel>
+    not?: NestedBoolFilter<$PrismaModel> | boolean
+  }
+
   export type NestedFloatWithAggregatesFilter<$PrismaModel = never> = {
     equals?: number | FloatFieldRefInput<$PrismaModel>
     in?: number[] | ListFloatFieldRefInput<$PrismaModel>
@@ -18553,11 +18484,6 @@ export namespace Prisma {
     _sum?: NestedFloatFilter<$PrismaModel>
     _min?: NestedFloatFilter<$PrismaModel>
     _max?: NestedFloatFilter<$PrismaModel>
-  }
-
-  export type NestedBoolFilter<$PrismaModel = never> = {
-    equals?: boolean | BooleanFieldRefInput<$PrismaModel>
-    not?: NestedBoolFilter<$PrismaModel> | boolean
   }
 
   export type NestedBoolWithAggregatesFilter<$PrismaModel = never> = {
@@ -18709,9 +18635,7 @@ export namespace Prisma {
 
   export type CrawlResultCreateWithoutDomainInput = {
     pagesScanned: number
-    contentBlocks: number
-    keyEntities: number
-    confidenceScore: number
+    analyzedUrls: string
     extractedContext: string
     tokenUsage?: number | null
     createdAt?: Date | string
@@ -18722,9 +18646,7 @@ export namespace Prisma {
     id?: number
     domainVersionId?: number | null
     pagesScanned: number
-    contentBlocks: number
-    keyEntities: number
-    confidenceScore: number
+    analyzedUrls: string
     extractedContext: string
     tokenUsage?: number | null
     createdAt?: Date | string
@@ -18986,9 +18908,7 @@ export namespace Prisma {
     domainId?: IntNullableFilter<"CrawlResult"> | number | null
     domainVersionId?: IntNullableFilter<"CrawlResult"> | number | null
     pagesScanned?: IntFilter<"CrawlResult"> | number
-    contentBlocks?: IntFilter<"CrawlResult"> | number
-    keyEntities?: IntFilter<"CrawlResult"> | number
-    confidenceScore?: FloatFilter<"CrawlResult"> | number
+    analyzedUrls?: StringFilter<"CrawlResult"> | string
     extractedContext?: StringFilter<"CrawlResult"> | string
     tokenUsage?: IntNullableFilter<"CrawlResult"> | number | null
     createdAt?: DateTimeFilter<"CrawlResult"> | Date | string
@@ -19217,9 +19137,7 @@ export namespace Prisma {
 
   export type CrawlResultCreateWithoutDomainVersionInput = {
     pagesScanned: number
-    contentBlocks: number
-    keyEntities: number
-    confidenceScore: number
+    analyzedUrls: string
     extractedContext: string
     tokenUsage?: number | null
     createdAt?: Date | string
@@ -19230,9 +19148,7 @@ export namespace Prisma {
     id?: number
     domainId?: number | null
     pagesScanned: number
-    contentBlocks: number
-    keyEntities: number
-    confidenceScore: number
+    analyzedUrls: string
     extractedContext: string
     tokenUsage?: number | null
     createdAt?: Date | string
@@ -20749,9 +20665,7 @@ export namespace Prisma {
     id?: number
     domainVersionId?: number | null
     pagesScanned: number
-    contentBlocks: number
-    keyEntities: number
-    confidenceScore: number
+    analyzedUrls: string
     extractedContext: string
     tokenUsage?: number | null
     createdAt?: Date | string
@@ -20822,9 +20736,7 @@ export namespace Prisma {
 
   export type CrawlResultUpdateWithoutDomainInput = {
     pagesScanned?: IntFieldUpdateOperationsInput | number
-    contentBlocks?: IntFieldUpdateOperationsInput | number
-    keyEntities?: IntFieldUpdateOperationsInput | number
-    confidenceScore?: FloatFieldUpdateOperationsInput | number
+    analyzedUrls?: StringFieldUpdateOperationsInput | string
     extractedContext?: StringFieldUpdateOperationsInput | string
     tokenUsage?: NullableIntFieldUpdateOperationsInput | number | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -20835,9 +20747,7 @@ export namespace Prisma {
     id?: IntFieldUpdateOperationsInput | number
     domainVersionId?: NullableIntFieldUpdateOperationsInput | number | null
     pagesScanned?: IntFieldUpdateOperationsInput | number
-    contentBlocks?: IntFieldUpdateOperationsInput | number
-    keyEntities?: IntFieldUpdateOperationsInput | number
-    confidenceScore?: FloatFieldUpdateOperationsInput | number
+    analyzedUrls?: StringFieldUpdateOperationsInput | string
     extractedContext?: StringFieldUpdateOperationsInput | string
     tokenUsage?: NullableIntFieldUpdateOperationsInput | number | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -20847,9 +20757,7 @@ export namespace Prisma {
     id?: IntFieldUpdateOperationsInput | number
     domainVersionId?: NullableIntFieldUpdateOperationsInput | number | null
     pagesScanned?: IntFieldUpdateOperationsInput | number
-    contentBlocks?: IntFieldUpdateOperationsInput | number
-    keyEntities?: IntFieldUpdateOperationsInput | number
-    confidenceScore?: FloatFieldUpdateOperationsInput | number
+    analyzedUrls?: StringFieldUpdateOperationsInput | string
     extractedContext?: StringFieldUpdateOperationsInput | string
     tokenUsage?: NullableIntFieldUpdateOperationsInput | number | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -21056,9 +20964,7 @@ export namespace Prisma {
     id?: number
     domainId?: number | null
     pagesScanned: number
-    contentBlocks: number
-    keyEntities: number
-    confidenceScore: number
+    analyzedUrls: string
     extractedContext: string
     tokenUsage?: number | null
     createdAt?: Date | string
@@ -21121,9 +21027,7 @@ export namespace Prisma {
 
   export type CrawlResultUpdateWithoutDomainVersionInput = {
     pagesScanned?: IntFieldUpdateOperationsInput | number
-    contentBlocks?: IntFieldUpdateOperationsInput | number
-    keyEntities?: IntFieldUpdateOperationsInput | number
-    confidenceScore?: FloatFieldUpdateOperationsInput | number
+    analyzedUrls?: StringFieldUpdateOperationsInput | string
     extractedContext?: StringFieldUpdateOperationsInput | string
     tokenUsage?: NullableIntFieldUpdateOperationsInput | number | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -21134,9 +21038,7 @@ export namespace Prisma {
     id?: IntFieldUpdateOperationsInput | number
     domainId?: NullableIntFieldUpdateOperationsInput | number | null
     pagesScanned?: IntFieldUpdateOperationsInput | number
-    contentBlocks?: IntFieldUpdateOperationsInput | number
-    keyEntities?: IntFieldUpdateOperationsInput | number
-    confidenceScore?: FloatFieldUpdateOperationsInput | number
+    analyzedUrls?: StringFieldUpdateOperationsInput | string
     extractedContext?: StringFieldUpdateOperationsInput | string
     tokenUsage?: NullableIntFieldUpdateOperationsInput | number | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -21146,9 +21048,7 @@ export namespace Prisma {
     id?: IntFieldUpdateOperationsInput | number
     domainId?: NullableIntFieldUpdateOperationsInput | number | null
     pagesScanned?: IntFieldUpdateOperationsInput | number
-    contentBlocks?: IntFieldUpdateOperationsInput | number
-    keyEntities?: IntFieldUpdateOperationsInput | number
-    confidenceScore?: FloatFieldUpdateOperationsInput | number
+    analyzedUrls?: StringFieldUpdateOperationsInput | string
     extractedContext?: StringFieldUpdateOperationsInput | string
     tokenUsage?: NullableIntFieldUpdateOperationsInput | number | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string

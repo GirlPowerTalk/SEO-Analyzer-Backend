@@ -265,11 +265,7 @@ router.post('/', authenticateToken, asyncHandler(async (req: Request, res: Respo
       return;
     }
     
-    // 4. Fix keyEntities: sum if object, else use as is
-    let keyEntitiesValue = extraction.keyEntities;
-    if (typeof keyEntitiesValue === 'object' && keyEntitiesValue !== null) {
-      keyEntitiesValue = Object.values(keyEntitiesValue).reduce((sum: number, v: unknown) => sum + (typeof v === 'number' ? v : 0), 0);
-    }
+
     
     // 5. Save final crawl result to version
     sendEvent({ type: 'progress', message: 'Saving analysis results...', progress: 98 });
@@ -281,9 +277,7 @@ router.post('/', authenticateToken, asyncHandler(async (req: Request, res: Respo
             connect: { id: domainVersion.id }
           },
           pagesScanned: extraction.pagesScanned,
-          contentBlocks: extraction.contentBlocks,
-          keyEntities: keyEntitiesValue,
-          confidenceScore: extraction.confidenceScore,
+          analyzedUrls: JSON.stringify(extraction.analyzedUrls),
           extractedContext: extraction.extractedContext,
           tokenUsage: extraction.tokenUsage || 0,
         },
@@ -387,9 +381,7 @@ router.get('/:id', authenticateToken, asyncHandler(async (req: Request, res: Res
       versions: domain.versions,
       extraction: crawlResult ? {
         pagesScanned: crawlResult.pagesScanned,
-        contentBlocks: crawlResult.contentBlocks,
-        keyEntities: crawlResult.keyEntities,
-        confidenceScore: crawlResult.confidenceScore,
+        analyzedUrls: JSON.parse(crawlResult.analyzedUrls),
         extractedContext: crawlResult.extractedContext
       } : null
     });

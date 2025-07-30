@@ -72,9 +72,7 @@ model CrawlResult {
   domainVersion    DomainVersion? @relation(fields: [domainVersionId], references: [id])
   domainVersionId  Int?
   pagesScanned     Int
-  contentBlocks    Int
-  keyEntities      Int
-  confidenceScore  Float
+  analyzedUrls     String         @db.Text // Store the URLs that were analyzed as JSON array
   extractedContext String         @db.Text
   tokenUsage       Int? // Add this line to persist GPT token usage
   createdAt        DateTime       @default(now())

@@ -1,8 +1,7 @@
-import { Router } from 'express';
+import { Router, Request, Response } from 'express';
 import { PrismaClient } from '../../generated/prisma';
 import { gptService } from '../services/geminiService';
-import { authenticateToken, AuthenticatedRequest } from '../middleware/auth';
-import { Response } from 'express';
+import { authenticateToken } from '../middleware/auth';
 
 const router = Router();
 const prisma = new PrismaClient();
@@ -92,7 +91,7 @@ router.get('/:domainId', async (req: any, res: Response) => {
     for (let i = 0; i < keywords.length; i++) {
       const { id: keywordId, term } = keywords[i];
       try {
-        sendEvent('progress', { message: `Generating intent-based phrases for "${term}" (${i+1}/${keywords.length}) - Creating brand discovery queries...` });
+        sendEvent('progress', { message: `Generating diverse intent-based phrases for "${term}" (${i+1}/${keywords.length}) - Creating local, comparison, and brand discovery queries...` });
         
         // Generate phrases using AI, now with domain and context
         const phrasesResult = await gptService.generatePhrases(term, domain, context, location);
@@ -127,7 +126,8 @@ router.get('/:domainId', async (req: any, res: Response) => {
           });
         }
         
-        sendEvent('progress', { message: `Generated ${phrasesResult.phrases.length} intent-based phrases for "${term}" - Optimized for brand discovery and user intent...` });
+        const locationText = location ? ` in ${location}` : '';
+        sendEvent('progress', { message: `Generated ${phrasesResult.phrases.length} diverse intent-based phrases for "${term}"${locationText} - Mix of local, comparison, and brand discovery queries...` });
         
       } catch (err: any) {
         console.error(`Failed to generate phrases for "${term}":`, err);
@@ -142,6 +142,65 @@ router.get('/:domainId', async (req: any, res: Response) => {
     console.error('Phrase generation error:', err);
     sendEvent('error', { error: err.message });
     res.end();
+  }
+});
+
+// POST /api/phrases/:domainId - Add a new phrase for a keyword
+router.post('/:domainId', authenticateToken, async (req: Request, res: Response) => {
+  try {
+    const domainId = Number(req.params.domainId);
+    const { keyword, phrase, versionId } = req.body;
+
+    if (!domainId || !keyword || !phrase) {
+      return res.status(400).json({ error: 'Missing required fields: domainId, keyword, phrase' });
+    }
+
+    if (!req.user) {
+      return res.status(401).json({ error: 'Authentication required' });
+    }
+
+    // Verify domain ownership
+    const domain = await prisma.domain.findUnique({
+      where: { id: domainId }
+    });
+
+    if (!domain || domain.userId !== req.user.userId) {
+      return res.status(403).json({ error: 'Access denied' });
+    }
+
+    // Find the keyword
+    const whereClause = versionId 
+      ? { domainVersionId: Number(versionId), term: keyword }
+      : { domainId, domainVersionId: null, term: keyword };
+
+    const keywordRecord = await prisma.keyword.findFirst({
+      where: whereClause
+    });
+
+    if (!keywordRecord) {
+      return res.status(404).json({ error: 'Keyword not found' });
+    }
+
+    // Create the new phrase
+    const phraseRecord = await prisma.phrase.create({
+      data: {
+        text: phrase.trim(),
+        keywordId: keywordRecord.id,
+      }
+    });
+
+    res.status(201).json({
+      success: true,
+      phrase: {
+        id: phraseRecord.id,
+        text: phraseRecord.text,
+        keywordId: phraseRecord.keywordId
+      }
+    });
+
+  } catch (error: any) {
+    console.error('Error adding phrase:', error);
+    res.status(500).json({ error: 'Failed to add phrase' });
   }
 });
 

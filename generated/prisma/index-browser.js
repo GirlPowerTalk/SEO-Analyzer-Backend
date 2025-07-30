@@ -154,9 +154,7 @@ exports.Prisma.CrawlResultScalarFieldEnum = {
   domainId: 'domainId',
   domainVersionId: 'domainVersionId',
   pagesScanned: 'pagesScanned',
-  contentBlocks: 'contentBlocks',
-  keyEntities: 'keyEntities',
-  confidenceScore: 'confidenceScore',
+  analyzedUrls: 'analyzedUrls',
   extractedContext: 'extractedContext',
   tokenUsage: 'tokenUsage',
   createdAt: 'createdAt'

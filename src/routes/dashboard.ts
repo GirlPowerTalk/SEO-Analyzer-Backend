@@ -383,9 +383,7 @@ async function generateRealisticSEOMetrics(domain: any, aiQueryResults: any[], m
     const phrases = domain.keywords.flatMap((k: any) => k.phrases.map((p: any) => p.text));
     const crawlData = domain.crawlResults[0] ? {
       pagesScanned: domain.crawlResults[0].pagesScanned,
-      contentBlocks: domain.crawlResults[0].contentBlocks,
-      keyEntities: domain.crawlResults[0].keyEntities,
-      confidenceScore: domain.crawlResults[0].confidenceScore,
+      analyzedUrls: JSON.parse(domain.crawlResults[0].analyzedUrls),
       extractedContext: domain.crawlResults[0].extractedContext
     } : null;
 
@@ -707,9 +705,7 @@ async function generateCompetitiveAnalysis(domain: any, mentionRate: number, vis
     const phrases = domain.keywords.flatMap((k: any) => k.phrases.map((p: any) => p.text));
     const crawlData = domain.crawlResults[0] ? {
       pagesScanned: domain.crawlResults[0].pagesScanned,
-      contentBlocks: domain.crawlResults[0].contentBlocks,
-      keyEntities: domain.crawlResults[0].keyEntities,
-      confidenceScore: domain.crawlResults[0].confidenceScore,
+      analyzedUrls: JSON.parse(domain.crawlResults[0].analyzedUrls),
       extractedContext: domain.crawlResults[0].extractedContext
     } : null;
 
@@ -887,9 +883,7 @@ async function generateContentPerformance(domain: any, keywordsWithVolume: any[]
     const phrases = domain.keywords.flatMap((k: any) => k.phrases.map((p: any) => p.text));
     const crawlData = domain.crawlResults[0] ? {
       pagesScanned: domain.crawlResults[0].pagesScanned,
-      contentBlocks: domain.crawlResults[0].contentBlocks,
-      keyEntities: domain.crawlResults[0].keyEntities,
-      confidenceScore: domain.crawlResults[0].confidenceScore,
+      analyzedUrls: JSON.parse(domain.crawlResults[0].analyzedUrls),
       extractedContext: domain.crawlResults[0].extractedContext
     } : null;
 
@@ -1084,9 +1078,7 @@ async function generateTechnicalMetrics(domain: any, seoMetrics: any, aiQueryRes
     const phrases = domain.keywords.flatMap((k: any) => k.phrases.map((p: any) => p.text));
     const crawlData = domain.crawlResults[0] ? {
       pagesScanned: domain.crawlResults[0].pagesScanned,
-      contentBlocks: domain.crawlResults[0].contentBlocks,
-      keyEntities: domain.crawlResults[0].keyEntities,
-      confidenceScore: domain.crawlResults[0].confidenceScore,
+      analyzedUrls: JSON.parse(domain.crawlResults[0].analyzedUrls),
       extractedContext: domain.crawlResults[0].extractedContext
     } : null;
 
@@ -2404,9 +2396,7 @@ router.post('/:domainId/competitors', authenticateToken, asyncHandler(async (req
     );
     const crawlData = domain.crawlResults[0] ? {
       pagesScanned: domain.crawlResults[0].pagesScanned,
-      contentBlocks: domain.crawlResults[0].contentBlocks,
-      keyEntities: domain.crawlResults[0].keyEntities,
-      confidenceScore: domain.crawlResults[0].confidenceScore,
+      analyzedUrls: JSON.parse(domain.crawlResults[0].analyzedUrls),
       extractedContext: domain.crawlResults[0].extractedContext
     } : null;
 
