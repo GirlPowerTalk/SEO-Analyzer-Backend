@@ -23,14 +23,14 @@ setInterval(() => {
 }, 5 * 60 * 1000);
 
 // AI-powered scoring logic with timeout
-async function scoreResponseWithAI(phrase: string, response: string, model: string, domain?: string) {
+async function scoreResponseWithAI(phrase: string, response: string, model: string, domain?: string, location?: string) {
   const timeoutPromise = new Promise((_, reject) => 
     setTimeout(() => reject(new Error('Scoring timeout')), 60000)
   );
   
   try {
     return await Promise.race([
-      aiQueryService.scoreResponse(phrase, response, model, domain),
+      aiQueryService.scoreResponse(phrase, response, model, domain, location),
       timeoutPromise
     ]);
   } catch (error) {
@@ -159,12 +159,14 @@ async function processQueryBatch(
           res.write(`event: progress\ndata: ${JSON.stringify({ message: `Evaluating ${model} response for "${query.phrase}" - Analyzing domain presence and SEO ranking potential...` })}\n\n`);
           
           // Score the response using AI with timeout and domain context
-          const scores = await scoreResponseWithAI(query.phrase, response, model, domain) as {
+          const scores = await scoreResponseWithAI(query.phrase, response, model, domain, location) as {
             presence: number;
             relevance: number;
             accuracy: number;
             sentiment: number;
             overall: number;
+            domainRank?: number;
+            foundDomains?: string[];
           };
 
           completedQueries.current++;
@@ -212,6 +214,8 @@ async function processQueryBatch(
             cost: Number(cost),
             progress,
             scores,
+            domainRank: scores.domainRank,
+            foundDomains: scores.foundDomains,
             aiQueryResultId: aiQueryResultRecord ? aiQueryResultRecord.id : undefined,
             phraseId: phraseRecord ? phraseRecord.id : undefined
           };

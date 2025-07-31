@@ -679,7 +679,7 @@ Return ONLY a valid JSON object in this exact format:
       ssl: true,
       mobile: true,
       sitemap: domain.crawlResults?.[0]?.pagesScanned > 0, // Based on actual crawl data
-      robots: domain.crawlResults?.[0]?.confidenceScore > 50 // Based on crawl confidence
+              robots: domain.crawlResults?.[0]?.pagesScanned > 0 // Based on successful crawl
     },
     contentQuality: {
       readability: Math.min(100, Math.max(40, Math.floor(65 + (avgRelevance * 6)))),
@@ -773,9 +773,7 @@ COMPREHENSIVE DATABASE CONTEXT:
 2. CRAWL DATA (Real website analysis):
 ${crawlData ? `
 - Pages Scanned: ${crawlData.pagesScanned}
-- Content Blocks Extracted: ${crawlData.contentBlocks}
-- Key Entities Identified: ${crawlData.keyEntities}
-- Content Confidence Score: ${crawlData.confidenceScore}/100
+- URLs Analyzed: ${crawlData.analyzedUrls ? JSON.parse(crawlData.analyzedUrls).length : 0}
 - Extracted Context: ${crawlData.extractedContext.substring(0, 1000)}...
 ` : 'No crawl data available'}
 
@@ -951,9 +949,7 @@ COMPREHENSIVE DATABASE CONTEXT:
 2. CRAWL DATA (Real website analysis):
 ${crawlData ? `
 - Pages Scanned: ${crawlData.pagesScanned}
-- Content Blocks Extracted: ${crawlData.contentBlocks}
-- Key Entities Identified: ${crawlData.keyEntities}
-- Content Confidence Score: ${crawlData.confidenceScore}/100
+- URLs Analyzed: ${crawlData.analyzedUrls ? JSON.parse(crawlData.analyzedUrls).length : 0}
 - Extracted Context: ${crawlData.extractedContext.substring(0, 1000)}...
 ` : 'No crawl data available'}
 
@@ -1146,9 +1142,7 @@ COMPREHENSIVE DATABASE CONTEXT:
 2. CRAWL DATA (Real website analysis):
 ${crawlData ? `
 - Pages Scanned: ${crawlData.pagesScanned}
-- Content Blocks Extracted: ${crawlData.contentBlocks}
-- Key Entities Identified: ${crawlData.keyEntities}
-- Content Confidence Score: ${crawlData.confidenceScore}/100
+- URLs Analyzed: ${crawlData.analyzedUrls ? JSON.parse(crawlData.analyzedUrls).length : 0}
 - Extracted Context: ${crawlData.extractedContext.substring(0, 1000)}...
 ` : 'No crawl data available'}
 
@@ -1397,9 +1391,7 @@ router.get('/all', authenticateToken, asyncHandler(async (req: AuthenticatedRequ
           description: domain.context || 'Domain analysis and AI visibility tracking',
           crawlResults: latestVersion.crawlResults[0] ? {
             pagesScanned: latestVersion.crawlResults[0].pagesScanned,
-            contentBlocks: latestVersion.crawlResults[0].contentBlocks,
-            keyEntities: latestVersion.crawlResults[0].keyEntities,
-            confidenceScore: latestVersion.crawlResults[0].confidenceScore,
+            analyzedUrls: latestVersion.crawlResults[0].analyzedUrls,
             extractedContext: latestVersion.crawlResults[0].extractedContext,
             tokenUsage: latestVersion.crawlResults[0].tokenUsage || 0
           } : null,
@@ -1422,9 +1414,7 @@ router.get('/all', authenticateToken, asyncHandler(async (req: AuthenticatedRequ
           description: domain.context || 'Domain analysis and AI visibility tracking',
           crawlResults: latestVersion.crawlResults[0] ? {
             pagesScanned: latestVersion.crawlResults[0].pagesScanned,
-            contentBlocks: latestVersion.crawlResults[0].contentBlocks,
-            keyEntities: latestVersion.crawlResults[0].keyEntities,
-            confidenceScore: latestVersion.crawlResults[0].confidenceScore,
+            analyzedUrls: latestVersion.crawlResults[0].analyzedUrls,
             extractedContext: latestVersion.crawlResults[0].extractedContext,
             tokenUsage: latestVersion.crawlResults[0].tokenUsage || 0
           } : null,
@@ -1549,9 +1539,7 @@ router.get('/:domainId', authenticateToken, asyncHandler(async (req: Authenticat
         description: domain.context || 'Domain analysis and AI visibility tracking',
         extraction: targetData.crawlResults[0] ? {
           pagesScanned: targetData.crawlResults[0].pagesScanned,
-          contentBlocks: targetData.crawlResults[0].contentBlocks,
-          keyEntities: targetData.crawlResults[0].keyEntities,
-          confidenceScore: targetData.crawlResults[0].confidenceScore,
+          analyzedUrls: targetData.crawlResults[0].analyzedUrls,
           extractedContext: targetData.crawlResults[0].extractedContext,
           tokenUsage: targetData.crawlResults[0].tokenUsage || 0
         } : null,
@@ -1615,9 +1603,7 @@ router.get('/:domainId', authenticateToken, asyncHandler(async (req: Authenticat
     );
     const crawlData = targetData.crawlResults[0] ? {
       pagesScanned: targetData.crawlResults[0].pagesScanned,
-      contentBlocks: targetData.crawlResults[0].contentBlocks,
-      keyEntities: targetData.crawlResults[0].keyEntities,
-      confidenceScore: targetData.crawlResults[0].confidenceScore,
+      analyzedUrls: targetData.crawlResults[0].analyzedUrls,
       extractedContext: targetData.crawlResults[0].extractedContext
     } : null;
 
@@ -2000,9 +1986,7 @@ Return ONLY a valid JSON object in this exact format:
       description: domain.context || 'Domain analysis and AI visibility tracking',
       extraction: domain.crawlResults[0] ? {
         pagesScanned: domain.crawlResults[0].pagesScanned,
-        contentBlocks: domain.crawlResults[0].contentBlocks,
-        keyEntities: domain.crawlResults[0].keyEntities,
-        confidenceScore: domain.crawlResults[0].confidenceScore,
+        analyzedUrls: domain.crawlResults[0].analyzedUrls,
         extractedContext: domain.crawlResults[0].extractedContext,
         tokenUsage: domain.crawlResults[0].tokenUsage || 0
       } : null,

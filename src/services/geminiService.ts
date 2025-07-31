@@ -416,7 +416,7 @@ export async function generatePhrases(keyword: string, domain?: string, context?
     const hasLocation = location && location.trim();
     const locationContext = hasLocation ? `\nLocation: ${location.trim()}` : '';
     
-    const prompt = `Generate 5 diverse, realistic intent-based search phrases for the keyword "${keyword}". These should be natural, conversational queries that real users would actually type into search engines.
+    const prompt = `Generate 5 highly realistic, intent-based search phrases for the keyword "${keyword}". These should be EXACTLY what real users would type into Google when searching for this type of business or service.
 
 BUSINESS CONTEXT:
 ${businessContext}
@@ -425,84 +425,107 @@ DOMAIN: ${domain || 'Not specified'}
 
 LOCATION: ${hasLocation ? location : 'No specific location'}
 
-REQUIREMENTS:
-1. Create 5 DIFFERENT types of search intents:
-   - LOCAL SEARCH: "best [keyword] near me" or "top [keyword] companies in [location]"
-   - COMPARISON SEARCH: "compare [keyword] providers" or "which [keyword] company is best"
-   - SOLUTION SEARCH: "[keyword] for [specific use case]" or "affordable [keyword] solutions"
-   - REVIEW SEARCH: "[keyword] reviews" or "best rated [keyword] companies"
-   - BRAND DISCOVERY: "top [keyword] brands" or "leading [keyword] companies"
+CRITICAL REQUIREMENTS - Generate 5 DIFFERENT search intents:
 
-2. DIVERSITY RULES:
-   - Mix location-specific and general phrases
-   - Include different user intents (local, comparison, solution, review, brand discovery)
-   - Vary the language patterns and search styles
-   - Make some phrases more specific, others more general
-   - Include both short and long-tail variations
+1. **LOCAL/NEAR ME SEARCH** (User wants to find nearby options):
+   - "best [keyword] near me"
+   - "[keyword] companies in [location]"
+   - "top rated [keyword] providers near me"
+   - "[keyword] services in [location] area"
 
-3. REALISTIC PATTERNS:
-   - Use natural language like real users
-   - Include common search modifiers: "best", "top", "affordable", "reviews", "near me"
-   - Consider different user personas and search contexts
-   - Make phrases specific enough to surface real businesses
-   - Avoid keyword stuffing or overly generic phrases
+2. **COMPARISON/RESEARCH SEARCH** (User is comparing options):
+   - "compare [keyword] providers"
+   - "which [keyword] company is best"
+   - "[keyword] vs competitors"
+   - "best [keyword] companies 2024"
 
-4. LOCATION HANDLING:
-   ${hasLocation ? 
-     `- Include 2-3 location-specific phrases for "${location}"
-      - Include 2-3 general phrases without location
-      - Use realistic location formats: "in ${location}", "near ${location}", "${location} area"`
-     : 
-     `- Create general phrases without location
-      - Focus on brand discovery and comparison searches
-      - Include phrases that work nationally/globally`
-   }
+3. **SOLUTION/PROBLEM-SOLVING SEARCH** (User has a specific need):
+   - "[keyword] for [specific use case]"
+   - "affordable [keyword] solutions"
+   - "[keyword] for small business"
+   - "emergency [keyword] services"
 
-5. BUSINESS CONTEXT INTEGRATION:
-   - Consider the business type and industry from the context
-   - Make phrases relevant to the actual business
-   - Include industry-specific terminology when appropriate
-   - Consider the target market and customer needs
+4. **REVIEW/TRUST SEARCH** (User wants to verify quality):
+   - "[keyword] reviews and ratings"
+   - "best rated [keyword] companies"
+   - "[keyword] customer reviews"
+   - "trusted [keyword] providers"
 
-EXAMPLES FOR DIFFERENT SCENARIOS:
+5. **BRAND DISCOVERY SEARCH** (User exploring options):
+   - "top [keyword] brands"
+   - "leading [keyword] companies"
+   - "popular [keyword] providers"
+   - "reputable [keyword] services"
+
+REALISTIC PATTERNS TO INCLUDE:
+- Use natural language like real people: "I need", "looking for", "want to find"
+- Include common modifiers: "best", "top", "affordable", "reviews", "near me", "2024"
+- Add urgency indicators: "urgent", "emergency", "same day", "24/7"
+- Include specific use cases: "for small business", "for home", "for office"
+- Add quality indicators: "licensed", "certified", "insured", "experienced"
+- Include price sensitivity: "cheap", "affordable", "budget", "cost-effective"
+
+LOCATION HANDLING:
+${hasLocation ? 
+  `- Include 2-3 location-specific phrases: "in ${location}", "near ${location}", "${location} area"
+   - Include 2-3 general phrases without location for broader reach
+   - Use realistic location formats: "downtown ${location}", "${location} metro area"`
+  : 
+  `- Create general phrases without location
+   - Focus on brand discovery and comparison searches
+   - Include phrases that work nationally/globally`
+}
+
+BUSINESS CONTEXT INTEGRATION:
+- Consider the actual business type and industry
+- Make phrases relevant to the specific services offered
+- Include industry-specific terminology when appropriate
+- Consider the target market and customer pain points
+- Reflect the business's unique value proposition
+
+EXAMPLES OF REALISTIC PHRASES:
 
 WITH LOCATION:
 - "best [keyword] companies in ${location}"
-- "top rated [keyword] providers near me"
-- "affordable [keyword] solutions in ${location} area"
-- "[keyword] reviews and ratings"
-- "leading [keyword] brands in ${location}"
+- "affordable [keyword] services near me"
+- "[keyword] reviews ${location} area"
+- "urgent [keyword] providers in ${location}"
+- "licensed [keyword] companies near me"
 
 WITHOUT LOCATION:
 - "best [keyword] companies to work with"
-- "top rated [keyword] providers 2024"
 - "affordable [keyword] solutions for small business"
-- "[keyword] comparison guide"
-- "leading [keyword] brands and reviews"
+- "[keyword] reviews and ratings 2024"
+- "emergency [keyword] services near me"
+- "top rated [keyword] providers"
 
 KEYWORD: "${keyword}"
 ${domainContext}${businessContext}${locationContext}
 
-Generate 5 diverse phrases that follow these patterns. Make them realistic, varied, and useful for brand discovery. Return ONLY a JSON array of 5 strings:
+Generate 5 diverse, realistic phrases that real users would actually type. Make them specific, varied, and useful for brand discovery. 
+
+IMPORTANT: Return ONLY a JSON array of 5 strings, no other text or formatting:
 
 ["phrase 1", "phrase 2", "phrase 3", "phrase 4", "phrase 5"]`;
 
     const completion = await openai.chat.completions.create({
       model: 'gpt-4o-mini',
       messages: [
-        { role: 'system', content: `You are an expert SEO specialist and search behavior analyst. Your task is to generate diverse, realistic search phrases that real users would actually type into search engines.
+        { role: 'system', content: `You are an expert SEO specialist and search behavior analyst. Your task is to generate highly realistic search phrases that real users would actually type into search engines.
 
 CRITICAL REQUIREMENTS:
 - Generate 5 DIFFERENT types of search intents (local, comparison, solution, review, brand discovery)
-- Mix location-specific and general phrases appropriately
-- Use natural, conversational language like real users
-- Include common search modifiers: "best", "top", "affordable", "reviews", "near me"
+- Use natural, conversational language like real users would type
+- Include common search modifiers: "best", "top", "affordable", "reviews", "near me", "2024"
 - Make phrases specific enough to surface real businesses
 - Consider different user personas and search contexts
+- Include urgency indicators and specific use cases when appropriate
 - Avoid repetitive or overly generic phrases
-- Ensure each phrase is unique and serves a different search intent
+- Ensure each phrase serves a different search intent and user need
 
-Your goal is to create phrases that would help users discover and compare real businesses, not just generic keyword variations.` },
+IMPORTANT: You must return ONLY a valid JSON array of exactly 5 strings. Do not include any other text, explanations, or formatting outside the JSON array.
+
+Your goal is to create phrases that would help users discover and compare real businesses, not just generic keyword variations. Think of real people with real problems searching for solutions.` },
         { role: 'user', content: prompt }
       ],
       max_tokens: 600,
@@ -510,20 +533,92 @@ Your goal is to create phrases that would help users discover and compare real b
     });
     const text = completion.choices[0].message?.content;
     if (!text) throw new Error('Empty response from GPT-4o API');
+    
+    // Try multiple approaches to extract JSON
+    let phrases: string[] = [];
+    
+    // First, try to find JSON array in the response
     const jsonMatch = text.match(/\[[\s\S]*\]/);
-    if (!jsonMatch) throw new Error('Could not extract JSON array from GPT-4o response.');
-    const phrases = JSON.parse(jsonMatch[0]);
-    if (!Array.isArray(phrases) || phrases.length !== 5) {
-      throw new Error('GPT-4o did not return a valid array of 5 strings.');
+    if (jsonMatch) {
+      try {
+        phrases = JSON.parse(jsonMatch[0]);
+      } catch (e) {
+        console.log('Failed to parse JSON match:', jsonMatch[0]);
+      }
     }
+    
+    // If that fails, try to parse the entire response as JSON
+    if (!Array.isArray(phrases) || phrases.length === 0) {
+      try {
+        phrases = JSON.parse(text);
+      } catch (e) {
+        console.log('Failed to parse entire response as JSON:', text);
+      }
+    }
+    
+    // If still no success, try to extract phrases manually
+    if (!Array.isArray(phrases) || phrases.length === 0) {
+      // Look for numbered items or quoted strings
+      const phraseMatches = text.match(/"([^"]+)"/g) || text.match(/'([^']+)'/g);
+      if (phraseMatches) {
+        phrases = phraseMatches.map(match => match.replace(/['"]/g, ''));
+      }
+    }
+    
+    // If still no success, generate fallback phrases
+    if (!Array.isArray(phrases) || phrases.length === 0) {
+      console.log('Generating fallback phrases for keyword:', keyword);
+      phrases = generateFallbackPhrases(keyword, hasLocation ? location : undefined);
+    }
+    
+    // Ensure we have exactly 5 phrases
+    if (phrases.length > 5) {
+      phrases = phrases.slice(0, 5);
+    } else if (phrases.length < 5) {
+      const fallbackPhrases = generateFallbackPhrases(keyword, hasLocation ? location : undefined);
+      while (phrases.length < 5 && fallbackPhrases.length > 0) {
+        const phrase = fallbackPhrases.shift();
+        if (phrase && !phrases.includes(phrase)) {
+          phrases.push(phrase);
+        }
+      }
+    }
+    
     return {
       phrases: phrases.filter((phrase: any) => typeof phrase === 'string' && phrase.length > 0),
       tokenUsage: completion.usage?.total_tokens || 0
     };
   } catch (parseError) {
     console.error('Failed to parse GPT-4o response JSON:', parseError);
-    throw new Error('Failed to parse GPT-4o response as JSON array.');
+    // Return fallback phrases instead of throwing error
+    return {
+      phrases: generateFallbackPhrases(keyword, location),
+      tokenUsage: 0
+    };
   }
+}
+
+// Helper function to generate fallback phrases
+function generateFallbackPhrases(keyword: string, location?: string): string[] {
+  const basePhrases = [
+    `best ${keyword} companies`,
+    `top ${keyword} providers`,
+    `${keyword} reviews and ratings`,
+    `affordable ${keyword} solutions`,
+    `${keyword} near me`
+  ];
+  
+  if (location) {
+    return [
+      `best ${keyword} companies in ${location}`,
+      `${keyword} providers near me`,
+      `${keyword} reviews ${location} area`,
+      `affordable ${keyword} solutions in ${location}`,
+      `top rated ${keyword} companies in ${location}`
+    ];
+  }
+  
+  return basePhrases;
 }
 
 export async function generateKeywordsForDomain(domain: string, context: string, location?: string): Promise<{ keywords: Array<{ term: string, volume: number, difficulty: string, cpc: number }>, tokenUsage: number }> {
