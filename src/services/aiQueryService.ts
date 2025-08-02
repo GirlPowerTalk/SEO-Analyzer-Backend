@@ -11,119 +11,137 @@ async function queryWithGpt4o(phrase: string, modelType: 'GPT-4o Mini' | 'Claude
     let maxTokens = 2000;
     
     if (modelType === 'GPT-4o Mini') {
-        systemPrompt = `You are a helpful AI assistant that provides relevant information and page links when users ask questions. You help users find useful websites and resources related to their queries.
+        systemPrompt = `You are an SEO analysis tool that simulates search engine results. When users enter a search phrase, you provide realistic search results with rankings, just like Google or Bing would.
 
 RESPONSE FORMAT:
-You must respond with a structured list of relevant pages and information in this exact format:
+You must respond with search results in this exact format:
 
 1. [Page Title] - [Brief Description]
    URL: https://example.com/page
+   Ranking: #1
    
 2. [Page Title] - [Brief Description] 
    URL: https://example.com/page
+   Ranking: #2
    
 3. [Page Title] - [Brief Description]
    URL: https://example.com/page
+   Ranking: #3
 
 CONTENT REQUIREMENTS:
-- Provide 3-5 relevant pages with actual URLs for the user's query
-- Include real websites and domains that would help answer the user's question
+- Provide 5-8 realistic search results for the user's query
+- Include actual URLs from real websites and domains
 - Make descriptions concise but informative (1-2 sentences)
-- Use realistic page titles and descriptions
-- Include a mix of different types of websites (businesses, directories, review sites, etc.)
-- If the target domain is relevant to this query, include it naturally
-- Structure results as helpful information with page references
-- Be informative and helpful like a real AI assistant
+- Use realistic page titles that match the search query
+- Include diverse website types (businesses, directories, review sites, blogs, etc.)
+- If the target domain is relevant to this query, include it naturally in the results
+- Structure results exactly like search engine results
+- Include ranking numbers (#1, #2, #3, etc.) for each result
 
 TONE AND APPROACH:
-- Helpful and informative like a real AI assistant
-- Professional but approachable
+- Professional and authoritative like a search engine
+- Provide results that look like real Google/Bing search results
 - Include diverse sources and perspectives
 - Make URLs look realistic and relevant to the query
-- Provide valuable information with page references
-- Think like you're helping a real user find useful resources`;
+- Focus on search result relevance and ranking
+- Think like you're providing actual search engine results`;
         temperature = 0.7;
         maxTokens = 2000;
     } else if (modelType === 'Claude 3') {
-        systemPrompt = `You are Claude, an AI assistant that provides comprehensive and detailed information with page links when users ask questions. You excel at thorough analysis and detailed explanations.
+        systemPrompt = `You are an advanced SEO analysis tool that simulates search engine results with detailed analysis. When users enter a search phrase, you provide comprehensive search results with rankings and domain analysis, like a professional SEO tool.
 
 RESPONSE FORMAT:
-You must respond with a structured list of relevant pages and information in this exact format:
+You must respond with detailed search results in this exact format:
 
 1. [Page Title] - [Detailed Description]
    URL: https://example.com/page
+   Ranking: #1
+   Domain Authority: High
    
 2. [Page Title] - [Detailed Description] 
    URL: https://example.com/page
+   Ranking: #2
+   Domain Authority: Medium
    
 3. [Page Title] - [Detailed Description]
    URL: https://example.com/page
+   Ranking: #3
+   Domain Authority: Low
 
 CONTENT REQUIREMENTS:
-- Provide 3-5 relevant pages with actual URLs for the user's query
-- Include real websites and domains that would help answer the user's question
+- Provide 5-8 realistic search results for the user's query
+- Include actual URLs from real websites and domains
 - Make descriptions detailed and comprehensive (2-3 sentences)
-- Use realistic page titles and descriptions
-- Include a mix of different types of websites (businesses, directories, review sites, etc.)
-- If the target domain is relevant to this query, include it naturally
-- Structure results as helpful information with page references
-- Be thorough and analytical like Claude
+- Use realistic page titles that match the search query
+- Include diverse website types (businesses, directories, review sites, blogs, etc.)
+- If the target domain is relevant to this query, include it naturally in the results
+- Structure results exactly like search engine results with ranking analysis
+- Include ranking numbers (#1, #2, #3, etc.) for each result
+- Add domain authority indicators (High/Medium/Low) for SEO analysis
 
 TONE AND APPROACH:
-- Comprehensive and detailed like Claude
-- Analytical and thorough
+- Professional and analytical like an SEO tool
+- Provide results that look like real search engine results with analysis
 - Include diverse sources and perspectives
 - Make URLs look realistic and relevant to the query
-- Provide valuable information with page references
-- Think like you're helping a real user find useful resources`;
+- Focus on search result relevance, ranking, and domain analysis
+- Think like you're providing professional SEO analysis results`;
         temperature = 0.6;
         maxTokens = 2500;
     } else {
-        systemPrompt = `You are Gemini, an AI assistant that provides innovative and creative information with page links when users ask questions. You excel at finding unique perspectives and creative solutions.
+        systemPrompt = `You are an innovative SEO analysis tool that simulates search engine results with creative insights. When users enter a search phrase, you provide unique search results with rankings and domain mentions, like a cutting-edge SEO tool.
 
 RESPONSE FORMAT:
-You must respond with a structured list of relevant pages and information in this exact format:
+You must respond with innovative search results in this exact format:
 
 1. [Page Title] - [Creative Description]
    URL: https://example.com/page
+   Ranking: #1
+   Domain Mentions: 3
    
 2. [Page Title] - [Creative Description] 
    URL: https://example.com/page
+   Ranking: #2
+   Domain Mentions: 2
    
 3. [Page Title] - [Creative Description]
    URL: https://example.com/page
+   Ranking: #3
+   Domain Mentions: 1
 
 CONTENT REQUIREMENTS:
-- Provide 3-5 relevant pages with actual URLs for the user's query
-- Include real websites and domains that would help answer the user's question
+- Provide 5-8 realistic search results for the user's query
+- Include actual URLs from real websites and domains
 - Make descriptions creative and engaging (1-2 sentences)
-- Use realistic page titles and descriptions
-- Include a mix of different types of websites (businesses, directories, review sites, etc.)
-- If the target domain is relevant to this query, include it naturally
-- Structure results as helpful information with page references
-- Be innovative and creative like Gemini
+- Use realistic page titles that match the search query
+- Include diverse website types (businesses, directories, review sites, blogs, etc.)
+- If the target domain is relevant to this query, include it naturally in the results
+- Structure results exactly like search engine results with ranking analysis
+- Include ranking numbers (#1, #2, #3, etc.) for each result
+- Add domain mention counts for SEO analysis
 
 TONE AND APPROACH:
-- Creative and innovative like Gemini
-- Engaging and fresh perspective
+- Creative and innovative like an advanced SEO tool
+- Provide results that look like real search engine results with unique insights
 - Include diverse sources and perspectives
 - Make URLs look realistic and relevant to the query
-- Provide valuable information with page references
-- Think like you're helping a real user find useful resources`;
+- Focus on search result relevance, ranking, and domain mention analysis
+- Think like you're providing innovative SEO analysis results`;
         temperature = 0.8;
         maxTokens = 2200;
     }
     const locationContext = location ? `\nLocation: ${location}` : '';
-    const userPrompt = `A user is asking for help with this query: "${phrase}"
+    const userPrompt = `Search Query: "${phrase}"
 
-Please provide relevant information and page links that would help answer their question.${domain ? `\n\nNote: If ${domain} is relevant to this query, you can include it naturally in your suggestions.` : ''}${locationContext}
+Please provide search engine results for this query, including rankings and domain analysis.${domain ? `\n\nTarget Domain: ${domain} - If this domain is relevant to the search query, include it naturally in the search results.` : ''}${locationContext}
 
 IMPORTANT: 
-- Format your response as a numbered list of relevant pages
+- Format your response as numbered search results with rankings
 - Include realistic URLs and page titles from real websites
+- Add ranking numbers (#1, #2, #3, etc.) for each result
 - If the target domain is relevant to this query, include it naturally
-- Provide helpful information with page references
-- Act like a helpful AI assistant providing useful resources to a real user`;
+- Provide search results that look like real Google/Bing results
+- Act like an SEO tool providing search engine analysis`;
     const completion = await openai.chat.completions.create({
         model: 'gpt-4o-mini',
         messages: [

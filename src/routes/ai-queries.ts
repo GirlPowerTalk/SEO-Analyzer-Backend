@@ -112,7 +112,7 @@ async function processQueryBatch(
   totalQueries: number,
   domain?: string,
   context?: string,
-  location?: string // <-- add location as string
+  location?: string
 ) {
   const batches = [];
   for (let i = 0; i < queries.length; i += batchSize) {
