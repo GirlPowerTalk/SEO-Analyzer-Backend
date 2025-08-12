@@ -855,14 +855,31 @@ router.post('/:domainId/report', authenticateToken, asyncHandler(async (req: Aut
         isSelected: kw.isSelected
       })),
       intentPhrases: domain.keywords.flatMap(kw => 
-        kw.phrases.filter(phrase => phrase.isSelected).map(phrase => ({
-          id: phrase.id.toString(),
-          phrase: phrase.text,
-          relevance: phrase.relevanceScore || 0,
-          trend: phrase.trend || 'Rising',
-          sources: phrase.sources ? JSON.parse(phrase.sources as string) : ['Community Discussions', 'Industry Reports'],
-          parentKeyword: kw.term
-        }))
+        kw.phrases.filter(phrase => phrase.isSelected).map(phrase => {
+          // Safely parse sources JSON with fallback
+          let sources = ['Community Discussions', 'Industry Reports'];
+          if (phrase.sources) {
+            try {
+              if (typeof phrase.sources === 'string') {
+                sources = JSON.parse(phrase.sources);
+              } else if (Array.isArray(phrase.sources)) {
+                sources = phrase.sources;
+              }
+            } catch (parseError) {
+              console.warn('Failed to parse sources JSON for phrase', phrase.id, ':', parseError);
+              sources = ['Community Discussions', 'Industry Reports'];
+            }
+          }
+          
+          return {
+            id: phrase.id.toString(),
+            phrase: phrase.text,
+            relevance: phrase.relevanceScore || 0,
+            trend: phrase.trend || 'Rising',
+            sources: sources,
+            parentKeyword: kw.term
+          };
+        })
       ),
       llmResults: generateModelPerformance(),
       overallScore: calculateOverallScore(),
@@ -891,7 +908,13 @@ router.post('/:domainId/report', authenticateToken, asyncHandler(async (req: Aut
     res.json(report);
   } catch (error) {
     console.error('Error generating report:', error);
-    res.status(500).json({ error: 'Failed to generate report' });
+    
+    // Return a more detailed error response for debugging
+    res.status(500).json({ 
+      error: 'Failed to generate report',
+      details: error instanceof Error ? error.message : 'Unknown error',
+      timestamp: new Date().toISOString()
+    });
   }
 }));
 
