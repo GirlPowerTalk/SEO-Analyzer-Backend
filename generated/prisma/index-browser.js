@@ -133,26 +133,15 @@ exports.Prisma.DomainScalarFieldEnum = {
   id: 'id',
   url: 'url',
   context: 'context',
-  version: 'version',
   userId: 'userId',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt',
   location: 'location'
 };
 
-exports.Prisma.DomainVersionScalarFieldEnum = {
-  id: 'id',
-  domainId: 'domainId',
-  version: 'version',
-  name: 'name',
-  createdAt: 'createdAt',
-  updatedAt: 'updatedAt'
-};
-
 exports.Prisma.CrawlResultScalarFieldEnum = {
   id: 'id',
   domainId: 'domainId',
-  domainVersionId: 'domainVersionId',
   pagesScanned: 'pagesScanned',
   analyzedUrls: 'analyzedUrls',
   extractedContext: 'extractedContext',
@@ -167,7 +156,6 @@ exports.Prisma.KeywordScalarFieldEnum = {
   difficulty: 'difficulty',
   cpc: 'cpc',
   domainId: 'domainId',
-  domainVersionId: 'domainVersionId',
   isSelected: 'isSelected',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
@@ -177,6 +165,10 @@ exports.Prisma.PhraseScalarFieldEnum = {
   id: 'id',
   text: 'text',
   keywordId: 'keywordId',
+  relevanceScore: 'relevanceScore',
+  sources: 'sources',
+  trend: 'trend',
+  isSelected: 'isSelected',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 };
@@ -199,7 +191,6 @@ exports.Prisma.AIQueryResultScalarFieldEnum = {
 exports.Prisma.DashboardAnalysisScalarFieldEnum = {
   id: 'id',
   domainId: 'domainId',
-  domainVersionId: 'domainVersionId',
   metrics: 'metrics',
   insights: 'insights',
   industryAnalysis: 'industryAnalysis',
@@ -210,7 +201,6 @@ exports.Prisma.DashboardAnalysisScalarFieldEnum = {
 exports.Prisma.CompetitorAnalysisScalarFieldEnum = {
   id: 'id',
   domainId: 'domainId',
-  domainVersionId: 'domainVersionId',
   competitors: 'competitors',
   marketInsights: 'marketInsights',
   strategicRecommendations: 'strategicRecommendations',
@@ -223,7 +213,6 @@ exports.Prisma.CompetitorAnalysisScalarFieldEnum = {
 exports.Prisma.SuggestedCompetitorScalarFieldEnum = {
   id: 'id',
   domainId: 'domainId',
-  domainVersionId: 'domainVersionId',
   name: 'name',
   competitorDomain: 'competitorDomain',
   reason: 'reason',
@@ -231,16 +220,184 @@ exports.Prisma.SuggestedCompetitorScalarFieldEnum = {
   createdAt: 'createdAt'
 };
 
-exports.Prisma.OnboardingProgressScalarFieldEnum = {
+exports.Prisma.AnalysisPhaseScalarFieldEnum = {
   id: 'id',
   domainId: 'domainId',
-  domainVersionId: 'domainVersionId',
-  currentStep: 'currentStep',
-  isCompleted: 'isCompleted',
-  stepData: 'stepData',
-  lastActivity: 'lastActivity',
+  phase: 'phase',
+  status: 'status',
+  progress: 'progress',
+  startTime: 'startTime',
+  endTime: 'endTime',
+  result: 'result',
+  error: 'error',
+  tokenUsage: 'tokenUsage',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
+};
+
+exports.Prisma.SemanticAnalysisScalarFieldEnum = {
+  id: 'id',
+  domainId: 'domainId',
+  contentSummary: 'contentSummary',
+  keyThemes: 'keyThemes',
+  brandVoice: 'brandVoice',
+  targetAudience: 'targetAudience',
+  contentGaps: 'contentGaps',
+  tokenUsage: 'tokenUsage',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.KeywordAnalysisScalarFieldEnum = {
+  id: 'id',
+  domainId: 'domainId',
+  keywords: 'keywords',
+  searchVolumeData: 'searchVolumeData',
+  intentClassification: 'intentClassification',
+  competitiveAnalysis: 'competitiveAnalysis',
+  tokenUsage: 'tokenUsage',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.SearchVolumeClassificationScalarFieldEnum = {
+  id: 'id',
+  domainId: 'domainId',
+  highVolumeKeywords: 'highVolumeKeywords',
+  mediumVolumeKeywords: 'mediumVolumeKeywords',
+  lowVolumeKeywords: 'lowVolumeKeywords',
+  volumeTrends: 'volumeTrends',
+  seasonalPatterns: 'seasonalPatterns',
+  tokenUsage: 'tokenUsage',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.IntentClassificationScalarFieldEnum = {
+  id: 'id',
+  domainId: 'domainId',
+  informationalKeywords: 'informationalKeywords',
+  navigationalKeywords: 'navigationalKeywords',
+  transactionalKeywords: 'transactionalKeywords',
+  commercialKeywords: 'commercialKeywords',
+  intentDistribution: 'intentDistribution',
+  tokenUsage: 'tokenUsage',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.CommunityInsightScalarFieldEnum = {
+  id: 'id',
+  domainId: 'domainId',
+  keywordId: 'keywordId',
+  sources: 'sources',
+  summary: 'summary',
+  tokenUsage: 'tokenUsage',
+  createdAt: 'createdAt'
+};
+
+exports.Prisma.SearchPatternScalarFieldEnum = {
+  id: 'id',
+  domainId: 'domainId',
+  keywordId: 'keywordId',
+  patterns: 'patterns',
+  summary: 'summary',
+  tokenUsage: 'tokenUsage',
+  createdAt: 'createdAt'
+};
+
+exports.Prisma.PhraseIntentClassificationScalarFieldEnum = {
+  id: 'id',
+  phraseId: 'phraseId',
+  intent: 'intent',
+  confidence: 'confidence',
+  createdAt: 'createdAt'
+};
+
+exports.Prisma.PhraseScoreScalarFieldEnum = {
+  id: 'id',
+  phraseId: 'phraseId',
+  score: 'score',
+  breakdown: 'breakdown',
+  createdAt: 'createdAt'
+};
+
+exports.Prisma.IntentPhraseGenerationScalarFieldEnum = {
+  id: 'id',
+  domainId: 'domainId',
+  status: 'status',
+  phase: 'phase',
+  progress: 'progress',
+  startTime: 'startTime',
+  endTime: 'endTime',
+  result: 'result',
+  error: 'error',
+  tokenUsage: 'tokenUsage',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.CommunityMiningResultScalarFieldEnum = {
+  id: 'id',
+  domainId: 'domainId',
+  keywordId: 'keywordId',
+  platform: 'platform',
+  insights: 'insights',
+  sentiment: 'sentiment',
+  frequency: 'frequency',
+  tokenUsage: 'tokenUsage',
+  createdAt: 'createdAt'
+};
+
+exports.Prisma.SearchPatternResultScalarFieldEnum = {
+  id: 'id',
+  domainId: 'domainId',
+  keywordId: 'keywordId',
+  patterns: 'patterns',
+  volume: 'volume',
+  seasonality: 'seasonality',
+  trends: 'trends',
+  tokenUsage: 'tokenUsage',
+  createdAt: 'createdAt'
+};
+
+exports.Prisma.IntentClassificationResultScalarFieldEnum = {
+  id: 'id',
+  domainId: 'domainId',
+  keywordId: 'keywordId',
+  intent: 'intent',
+  confidence: 'confidence',
+  patterns: 'patterns',
+  tokenUsage: 'tokenUsage',
+  createdAt: 'createdAt'
+};
+
+exports.Prisma.GeneratedIntentPhraseScalarFieldEnum = {
+  id: 'id',
+  domainId: 'domainId',
+  keywordId: 'keywordId',
+  phrase: 'phrase',
+  relevanceScore: 'relevanceScore',
+  sources: 'sources',
+  trend: 'trend',
+  intent: 'intent',
+  communityInsights: 'communityInsights',
+  searchPatterns: 'searchPatterns',
+  isSelected: 'isSelected',
+  tokenUsage: 'tokenUsage',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.RelevanceScoreResultScalarFieldEnum = {
+  id: 'id',
+  domainId: 'domainId',
+  phraseId: 'phraseId',
+  score: 'score',
+  breakdown: 'breakdown',
+  factors: 'factors',
+  tokenUsage: 'tokenUsage',
+  createdAt: 'createdAt'
 };
 
 exports.Prisma.SortOrder = {
@@ -248,12 +405,12 @@ exports.Prisma.SortOrder = {
   desc: 'desc'
 };
 
-exports.Prisma.JsonNullValueInput = {
+exports.Prisma.NullableJsonNullValueInput = {
+  DbNull: Prisma.DbNull,
   JsonNull: Prisma.JsonNull
 };
 
-exports.Prisma.NullableJsonNullValueInput = {
-  DbNull: Prisma.DbNull,
+exports.Prisma.JsonNullValueInput = {
   JsonNull: Prisma.JsonNull
 };
 
@@ -277,7 +434,6 @@ exports.Prisma.JsonNullValueFilter = {
 exports.Prisma.ModelName = {
   User: 'User',
   Domain: 'Domain',
-  DomainVersion: 'DomainVersion',
   CrawlResult: 'CrawlResult',
   Keyword: 'Keyword',
   Phrase: 'Phrase',
@@ -285,7 +441,21 @@ exports.Prisma.ModelName = {
   DashboardAnalysis: 'DashboardAnalysis',
   CompetitorAnalysis: 'CompetitorAnalysis',
   SuggestedCompetitor: 'SuggestedCompetitor',
-  OnboardingProgress: 'OnboardingProgress'
+  AnalysisPhase: 'AnalysisPhase',
+  SemanticAnalysis: 'SemanticAnalysis',
+  KeywordAnalysis: 'KeywordAnalysis',
+  SearchVolumeClassification: 'SearchVolumeClassification',
+  IntentClassification: 'IntentClassification',
+  CommunityInsight: 'CommunityInsight',
+  SearchPattern: 'SearchPattern',
+  PhraseIntentClassification: 'PhraseIntentClassification',
+  PhraseScore: 'PhraseScore',
+  IntentPhraseGeneration: 'IntentPhraseGeneration',
+  CommunityMiningResult: 'CommunityMiningResult',
+  SearchPatternResult: 'SearchPatternResult',
+  IntentClassificationResult: 'IntentClassificationResult',
+  GeneratedIntentPhrase: 'GeneratedIntentPhrase',
+  RelevanceScoreResult: 'RelevanceScoreResult'
 };
 
 /**

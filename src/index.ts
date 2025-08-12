@@ -3,11 +3,11 @@ import cors from 'cors';
 import 'dotenv/config';
 import domainRouter from './routes/domain';
 import keywordsRouter from './routes/keywords';
-import phrasesRouter from './routes/phrases';
+import intentPhrasesRouter from './routes/intentPhrases';
 import aiQueriesRouter from './routes/ai-queries';
 import competitorRouter from './routes/competitor';
 import dashboardRouter from './routes/dashboard';
-import onboardingRouter from './routes/onboarding';
+// Onboarding router removed
 import authRouter from './routes/auth';
 import { PrismaClient } from '../generated/prisma';
 
@@ -88,11 +88,11 @@ app.get('/api/debug/domains', async (req: Request, res: Response) => {
 app.use('/api/auth', authRouter);
 app.use('/api/domain', domainRouter);
 app.use('/api/keywords', keywordsRouter);
-app.use('/api/phrases', phrasesRouter);
+app.use('/api/intent-phrases', intentPhrasesRouter);
 app.use('/api/ai-queries', aiQueriesRouter);
 app.use('/api/competitor', competitorRouter);
 app.use('/api/dashboard', dashboardRouter);
-app.use('/api/onboarding', onboardingRouter);
+// Onboarding routes removed
 
 // Health check endpoint
 app.get('/api/health', (req: Request, res: Response) => {

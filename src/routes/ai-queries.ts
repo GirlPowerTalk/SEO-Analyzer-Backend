@@ -167,6 +167,10 @@ async function processQueryBatch(
             overall: number;
             domainRank?: number;
             foundDomains?: string[];
+            confidence: number;
+            sources: string[];
+            competitorUrls: string[];
+            competitorMatchScore: number;
           };
 
           completedQueries.current++;
@@ -176,8 +180,7 @@ async function processQueryBatch(
           const keywordRecord = await prisma.keyword.findFirst({
             where: { 
               term: query.keyword, 
-              domainId: query.versionId ? null : query.domainId,
-              domainVersionId: query.versionId || null
+              domainId: query.domainId
             },
           });
           let phraseRecord = null;
@@ -216,6 +219,10 @@ async function processQueryBatch(
             scores,
             domainRank: scores.domainRank,
             foundDomains: scores.foundDomains,
+            confidence: scores.confidence,
+            sources: scores.sources,
+            competitorUrls: scores.competitorUrls,
+            competitorMatchScore: scores.competitorMatchScore,
             aiQueryResultId: aiQueryResultRecord ? aiQueryResultRecord.id : undefined,
             phraseId: phraseRecord ? phraseRecord.id : undefined
           };
@@ -706,7 +713,6 @@ router.get('/stats/:domainId', authenticateToken, asyncHandler(async (req: Authe
 
 router.post('/:domainId', async (req, res) => {
     const domainId = Number(req.params.domainId);
-    const { versionId } = req.query; // Get versionId from query params
     if (!domainId) {
         res.status(400).json({ error: 'Invalid domainId' });
         return;
@@ -729,16 +735,60 @@ router.post('/:domainId', async (req, res) => {
     res.flushHeaders();
 
     try {
-        const { phrases } = req.body;
-        if (!phrases || !Array.isArray(phrases)) {
-            res.write(`event: error\ndata: ${JSON.stringify({ error: 'Phrases are required in the request body.' })}\n\n`);
+        // Fetch selected phrases from the database
+        const selectedPhrases = await prisma.phrase.findMany({
+            where: {
+                keyword: {
+                    domainId: domainId
+                },
+                isSelected: true
+            },
+            include: {
+                keyword: {
+                    select: {
+                        term: true
+                    }
+                }
+            }
+        });
+
+        // Also check total phrases for comparison
+        const totalPhrasesCount = await prisma.phrase.count({
+            where: {
+                keyword: {
+                    domainId: domainId
+                }
+            }
+        });
+
+        console.log('AI Queries - Total phrases for domain:', totalPhrasesCount);
+        console.log('AI Queries - Found selected phrases:', selectedPhrases.length);
+        console.log('AI Queries - Selected phrases:', selectedPhrases.map(p => ({ id: p.id, text: p.text, keyword: p.keyword.term })));
+
+        if (selectedPhrases.length === 0) {
+            res.write(`event: error\ndata: ${JSON.stringify({ error: 'No selected phrases found for this domain. Please go back and select phrases first.' })}\n\n`);
             res.end();
             return;
         }
 
+        // Group phrases by keyword
+        const phrasesByKeyword = selectedPhrases.reduce((acc, phrase) => {
+            const keyword = phrase.keyword.term;
+            if (!acc[keyword]) {
+                acc[keyword] = [];
+            }
+            acc[keyword].push(phrase.text);
+            return acc;
+        }, {} as Record<string, string[]>);
+
+        const phrases = Object.entries(phrasesByKeyword).map(([keyword, phrases]) => ({
+            keyword,
+            phrases
+        }));
+
         // Validate input size to prevent overwhelming the system
-        const totalPhrases = phrases.reduce((sum, item) => sum + item.phrases.length, 0);
-        const totalQueries = totalPhrases * AI_MODELS.length;
+        const totalPhrasesToProcess = phrases.reduce((sum, item) => sum + item.phrases.length, 0);
+        const totalQueries = totalPhrasesToProcess * AI_MODELS.length;
         
         if (totalQueries > 1000) {
             res.write(`event: error\ndata: ${JSON.stringify({ error: `Too many queries requested: ${totalQueries}. Maximum allowed is 1000.` })}\n\n`);
@@ -765,8 +815,7 @@ router.post('/:domainId', async (req, res) => {
             item.phrases.map((phrase: string) => ({
                 keyword: item.keyword,
                 phrase,
-                domainId,
-                versionId: versionId ? Number(versionId) : undefined
+                domainId
             }))
         );
 
