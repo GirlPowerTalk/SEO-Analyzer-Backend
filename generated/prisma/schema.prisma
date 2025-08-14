@@ -51,6 +51,11 @@ model Domain {
   generatedIntentPhrases      GeneratedIntentPhrase[]
   relevanceScoreResults       RelevanceScoreResult[]
   location                    String? // User's location (city/country)
+  customKeywords              String? // Custom keywords for analysis
+  intentPhrases               String? // Custom intent phrases for analysis
+  chatModel                   String? // Selected chat model for analysis
+  runAllModels                Boolean                      @default(false) // Whether to run analysis across all models
+  locationContext             String?                      @db.Text // AI-generated context about domain-location interrelation
 }
 
 model CrawlResult {
@@ -70,6 +75,7 @@ model Keyword {
   volume                      Int
   difficulty                  String
   cpc                         Float
+  intent                      String? // Add intent field for keyword classification
   domainId                    Int?
   domain                      Domain?                      @relation(fields: [domainId], references: [id])
   isSelected                  Boolean                      @default(false)
@@ -95,8 +101,9 @@ model Phrase {
   relevanceScore              Int?
   sources                     Json?
   trend                       String?
+  intent                      String? // Add intent field
+  confidence                  Int? // Add confidence field
   isSelected                  Boolean                      @default(false)
-  aiQueryResults              AIQueryResult[]
   phraseIntentClassifications PhraseIntentClassification[]
   phraseScores                PhraseScore[]
   createdAt                   DateTime                     @default(now())
@@ -104,11 +111,11 @@ model Phrase {
 }
 
 model AIQueryResult {
-  id        Int      @id @default(autoincrement())
-  phrase    Phrase   @relation(fields: [phraseId], references: [id])
+  id        Int                   @id @default(autoincrement())
+  phrase    GeneratedIntentPhrase @relation(fields: [phraseId], references: [id])
   phraseId  Int
   model     String
-  response  String   @db.Text
+  response  String                @db.Text
   latency   Float
   cost      Float
   presence  Int
@@ -116,7 +123,7 @@ model AIQueryResult {
   accuracy  Int
   sentiment Int
   overall   Float
-  createdAt DateTime @default(now())
+  createdAt DateTime              @default(now())
 }
 
 model DashboardAnalysis {
@@ -372,14 +379,16 @@ model GeneratedIntentPhrase {
   keywordId             Int?
   phrase                String
   relevanceScore        Int?
+  intent                String?
+  intentConfidence      Int?
   sources               Json?
   trend                 String?
-  intent                String?
   communityInsights     Json?
   searchPatterns        Json?
   isSelected            Boolean                @default(false)
   tokenUsage            Int?
   relevanceScoreResults RelevanceScoreResult[]
+  aiQueryResults        AIQueryResult[]
   createdAt             DateTime               @default(now())
   updatedAt             DateTime               @updatedAt
 

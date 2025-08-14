@@ -185,8 +185,8 @@ async function processQueryBatch(
           });
           let phraseRecord = null;
           if (keywordRecord) {
-            phraseRecord = await prisma.phrase.findFirst({
-              where: { text: query.phrase, keywordId: keywordRecord.id },
+            phraseRecord = await prisma.generatedIntentPhrase.findFirst({
+              where: { phrase: query.phrase, keywordId: keywordRecord.id, domainId: query.domainId },
             });
           }
           
@@ -292,12 +292,10 @@ router.post('/analyze', authenticateToken, asyncHandler(async (req: Authenticate
     console.log(`Analyzing phrase "${phrase}" for domain ${domainId}`);
 
     // Find or create the phrase
-    let phraseRecord = await prisma.phrase.findFirst({
+    let phraseRecord = await prisma.generatedIntentPhrase.findFirst({
       where: {
-        text: phrase,
-        keyword: {
-          domainId: parseInt(domainId)
-        }
+        phrase: phrase,
+        domainId: parseInt(domainId)
       }
     });
 
@@ -315,10 +313,12 @@ router.post('/analyze', authenticateToken, asyncHandler(async (req: Authenticate
       }
 
       // Create the phrase
-      phraseRecord = await prisma.phrase.create({
+      phraseRecord = await prisma.generatedIntentPhrase.create({
         data: {
-          text: phrase,
-          keywordId: keywordRecord.id
+          phrase: phrase,
+          keywordId: keywordRecord.id,
+          domainId: parseInt(domainId),
+          isSelected: false
         }
       });
     }
@@ -400,12 +400,10 @@ router.post('/batch-analyze', authenticateToken, asyncHandler(async (req: Authen
         const { phrase, keyword } = phraseData;
 
         // Find or create the phrase
-        let phraseRecord = await prisma.phrase.findFirst({
+        let phraseRecord = await prisma.generatedIntentPhrase.findFirst({
           where: {
-            text: phrase,
-            keyword: {
-              domainId: parseInt(domainId)
-            }
+            phrase: phrase,
+            domainId: parseInt(domainId)
           }
         });
 
@@ -424,10 +422,12 @@ router.post('/batch-analyze', authenticateToken, asyncHandler(async (req: Authen
           }
 
           // Create the phrase
-          phraseRecord = await prisma.phrase.create({
+          phraseRecord = await prisma.generatedIntentPhrase.create({
             data: {
-              text: phrase,
-              keywordId: keywordRecord.id
+              phrase: phrase,
+              keywordId: keywordRecord.id,
+              domainId: parseInt(domainId),
+              isSelected: false
             }
           });
         }
@@ -736,11 +736,9 @@ router.post('/:domainId', async (req, res) => {
 
     try {
         // Fetch selected phrases from the database
-        const selectedPhrases = await prisma.phrase.findMany({
+        const selectedPhrases = await prisma.generatedIntentPhrase.findMany({
             where: {
-                keyword: {
-                    domainId: domainId
-                },
+                domainId: domainId,
                 isSelected: true
             },
             include: {
@@ -753,17 +751,15 @@ router.post('/:domainId', async (req, res) => {
         });
 
         // Also check total phrases for comparison
-        const totalPhrasesCount = await prisma.phrase.count({
+        const totalPhrasesCount = await prisma.generatedIntentPhrase.count({
             where: {
-                keyword: {
-                    domainId: domainId
-                }
+                domainId: domainId
             }
         });
 
         console.log('AI Queries - Total phrases for domain:', totalPhrasesCount);
         console.log('AI Queries - Found selected phrases:', selectedPhrases.length);
-        console.log('AI Queries - Selected phrases:', selectedPhrases.map(p => ({ id: p.id, text: p.text, keyword: p.keyword.term })));
+        console.log('AI Queries - Selected phrases:', selectedPhrases.map(p => ({ id: p.id, phrase: p.phrase, keyword: p.keyword?.term || 'Unknown' })));
 
         if (selectedPhrases.length === 0) {
             res.write(`event: error\ndata: ${JSON.stringify({ error: 'No selected phrases found for this domain. Please go back and select phrases first.' })}\n\n`);
@@ -773,11 +769,11 @@ router.post('/:domainId', async (req, res) => {
 
         // Group phrases by keyword
         const phrasesByKeyword = selectedPhrases.reduce((acc, phrase) => {
-            const keyword = phrase.keyword.term;
+            const keyword = phrase.keyword?.term || 'Unknown';
             if (!acc[keyword]) {
                 acc[keyword] = [];
             }
-            acc[keyword].push(phrase.text);
+            acc[keyword].push(phrase.phrase);
             return acc;
         }, {} as Record<string, string[]>);
 

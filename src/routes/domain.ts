@@ -1,10 +1,7 @@
 import { Router, Request, Response } from 'express';
 import { PrismaClient } from '../../generated/prisma';
 import { crawlAndExtractWithGpt4o, ProgressCallback, generateKeywordsForDomain } from '../services/geminiService';
-import { analyzeSemanticContent } from '../services/semanticAnalysisService';
-import { analyzeCompetitors } from '../services/geminiService';
-import { classifySearchVolumes } from '../services/searchVolumeService';
-import { classifyIntent } from '../services/intentClassificationService';
+import { generateSeedKeywords } from '../services/googleAdsService';
 import { authenticateToken, AuthenticatedRequest } from '../middleware/auth';
 
 const router = Router();
@@ -150,18 +147,14 @@ router.post('/', authenticateToken, asyncHandler(async (req: Request, res: Respo
     
     sendEvent({ type: 'domain_created', domainId: domain.id, isNewDomain });
 
-    // Initialize all analysis phases
-    const phases = ['domain_extraction', 'semantic_analysis', 'keyword_generation', 'competitor_analysis', 'search_volume', 'intent_classification'];
+    // Initialize only domain extraction and keyword generation phases
+    const phases = ['domain_extraction', 'keyword_generation'];
     for (const phase of phases) {
       await updateAnalysisPhase(domain.id, phase, 'pending', 0);
     }
 
     let totalTokenUsage = 0;
-    let semanticResult: any = null;
     let keywordResult: any = null;
-    let competitorResult: any = null;
-    let volumeResult: any = null;
-    let intentResult: any = null;
 
     // PHASE 1: Domain Extraction (Existing functionality)
     sendEvent({ type: 'progress', phase: 'domain_extraction', step: 'Starting domain extraction and content crawling...', progress: 10 });
@@ -215,9 +208,9 @@ router.post('/', authenticateToken, asyncHandler(async (req: Request, res: Respo
     
     try {
       if (!hasPriorityUrls && !hasCustomPaths) {
-        extraction = await crawlAndExtractWithGpt4o(domainName, onProgress);
+        extraction = await crawlAndExtractWithGpt4o(domainName, onProgress, undefined, undefined, location);
       } else {
-        extraction = await crawlAndExtractWithGpt4o(domainName, onProgress, customPaths, priorityUrls);
+        extraction = await crawlAndExtractWithGpt4o(domainName, onProgress, customPaths, priorityUrls, location);
       }
       totalTokenUsage += extraction.tokenUsage || 0;
     } catch (extractionError) {
@@ -249,57 +242,41 @@ router.post('/', authenticateToken, asyncHandler(async (req: Request, res: Respo
       data: { context: extraction.extractedContext },
     });
 
-    // PHASE 2: Semantic Content Analysis
-    sendEvent({ type: 'progress', phase: 'semantic_analysis', step: 'Starting semantic content analysis...', progress: 10 });
-    await updateAnalysisPhase(domain.id, 'semantic_analysis', 'running', 10);
-
-    try {
-      sendEvent({ type: 'progress', phase: 'semantic_analysis', step: 'Analyzing content themes and brand voice...', progress: 30 });
-      semanticResult = await analyzeSemanticContent(extraction.extractedContext, domain.url, location);
-      totalTokenUsage += semanticResult.tokenUsage;
-
-      sendEvent({ type: 'progress', phase: 'semantic_analysis', step: 'Identifying target audience and content gaps...', progress: 70 });
-      
-      const semanticAnalysis = await prisma.semanticAnalysis.create({
-        data: {
-          domainId: domain.id,
-          contentSummary: semanticResult.contentSummary,
-          keyThemes: semanticResult.keyThemes,
-          brandVoice: semanticResult.brandVoice,
-          targetAudience: semanticResult.targetAudience,
-          contentGaps: semanticResult.contentGaps,
-          tokenUsage: semanticResult.tokenUsage,
-        },
-      });
-
-      await updateAnalysisPhase(domain.id, 'semantic_analysis', 'completed', 100, semanticAnalysis, undefined);
-      sendEvent({ type: 'progress', phase: 'semantic_analysis', step: 'Semantic analysis completed successfully!', progress: 100 });
-
-    } catch (semanticError) {
-      console.error('Semantic analysis error:', semanticError);
-      await updateAnalysisPhase(domain.id, 'semantic_analysis', 'failed', 0, null, semanticError instanceof Error ? semanticError.message : 'Unknown semantic analysis error');
-      sendEvent({ type: 'progress', phase: 'semantic_analysis', step: 'Semantic analysis failed, continuing with other phases...', progress: 0 });
-    }
-
-    // PHASE 3: Keyword Generation
-    sendEvent({ type: 'progress', phase: 'keyword_generation', step: 'Starting keyword generation and analysis...', progress: 10 });
+    // PHASE 2: Enhanced AI Keyword Generation
+    sendEvent({ type: 'progress', phase: 'keyword_generation', step: 'Starting enhanced AI keyword generation...', progress: 10 });
     await updateAnalysisPhase(domain.id, 'keyword_generation', 'running', 10);
 
     try {
-      sendEvent({ type: 'progress', phase: 'keyword_generation', step: 'Generating relevant keywords from content...', progress: 30 });
+      sendEvent({ type: 'progress', phase: 'keyword_generation', step: 'Analyzing domain context for keyword generation...', progress: 30 });
       
-      // Use the generateKeywordsForDomain function from geminiService
-      const keywordResult = await generateKeywordsForDomain(domain.url, extraction.extractedContext, location);
-      totalTokenUsage += keywordResult.tokenUsage;
+      // Use enhanced AI keyword generation with location context
+      let keywords = [];
+      try {
+        const aiKeywordResult = await generateKeywordsForDomain(domain.url, extraction.extractedContext, location);
+        keywords = aiKeywordResult.keywords.map((kw: any) => ({
+          term: kw.term,
+          volume: kw.volume,
+          difficulty: kw.difficulty,
+          cpc: kw.cpc,
+          intent: kw.intent || 'Commercial',
+        }));
+        totalTokenUsage += aiKeywordResult.tokenUsage || 0;
+        
+        console.log(`✅ AI generated ${keywords.length} keywords with intent classification`);
+      } catch (aiError) {
+        console.error('AI keyword generation failed:', aiError);
+        throw new Error('Failed to generate keywords using AI. Please try again.');
+      }
 
-      sendEvent({ type: 'progress', phase: 'keyword_generation', step: 'Calculating keyword metrics and competition...', progress: 70 });
+      sendEvent({ type: 'progress', phase: 'keyword_generation', step: 'Saving keywords to database...', progress: 70 });
 
       // Save keywords to database
-      const keywordData = keywordResult.keywords.map((keyword: any) => ({
+      const keywordData = keywords.map((keyword: any) => ({
         term: keyword.term,
         volume: keyword.volume,
         difficulty: keyword.difficulty,
         cpc: keyword.cpc,
+        intent: keyword.intent || 'Commercial',
         domainId: domain.id,
         isSelected: false,
       }));
@@ -312,116 +289,21 @@ router.post('/', authenticateToken, asyncHandler(async (req: Request, res: Respo
       const keywordAnalysis = await prisma.keywordAnalysis.create({
         data: {
           domainId: domain.id,
-          keywords: keywordResult.keywords,
+          keywords: keywords,
           searchVolumeData: {},
           intentClassification: {},
           competitiveAnalysis: {},
-          tokenUsage: keywordResult.tokenUsage,
+          tokenUsage: 0, // Google API doesn't use tokens
         },
       });
 
       await updateAnalysisPhase(domain.id, 'keyword_generation', 'completed', 100, keywordAnalysis, undefined);
-      sendEvent({ type: 'progress', phase: 'keyword_generation', step: 'Keyword generation completed successfully!', progress: 100 });
+      sendEvent({ type: 'progress', phase: 'keyword_generation', step: 'Google API keyword generation completed successfully!', progress: 100 });
 
     } catch (keywordError) {
       console.error('Keyword generation error:', keywordError);
       await updateAnalysisPhase(domain.id, 'keyword_generation', 'failed', 0, null, keywordError instanceof Error ? keywordError.message : 'Unknown keyword generation error');
-      sendEvent({ type: 'progress', phase: 'keyword_generation', step: 'Keyword generation failed, continuing with other phases...', progress: 0 });
-    }
-
-    // PHASE 4: Competitor Analysis
-    sendEvent({ type: 'progress', phase: 'competitor_analysis', step: 'Starting competitor analysis and market research...', progress: 10 });
-    await updateAnalysisPhase(domain.id, 'competitor_analysis', 'running', 10);
-
-    try {
-      sendEvent({ type: 'progress', phase: 'competitor_analysis', step: 'Identifying and analyzing competitors...', progress: 30 });
-      competitorResult = await analyzeCompetitors(domain.url, extraction.extractedContext, [], location);
-      totalTokenUsage += competitorResult.tokenUsage;
-
-      sendEvent({ type: 'progress', phase: 'competitor_analysis', step: 'Generating strategic recommendations...', progress: 70 });
-
-      const competitorAnalysis = await prisma.competitorAnalysis.create({
-        data: {
-          domainId: domain.id,
-          competitors: competitorResult.competitors,
-          marketInsights: competitorResult.marketInsights,
-          strategicRecommendations: competitorResult.strategicRecommendations,
-          competitiveAnalysis: competitorResult.competitiveAnalysis,
-          competitorList: JSON.stringify(competitorResult.competitors.map((c: any) => c.domain)),
-        },
-      });
-
-      await updateAnalysisPhase(domain.id, 'competitor_analysis', 'completed', 100, competitorAnalysis, undefined);
-      sendEvent({ type: 'progress', phase: 'competitor_analysis', step: 'Competitor analysis completed successfully!', progress: 100 });
-
-    } catch (competitorError) {
-      console.error('Competitor analysis error:', competitorError);
-      await updateAnalysisPhase(domain.id, 'competitor_analysis', 'failed', 0, null, competitorError instanceof Error ? competitorError.message : 'Unknown competitor analysis error');
-      sendEvent({ type: 'progress', phase: 'competitor_analysis', step: 'Competitor analysis failed, continuing with other phases...', progress: 0 });
-    }
-
-    // PHASE 5: Search Volume Classification
-    sendEvent({ type: 'progress', phase: 'search_volume', step: 'Starting search volume classification...', progress: 10 });
-    await updateAnalysisPhase(domain.id, 'search_volume', 'running', 10);
-
-    try {
-      sendEvent({ type: 'progress', phase: 'search_volume', step: 'Classifying keywords by search volume...', progress: 30 });
-      volumeResult = await classifySearchVolumes(keywordResult?.keywords || [], domain.url, location);
-      totalTokenUsage += volumeResult.tokenUsage;
-
-      sendEvent({ type: 'progress', phase: 'search_volume', step: 'Analyzing seasonal patterns and trends...', progress: 70 });
-
-      const searchVolumeClassification = await prisma.searchVolumeClassification.create({
-        data: {
-          domainId: domain.id,
-          highVolumeKeywords: volumeResult.highVolumeKeywords,
-          mediumVolumeKeywords: volumeResult.mediumVolumeKeywords,
-          lowVolumeKeywords: volumeResult.lowVolumeKeywords,
-          volumeTrends: volumeResult.volumeTrends,
-          seasonalPatterns: volumeResult.seasonalPatterns,
-          tokenUsage: volumeResult.tokenUsage,
-        },
-      });
-
-      await updateAnalysisPhase(domain.id, 'search_volume', 'completed', 100, searchVolumeClassification, undefined);
-      sendEvent({ type: 'progress', phase: 'search_volume', step: 'Search volume classification completed successfully!', progress: 100 });
-
-    } catch (volumeError) {
-      console.error('Search volume classification error:', volumeError);
-      await updateAnalysisPhase(domain.id, 'search_volume', 'failed', 0, null, volumeError instanceof Error ? volumeError.message : 'Unknown search volume classification error');
-      sendEvent({ type: 'progress', phase: 'search_volume', step: 'Search volume classification failed, continuing with other phases...', progress: 0 });
-    }
-
-    // PHASE 6: Intent Classification
-    sendEvent({ type: 'progress', phase: 'intent_classification', step: 'Starting intent classification and user journey mapping...', progress: 10 });
-    await updateAnalysisPhase(domain.id, 'intent_classification', 'running', 10);
-
-    try {
-      sendEvent({ type: 'progress', phase: 'intent_classification', step: 'Classifying keywords by user intent...', progress: 30 });
-      intentResult = await classifyIntent(keywordResult?.keywords || [], domain.url, location);
-      totalTokenUsage += intentResult.tokenUsage;
-
-      sendEvent({ type: 'progress', phase: 'intent_classification', step: 'Mapping keywords to user journey stages...', progress: 70 });
-
-      const intentClassification = await prisma.intentClassification.create({
-        data: {
-          domainId: domain.id,
-          informationalKeywords: intentResult.informationalKeywords,
-          navigationalKeywords: intentResult.navigationalKeywords,
-          transactionalKeywords: intentResult.transactionalKeywords,
-          commercialKeywords: intentResult.commercialKeywords,
-          intentDistribution: intentResult.intentDistribution,
-          tokenUsage: intentResult.tokenUsage,
-        },
-      });
-
-      await updateAnalysisPhase(domain.id, 'intent_classification', 'completed', 100, intentClassification, undefined);
-      sendEvent({ type: 'progress', phase: 'intent_classification', step: 'Intent classification completed successfully!', progress: 100 });
-
-    } catch (intentError) {
-      console.error('Intent classification error:', intentError);
-      await updateAnalysisPhase(domain.id, 'intent_classification', 'failed', 0, null, intentError instanceof Error ? intentError.message : 'Unknown intent classification error');
-      sendEvent({ type: 'progress', phase: 'intent_classification', step: 'Intent classification failed, finalizing analysis...', progress: 0 });
+      sendEvent({ type: 'progress', phase: 'keyword_generation', step: 'Keyword generation failed, finalizing analysis...', progress: 0 });
     }
 
     // Final completion
@@ -437,11 +319,7 @@ router.post('/', authenticateToken, asyncHandler(async (req: Request, res: Respo
         tokenUsage: totalTokenUsage,
         phases: {
           domain_extraction: 'completed',
-          semantic_analysis: semanticResult ? 'completed' : 'failed',
-          keyword_generation: keywordResult ? 'completed' : 'failed',
-          competitor_analysis: competitorResult ? 'completed' : 'failed',
-          search_volume: volumeResult ? 'completed' : 'failed',
-          intent_classification: intentResult ? 'completed' : 'failed'
+          keyword_generation: keywordResult ? 'completed' : 'failed'
         }
       } 
     });
@@ -473,23 +351,7 @@ router.get('/:id', authenticateToken, asyncHandler(async (req: Request, res: Res
           orderBy: { createdAt: 'desc' },
           take: 1
         },
-        semanticAnalyses: {
-          orderBy: { createdAt: 'desc' },
-          take: 1
-        },
         keywordAnalyses: {
-          orderBy: { createdAt: 'desc' },
-          take: 1
-        },
-        searchVolumeClassifications: {
-          orderBy: { createdAt: 'desc' },
-          take: 1
-        },
-        intentClassifications: {
-          orderBy: { createdAt: 'desc' },
-          take: 1
-        },
-        competitorAnalyses: {
           orderBy: { createdAt: 'desc' },
           take: 1
         }

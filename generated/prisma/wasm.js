@@ -136,7 +136,12 @@ exports.Prisma.DomainScalarFieldEnum = {
   userId: 'userId',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt',
-  location: 'location'
+  location: 'location',
+  customKeywords: 'customKeywords',
+  intentPhrases: 'intentPhrases',
+  chatModel: 'chatModel',
+  runAllModels: 'runAllModels',
+  locationContext: 'locationContext'
 };
 
 exports.Prisma.CrawlResultScalarFieldEnum = {
@@ -155,6 +160,7 @@ exports.Prisma.KeywordScalarFieldEnum = {
   volume: 'volume',
   difficulty: 'difficulty',
   cpc: 'cpc',
+  intent: 'intent',
   domainId: 'domainId',
   isSelected: 'isSelected',
   createdAt: 'createdAt',
@@ -168,6 +174,8 @@ exports.Prisma.PhraseScalarFieldEnum = {
   relevanceScore: 'relevanceScore',
   sources: 'sources',
   trend: 'trend',
+  intent: 'intent',
+  confidence: 'confidence',
   isSelected: 'isSelected',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
@@ -378,9 +386,10 @@ exports.Prisma.GeneratedIntentPhraseScalarFieldEnum = {
   keywordId: 'keywordId',
   phrase: 'phrase',
   relevanceScore: 'relevanceScore',
+  intent: 'intent',
+  intentConfidence: 'intentConfidence',
   sources: 'sources',
   trend: 'trend',
-  intent: 'intent',
   communityInsights: 'communityInsights',
   searchPatterns: 'searchPatterns',
   isSelected: 'isSelected',
