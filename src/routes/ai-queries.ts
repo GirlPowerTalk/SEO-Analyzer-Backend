@@ -8,9 +8,16 @@ const prisma = new PrismaClient();
 
 const AI_MODELS: ('GPT-4o Mini' | 'Claude 3' | 'Gemini 1.5')[] = ['GPT-4o Mini', 'Claude 3', 'Gemini 1.5'];
 
+// Fallback models when timeouts are frequent (exclude Claude 3 which seems to timeout often)
+const FALLBACK_MODELS: ('GPT-4o Mini' | 'Gemini 1.5')[] = ['GPT-4o Mini', 'Gemini 1.5'];
+
 // Rate limiting: track active requests per domain with cleanup
 const activeRequests = new Map<number, number>();
 const MAX_CONCURRENT_REQUESTS = 2;
+
+// Track timeout frequency to switch to fallback models
+const timeoutTracker = new Map<string, number>();
+const TIMEOUT_THRESHOLD = 3; // Switch to fallback after 3 timeouts
 
 // Cleanup old entries every 5 minutes
 setInterval(() => {
@@ -18,6 +25,14 @@ setInterval(() => {
   for (const [domainId, count] of activeRequests.entries()) {
     if (count === 0) {
       activeRequests.delete(domainId);
+    }
+  }
+  
+  // Reset timeout tracker every 10 minutes to allow retry with full models
+  for (const [domainKey, count] of timeoutTracker.entries()) {
+    if (count > 0) {
+      console.log(`Resetting timeout count for ${domainKey} (was ${count})`);
+      timeoutTracker.set(domainKey, 0);
     }
   }
 }, 5 * 60 * 1000);
@@ -130,7 +145,17 @@ async function processQueryBatch(
     
     // Process each batch in parallel with realistic timing
     const batchPromises = batch.map(async (query) => {
-      const modelPromises = AI_MODELS.map(async (model) => {
+      // Check if we should use fallback models due to frequent timeouts
+      const domainKey = `domain-${query.domainId}`;
+      const timeoutCount = timeoutTracker.get(domainKey) || 0;
+      const modelsToUse = timeoutCount >= TIMEOUT_THRESHOLD ? FALLBACK_MODELS : AI_MODELS;
+      
+      if (timeoutCount >= TIMEOUT_THRESHOLD) {
+        console.log(`Using fallback models for domain ${query.domainId} due to ${timeoutCount} timeouts`);
+        res.write(`event: progress\ndata: ${JSON.stringify({ message: `Using fallback models due to frequent timeouts - continuing analysis...` })}\n\n`);
+      }
+      
+      const modelPromises = modelsToUse.map(async (model) => {
         const startTime = Date.now();
         
         // Create unique identifier for this query to prevent duplicates
@@ -149,7 +174,7 @@ async function processQueryBatch(
           // Get AI response using Gemini under the hood with timeout and domain context
           const queryPromise = aiQueryService.query(query.phrase, model, domain, location);
           const timeoutPromise = new Promise<never>((_, reject) => 
-            setTimeout(() => reject(new Error('Query timeout - AI model taking too long to respond')), 25000)
+            setTimeout(() => reject(new Error('Query timeout - AI model taking too long to respond')), 20000) // Reduced timeout to 20 seconds
           );
           
           const { response, cost } = await Promise.race([queryPromise, timeoutPromise]);
@@ -236,13 +261,36 @@ async function processQueryBatch(
           return result;
         } catch (err: any) {
           console.error(`Failed for "${query.phrase}" with ${model}:`, err.message);
-          res.write(`event: error\ndata: ${JSON.stringify({ error: `Failed to process "${query.phrase}" with ${model}: ${err.message}` })}\n\n`);
+          
+          // Handle timeout errors more gracefully - don't send error event, just log and continue
+          if (err.message.includes('timeout') || err.message.includes('taking too long')) {
+            console.warn(`Timeout for "${query.phrase}" with ${model} - continuing with other models`);
+            
+            // Track timeout for this domain
+            const domainKey = `domain-${query.domainId}`;
+            const currentTimeouts = timeoutTracker.get(domainKey) || 0;
+            timeoutTracker.set(domainKey, currentTimeouts + 1);
+            
+            // Send a progress message instead of error to keep the stream alive
+            res.write(`event: progress\ndata: ${JSON.stringify({ message: `${model} timeout for "${query.phrase}" - continuing with other models...` })}\n\n`);
+          } else {
+            // For non-timeout errors, send error event
+            res.write(`event: error\ndata: ${JSON.stringify({ error: `Failed to process "${query.phrase}" with ${model}: ${err.message}` })}\n\n`);
+          }
           return null;
         }
       });
 
-      // Wait for all models to complete for this query
-      await Promise.allSettled(modelPromises);
+      // Wait for all models to complete for this query, but continue even if some fail
+      const modelResults = await Promise.allSettled(modelPromises);
+      
+      // Log success/failure rates for this query
+      const successfulModels = modelResults.filter(result => result.status === 'fulfilled' && result.value !== null).length;
+      const totalModels = modelsToUse.length; // Use modelsToUse here
+      
+      if (successfulModels < totalModels) {
+        console.log(`Query "${query.phrase}" completed with ${successfulModels}/${totalModels} models successful`);
+      }
     });
 
     // Wait for current batch to complete before moving to next
@@ -592,7 +640,7 @@ router.delete('/results/:resultId', authenticateToken, asyncHandler(async (req: 
       return res.status(404).json({ error: 'AI query result not found' });
     }
 
-    if (result.phrase.keyword.domain && result.phrase.keyword.domain.userId !== req.user.userId) {
+    if (result.phrase.keyword?.domain && result.phrase.keyword.domain.userId !== req.user.userId) {
       return res.status(403).json({ error: 'Access denied' });
     }
 
@@ -660,7 +708,7 @@ router.get('/stats/:domainId', authenticateToken, asyncHandler(async (req: Authe
 
     // Group by keyword
     const keywordStats = results.reduce((acc, result) => {
-      const keyword = result.phrase.keyword.term;
+      const keyword = result.phrase.keyword?.term || 'Unknown';
       if (!acc[keyword]) {
         acc[keyword] = {
           keyword,

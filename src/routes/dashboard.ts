@@ -306,7 +306,7 @@ router.get('/:domainId', authenticateToken, asyncHandler(async (req: Authenticat
       include: {
         keywords: {
           include: {
-            phrases: {
+            generatedIntentPhrases: {
               include: {
                 aiQueryResults: true
               }
@@ -388,11 +388,11 @@ router.get('/:domainId', authenticateToken, asyncHandler(async (req: Authenticat
 
     // Flatten AI query results for frontend
     const flatAIQueryResults = domain.keywords.flatMap((keyword: any) => 
-      keyword.phrases.flatMap((phrase: any) => 
+      keyword.generatedIntentPhrases.flatMap((phrase: any) => 
         phrase.aiQueryResults.map((result: any) => ({
           ...result,
           keyword: keyword.term,
-          phraseText: phrase.text
+          phraseText: phrase.phrase
         }))
       )
     );
@@ -669,7 +669,7 @@ router.post('/:domainId/report', authenticateToken, asyncHandler(async (req: Aut
         },
         keywords: {
           include: {
-            phrases: {
+            generatedIntentPhrases: {
               where: { isSelected: true },
               include: {
                 aiQueryResults: {
@@ -692,10 +692,10 @@ router.post('/:domainId/report', authenticateToken, asyncHandler(async (req: Aut
 
     // Get selected phrases and keywords with selected phrases
     const selectedPhrases = domain.keywords.flatMap(kw => 
-      kw.phrases.filter(phrase => phrase.isSelected)
+      kw.generatedIntentPhrases.filter(phrase => phrase.isSelected)
     );
     const keywordsWithSelectedPhrases = domain.keywords.filter(kw => 
-      kw.phrases.some(phrase => phrase.isSelected)
+      kw.generatedIntentPhrases.some(phrase => phrase.isSelected)
     );
 
     console.log('Report Generation - Total keywords:', domain.keywords.length);
