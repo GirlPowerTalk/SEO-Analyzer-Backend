@@ -2,8 +2,10 @@ import express, { Request, Response, NextFunction } from 'express';
 import cors from 'cors';
 import 'dotenv/config';
 import domainRouter from './routes/domain';
+import domainValidationRouter from './routes/domainValidation';
 import keywordsRouter from './routes/keywords';
 import intentPhrasesRouter from './routes/intentPhrases';
+import enhancedPhrasesRouter from './routes/enhancedPhrasesUnified';
 import aiQueriesRouter from './routes/ai-queries';
 import competitorRouter from './routes/competitor';
 import dashboardRouter from './routes/dashboard';
@@ -87,8 +89,10 @@ app.get('/api/debug/domains', async (req: Request, res: Response) => {
 // Routes
 app.use('/api/auth', authRouter);
 app.use('/api/domain', domainRouter);
+app.use('/api/domain-validation', domainValidationRouter);
 app.use('/api/keywords', keywordsRouter);
 app.use('/api/intent-phrases', intentPhrasesRouter);
+app.use('/api/enhanced-phrases', enhancedPhrasesRouter);
 app.use('/api/ai-queries', aiQueriesRouter);
 app.use('/api/competitor', competitorRouter);
 app.use('/api/dashboard', dashboardRouter);

@@ -1,11 +1,13 @@
 import axios from 'axios';
 import * as cheerio from 'cheerio';
 import OpenAI from 'openai';
+import { PrismaClient } from '../../generated/prisma';
 
 const OPENAI_API_KEY = process.env.OPENAI_API_KEY;
 if (!OPENAI_API_KEY) throw new Error('OPENAI_API_KEY not set in environment variables');
 
 const openai = new OpenAI({ apiKey: OPENAI_API_KEY });
+const prisma = new PrismaClient();
 
 export interface ExtractionResult {
   pagesScanned: number;
@@ -400,12 +402,28 @@ export async function crawlAndExtractWithGpt4o(
     const locationContext = location ? `\nLocation: ${location}` : '';
     // Deduplicate and limit content blocks
     const uniqueBlocks = Array.from(new Set(allContentBlocks)).slice(0, 20);
+    
+    // Get location context from database if available
+    let locationDomainContext = '';
+    try {
+      const domainRecord = await prisma.domain.findFirst({
+        where: { url: { contains: primaryDomain } },
+        select: { locationContext: true }
+      });
+      if (domainRecord?.locationContext) {
+        locationDomainContext = `\n\n**LOCATION-DOMAIN CONTEXT:**
+${domainRecord.locationContext}`;
+      }
+    } catch (error) {
+      console.warn('Could not fetch location context from database:', error);
+    }
+    
     const analysisPrompt = `You are an expert business intelligence analyst and SEO strategist. Conduct a comprehensive domain analysis that will serve as the foundation for all subsequent AI-powered analysis phases.
 
 **ANALYSIS CONTEXT:**
 Domain: ${primaryDomain}
 Location: ${location || 'Global'}
-Content Blocks: ${uniqueBlocks.length} pages analyzed
+Content Blocks: ${uniqueBlocks.length} pages analyzed${locationDomainContext}
 
 **COMPREHENSIVE BUSINESS INTELLIGENCE FRAMEWORK:**
 
@@ -449,7 +467,15 @@ Content Blocks: ${uniqueBlocks.length} pages analyzed
    - **Seasonal Patterns**: Business cycles and seasonal variations
    - **Geographic Considerations**: Location-specific factors and opportunities
 
-7. **SEO OPPORTUNITY ANALYSIS**:
+7. **LOCATION-BASED SEO ANALYSIS**:
+   - **Local Market Opportunities**: Location-specific business opportunities and market gaps
+   - **Cultural Considerations**: Local cultural factors affecting content and messaging
+   - **Location-Specific Keywords**: Geographic modifiers and local search terms
+   - **Local Search Behavior**: How location affects user search patterns and intent
+   - **Competitive Landscape**: Local competitors and market positioning
+   - **Local SEO Strategy**: Location-based optimization opportunities
+
+8. **SEO OPPORTUNITY ANALYSIS**:
    - **Keyword Opportunities**: High-potential keywords based on business model
    - **Content Opportunities**: Underserved content areas and topics
    - **Competitive Gaps**: Areas where competitors are weak
@@ -461,12 +487,12 @@ ${uniqueBlocks.join('\n\n')}
 
 **OUTPUT REQUIREMENTS:**
 Provide a comprehensive, structured analysis that serves as the foundation for:
-- Keyword generation and research
-- Competitor analysis and positioning
-- Content strategy development
-- SEO optimization planning
-- User intent mapping
-- AI-powered phrase generation
+- Keyword generation and research (including location-specific keywords)
+- Competitor analysis and positioning (local and global)
+- Content strategy development (location-aware content)
+- SEO optimization planning (local and organic)
+- User intent mapping (location-influenced search behavior)
+- AI-powered phrase generation (geographic modifiers)
 
 **QUALITY STANDARDS:**
 - Be specific and actionable, not generic
@@ -475,6 +501,8 @@ Provide a comprehensive, structured analysis that serves as the foundation for:
 - Provide detailed audience and competitive intelligence
 - Include specific keyword and content opportunities
 - Consider geographic and industry-specific factors
+- Integrate location context insights into all analysis sections
+- Provide location-specific recommendations when applicable
 
 This analysis will be used by subsequent AI phases for keyword generation, competitor analysis, intent classification, and phrase generation. Ensure all insights are accurate, realistic, and actionable for SEO strategy development.`;
 
@@ -742,72 +770,103 @@ function generateFallbackPhrases(keyword: string, location?: string): string[] {
   return basePhrases;
 }
 
-export async function generateKeywordsForDomain(domain: string, context: string, location?: string): Promise<{ keywords: Array<{ term: string, volume: number, difficulty: string, cpc: number }>, tokenUsage: number }> {
+export async function generateKeywordsForDomain(domain: string, context: string, location?: string): Promise<{ keywords: Array<{ term: string, volume: number, difficulty: string, cpc: number, intent: string }>, tokenUsage: number }> {
   try {
     const locationContext = location ? `\nLocation: ${location}` : '';
-    const prompt = `You are an expert SEO strategist and keyword researcher. Generate 30 high-value SEO keywords using the comprehensive domain context and semantic analysis insights.
+    
+    // Get location context from database if available
+    let locationDomainContext = '';
+    try {
+      const domainRecord = await prisma.domain.findFirst({
+        where: { url: { contains: domain } },
+        select: { locationContext: true }
+      });
+      if (domainRecord?.locationContext) {
+        locationDomainContext = `\n\n**LOCATION-DOMAIN CONTEXT:**
+${domainRecord.locationContext}`;
+      }
+    } catch (error) {
+      console.warn('Could not fetch location context from database:', error);
+    }
+
+    const prompt = `You are an expert SEO keyword researcher with Ahrefs-level expertise. Generate 30-40 highly targeted, intent-based keywords for a business website that will be displayed in a professional keyword analysis table.
 
 **ANALYSIS CONTEXT:**
 Domain: ${domain}
-Business Context: ${context}${locationContext}
+Business Context: ${context}
+Location: ${location || 'Global'}
+Location Context: ${locationContext}${locationDomainContext}
 
-**KEYWORD GENERATION STRATEGY (BUILDING ON DOMAIN & SEMANTIC ANALYSIS):**
+**KEYWORD GENERATION REQUIREMENTS FOR TABLE DISPLAY:**
 
-1. **BUSINESS-MODEL ALIGNED KEYWORDS**:
-   - **Core Service Keywords**: Primary services/products identified in domain analysis
-   - **Industry-Specific Terms**: Technical terminology and industry jargon
-   - **Value Proposition Keywords**: Terms that reflect unique selling propositions
-   - **Target Audience Keywords**: Terms used by their specific customer segments
-   - **Geographic Keywords**: Location-based terms if applicable
+1. **SEARCH INTENT CLASSIFICATION** (Must be one of: Informational, Commercial, Transactional, Navigational):
+   - **Informational** (30%): "how to", "what is", "guide", "tutorial", "learn", "tips"
+   - **Commercial** (25%): "best", "review", "compare", "vs", "top", "alternative"
+   - **Transactional** (30%): "buy", "price", "cost", "near me", "contact", "hire"
+   - **Navigational** (15%): brand names, specific company searches, "official"
 
-2. **INTENT-BASED KEYWORD DISTRIBUTION**:
-   - **Informational** (40%): "how to", "what is", "guide", "tips", "best practices", "learn"
-   - **Navigational** (15%): "company name", "brand", "official", "website", "contact"
-   - **Transactional** (25%): "buy", "pricing", "quote", "hire", "get started", "sign up"
-   - **Commercial** (20%): "best", "top", "reviews", "comparison", "vs", "alternatives"
+2. **KEYWORD TYPES TO INCLUDE**:
+   - **Short-tail** (1-2 words): High volume, competitive
+   - **Medium-tail** (3-4 words): Balanced volume/competition
+   - **Long-tail** (5+ words): Lower volume, less competitive
+   - **Question-based**: "how to", "what is", "why do", "when to"
+   - **Location-based**: "[service] near me", "[city] [service]", "[location] area"
+   - **Comparison**: "vs", "alternative to", "better than", "instead of"
+   - **Problem-solution**: "fix", "solve", "help with", "solution for"
 
-3. **VOLUME DISTRIBUTION** (Realistic based on business analysis):
-   - **High Volume** (5,000-50,000): 4-6 broad industry terms, major service categories
-   - **Medium Volume** (1,000-5,000): 12-15 specific service/product terms, industry-specific
-   - **Low Volume** (100-1,000): 15-20 long-tail, niche, local, problem-solution terms
+3. **VOLUME ESTIMATION** (Realistic for table display):
+   - **1-500**: Very low volume (long-tail, specific, niche terms)
+   - **501-2,000**: Low volume (niche terms, specific use cases)
+   - **2,001-10,000**: Medium volume (moderate competition, industry terms)
+   - **10,001-50,000**: High volume (competitive terms, broad industry)
+   - **50,001+**: Very high volume (highly competitive, major terms)
 
-4. **COMPETITION ANALYSIS** (Based on market positioning):
-   - **Low Difficulty**: Long-tail phrases, specific use cases, local terms, niche solutions
-   - **Medium Difficulty**: Industry terms, service categories, moderate competition areas
-   - **High Difficulty**: Broad terms, major brand competition, high commercial value terms
+4. **COMPETITION ANALYSIS** (Must be: Low, Medium, High):
+   - **Low**: New/emerging terms, specific niches, long-tail phrases
+   - **Medium**: Established terms, moderate competition, industry-specific
+   - **High**: Popular terms, high competition, broad market terms
 
-5. **SEMANTIC ANALYSIS INTEGRATION**:
-   - **Content Theme Keywords**: Terms aligned with identified content themes
-   - **Pain Point Keywords**: Terms that address customer pain points
-   - **Authority Building**: Terms that establish thought leadership
-   - **Competitive Gap Keywords**: Terms where competitors are weak
-   - **User Journey Keywords**: Terms for different customer journey stages
+5. **CPC ESTIMATION** (Realistic cost per click):
+   - **$0.10-$1.00**: Informational, low commercial intent, long-tail
+   - **$1.00-$3.00**: Mixed intent, moderate commercial value, medium-tail
+   - **$3.00-$7.00**: Commercial intent, high value, competitive terms
+   - **$7.00-$15.00**: High commercial intent, premium services, broad terms
 
-6. **BUSINESS-SPECIFIC CONSIDERATIONS**:
-   - **Unique Value Propositions**: Keywords that reflect their differentiators
-   - **Target Market Alignment**: Terms used by their specific audience segments
-   - **Industry Expertise**: Technical and specialized knowledge terms
-   - **Geographic Focus**: Location-based variations if applicable
-   - **Problem-Solution Patterns**: Keywords that match customer search patterns
+6. **LOCATION-BASED KEYWORDS** (if location provided):
+   - Include 40% location-specific keywords: "[service] in [location]", "[location] [service]"
+   - Include 30% "near me" variations: "[service] near me", "best [service] near me"
+   - Include 30% general terms without location for broader reach
 
-7. **SEO METRICS REQUIREMENTS**:
-   - **Volume**: Realistic monthly search volume (100-50,000) based on term specificity
-   - **Difficulty**: Based on competition level, search volume, and business context
-   - **CPC**: Cost per click (0.50-15.00) - higher for commercial and transactional intent
+7. **BUSINESS CONTEXT INTEGRATION**:
+   - Keywords must reflect the actual business type and services
+   - Include industry-specific terminology and expertise areas
+   - Consider target market and customer pain points
+   - Reflect unique value propositions and differentiators
+   - Align with identified content themes and authority areas
 
-**OUTPUT FORMAT:**
-Return ONLY a JSON array with this exact structure:
+**OUTPUT FORMAT FOR TABLE:**
+Return ONLY a JSON array with this exact structure for table display:
 [
   {
-    "term": "keyword phrase",
-    "volume": 1000,
+    "term": "exact keyword phrase",
+    "volume": 2500,
     "difficulty": "Medium",
-    "cpc": 2.50
+    "cpc": 3.50,
+    "intent": "Commercial"
   }
 ]
 
-**QUALITY REQUIREMENTS:**
-- Keywords must be directly relevant to the business context and semantic analysis
+**TABLE DISPLAY REQUIREMENTS:**
+- Each keyword must have realistic volume numbers (no random data)
+- Intent must be one of: Informational, Commercial, Transactional, Navigational
+- Difficulty must be one of: Low, Medium, High
+- CPC must be realistic based on commercial intent and competition
+- Keywords should be diverse and cover different search intents
+- Include location-specific variations when location is provided
+- Ensure keywords are relevant to the business context and domain analysis
+
+**QUALITY STANDARDS:**
+- Keywords must be directly relevant to the business and services
 - Include a strategic mix of short-tail and long-tail keywords
 - Ensure keywords reflect real user search behavior and intent
 - Focus on terms that would drive qualified, converting traffic
@@ -816,15 +875,7 @@ Return ONLY a JSON array with this exact structure:
 - Include industry-specific terminology and expertise areas
 - Avoid generic terms unless highly relevant to the business model
 
-**CONTEXT INTEGRATION:**
-Use insights from the domain analysis and semantic analysis to ensure keywords are:
-- Aligned with the business model and value propositions
-- Relevant to the target audience and their pain points
-- Competitive with identified market positioning
-- Suitable for the identified content themes and expertise areas
-- Appropriate for the geographic and industry context
-
-This keyword generation will feed into intent classification and phrase generation phases. Ensure all keywords are actionable and aligned with the comprehensive business analysis.`;
+This keyword generation will be displayed in a professional analysis table. Ensure all keywords are actionable, realistic, and aligned with the comprehensive business analysis.`;
 
     const completion = await openai.chat.completions.create({
       model: 'gpt-4o-mini',
@@ -861,6 +912,21 @@ This keyword generation will feed into intent classification and phrase generati
             else difficulty = 'High';
           }
           
+          // Determine intent based on keyword characteristics
+          let intent = kw.intent;
+          if (!['Informational', 'Commercial', 'Transactional', 'Navigational'].includes(intent)) {
+            const termLower = term.toLowerCase();
+            if (termLower.includes('how to') || termLower.includes('what is') || termLower.includes('guide') || termLower.includes('learn')) {
+              intent = 'Informational';
+            } else if (termLower.includes('best') || termLower.includes('review') || termLower.includes('compare') || termLower.includes('vs')) {
+              intent = 'Commercial';
+            } else if (termLower.includes('buy') || termLower.includes('price') || termLower.includes('near me') || termLower.includes('contact')) {
+              intent = 'Transactional';
+            } else {
+              intent = 'Commercial'; // Default to commercial
+            }
+          }
+          
           // Adjust CPC based on difficulty and commercial intent
           let cpc = Math.max(0.50, Math.min(15.00, Number(kw.cpc) || 2.50));
           if (difficulty === 'High') cpc = Math.max(cpc, 3.00);
@@ -870,7 +936,8 @@ This keyword generation will feed into intent classification and phrase generati
             term,
             volume,
             difficulty,
-            cpc: Math.round(cpc * 100) / 100 // Round to 2 decimal places
+            cpc: Math.round(cpc * 100) / 100, // Round to 2 decimal places
+            intent
           };
         }).filter(kw => kw.term.length > 0),
         tokenUsage: completion.usage?.total_tokens || 0
@@ -885,35 +952,35 @@ This keyword generation will feed into intent classification and phrase generati
   }
 }
 
-function generateDomainFallbackKeywords(domain: string, context: string): Array<{ term: string, volume: number, difficulty: string, cpc: number }> {
+function generateDomainFallbackKeywords(domain: string, context: string): Array<{ term: string, volume: number, difficulty: string, cpc: number, intent: string }> {
   // Enhanced fallback keyword generation with better difficulty distribution
   const domainName = domain.replace(/^www\./, '').replace(/\./g, ' ');
   const words = domainName.split(' ').filter(word => word.length > 2);
   
   const baseKeywords = [
     // Low difficulty keywords (long-tail, specific)
-    ...words.map(word => `${word} services near me`),
-    ...words.map(word => `${word} company reviews`),
-    ...words.map(word => `${word} pricing 2024`),
-    ...words.map(word => `${word} contact information`),
-    ...words.map(word => `${word} about us`),
+    ...words.map(word => ({ term: `${word} services near me`, intent: 'Transactional' })),
+    ...words.map(word => ({ term: `${word} company reviews`, intent: 'Commercial' })),
+    ...words.map(word => ({ term: `${word} pricing 2024`, intent: 'Transactional' })),
+    ...words.map(word => ({ term: `${word} contact information`, intent: 'Transactional' })),
+    ...words.map(word => ({ term: `${word} about us`, intent: 'Navigational' })),
     
     // Medium difficulty keywords (industry terms)
-    ...words.map(word => `${word} services`),
-    ...words.map(word => `${word} company`),
-    ...words.map(word => `best ${word}`),
-    ...words.map(word => `${word} solutions`),
-    ...words.map(word => `${word} experts`),
+    ...words.map(word => ({ term: `${word} services`, intent: 'Commercial' })),
+    ...words.map(word => ({ term: `${word} company`, intent: 'Commercial' })),
+    ...words.map(word => ({ term: `best ${word}`, intent: 'Commercial' })),
+    ...words.map(word => ({ term: `${word} solutions`, intent: 'Commercial' })),
+    ...words.map(word => ({ term: `${word} experts`, intent: 'Commercial' })),
     
     // High difficulty keywords (broad terms)
-    ...words,
-    ...words.map(word => `${word} near me`),
-    ...words.map(word => `${word} reviews`),
-    ...words.map(word => `${word} pricing`),
-    ...words.map(word => `${word} contact`)
+    ...words.map(word => ({ term: word, intent: 'Commercial' })),
+    ...words.map(word => ({ term: `${word} near me`, intent: 'Transactional' })),
+    ...words.map(word => ({ term: `${word} reviews`, intent: 'Commercial' })),
+    ...words.map(word => ({ term: `${word} pricing`, intent: 'Transactional' })),
+    ...words.map(word => ({ term: `${word} contact`, intent: 'Transactional' }))
   ];
 
-  return baseKeywords.slice(0, 20).map((term, index) => {
+  return baseKeywords.slice(0, 20).map((keyword, index) => {
     // Distribute difficulty levels more realistically
     let difficulty: string;
     let volume: number;
@@ -937,10 +1004,11 @@ function generateDomainFallbackKeywords(domain: string, context: string): Array<
     }
     
     return {
-      term: term.toLowerCase(),
+      term: keyword.term.toLowerCase(),
       volume,
       difficulty,
-      cpc: Math.round(cpc * 100) / 100
+      cpc: Math.round(cpc * 100) / 100,
+      intent: 'Commercial'
     };
   });
 }

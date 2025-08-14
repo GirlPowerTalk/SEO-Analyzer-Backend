@@ -3166,13 +3166,11 @@ export namespace Prisma {
    */
 
   export type PhraseCountOutputType = {
-    aiQueryResults: number
     phraseIntentClassifications: number
     phraseScores: number
   }
 
   export type PhraseCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    aiQueryResults?: boolean | PhraseCountOutputTypeCountAiQueryResultsArgs
     phraseIntentClassifications?: boolean | PhraseCountOutputTypeCountPhraseIntentClassificationsArgs
     phraseScores?: boolean | PhraseCountOutputTypeCountPhraseScoresArgs
   }
@@ -3186,13 +3184,6 @@ export namespace Prisma {
      * Select specific fields to fetch from the PhraseCountOutputType
      */
     select?: PhraseCountOutputTypeSelect<ExtArgs> | null
-  }
-
-  /**
-   * PhraseCountOutputType without action
-   */
-  export type PhraseCountOutputTypeCountAiQueryResultsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    where?: AIQueryResultWhereInput
   }
 
   /**
@@ -3216,10 +3207,12 @@ export namespace Prisma {
 
   export type GeneratedIntentPhraseCountOutputType = {
     relevanceScoreResults: number
+    aiQueryResults: number
   }
 
   export type GeneratedIntentPhraseCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     relevanceScoreResults?: boolean | GeneratedIntentPhraseCountOutputTypeCountRelevanceScoreResultsArgs
+    aiQueryResults?: boolean | GeneratedIntentPhraseCountOutputTypeCountAiQueryResultsArgs
   }
 
   // Custom InputTypes
@@ -3238,6 +3231,13 @@ export namespace Prisma {
    */
   export type GeneratedIntentPhraseCountOutputTypeCountRelevanceScoreResultsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: RelevanceScoreResultWhereInput
+  }
+
+  /**
+   * GeneratedIntentPhraseCountOutputType without action
+   */
+  export type GeneratedIntentPhraseCountOutputTypeCountAiQueryResultsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: AIQueryResultWhereInput
   }
 
 
@@ -4319,6 +4319,11 @@ export namespace Prisma {
     createdAt: Date | null
     updatedAt: Date | null
     location: string | null
+    customKeywords: string | null
+    intentPhrases: string | null
+    chatModel: string | null
+    runAllModels: boolean | null
+    locationContext: string | null
   }
 
   export type DomainMaxAggregateOutputType = {
@@ -4329,6 +4334,11 @@ export namespace Prisma {
     createdAt: Date | null
     updatedAt: Date | null
     location: string | null
+    customKeywords: string | null
+    intentPhrases: string | null
+    chatModel: string | null
+    runAllModels: boolean | null
+    locationContext: string | null
   }
 
   export type DomainCountAggregateOutputType = {
@@ -4339,6 +4349,11 @@ export namespace Prisma {
     createdAt: number
     updatedAt: number
     location: number
+    customKeywords: number
+    intentPhrases: number
+    chatModel: number
+    runAllModels: number
+    locationContext: number
     _all: number
   }
 
@@ -4361,6 +4376,11 @@ export namespace Prisma {
     createdAt?: true
     updatedAt?: true
     location?: true
+    customKeywords?: true
+    intentPhrases?: true
+    chatModel?: true
+    runAllModels?: true
+    locationContext?: true
   }
 
   export type DomainMaxAggregateInputType = {
@@ -4371,6 +4391,11 @@ export namespace Prisma {
     createdAt?: true
     updatedAt?: true
     location?: true
+    customKeywords?: true
+    intentPhrases?: true
+    chatModel?: true
+    runAllModels?: true
+    locationContext?: true
   }
 
   export type DomainCountAggregateInputType = {
@@ -4381,6 +4406,11 @@ export namespace Prisma {
     createdAt?: true
     updatedAt?: true
     location?: true
+    customKeywords?: true
+    intentPhrases?: true
+    chatModel?: true
+    runAllModels?: true
+    locationContext?: true
     _all?: true
   }
 
@@ -4478,6 +4508,11 @@ export namespace Prisma {
     createdAt: Date
     updatedAt: Date
     location: string | null
+    customKeywords: string | null
+    intentPhrases: string | null
+    chatModel: string | null
+    runAllModels: boolean
+    locationContext: string | null
     _count: DomainCountAggregateOutputType | null
     _avg: DomainAvgAggregateOutputType | null
     _sum: DomainSumAggregateOutputType | null
@@ -4507,6 +4542,11 @@ export namespace Prisma {
     createdAt?: boolean
     updatedAt?: boolean
     location?: boolean
+    customKeywords?: boolean
+    intentPhrases?: boolean
+    chatModel?: boolean
+    runAllModels?: boolean
+    locationContext?: boolean
     user?: boolean | Domain$userArgs<ExtArgs>
     crawlResults?: boolean | Domain$crawlResultsArgs<ExtArgs>
     keywords?: boolean | Domain$keywordsArgs<ExtArgs>
@@ -4537,6 +4577,11 @@ export namespace Prisma {
     createdAt?: boolean
     updatedAt?: boolean
     location?: boolean
+    customKeywords?: boolean
+    intentPhrases?: boolean
+    chatModel?: boolean
+    runAllModels?: boolean
+    locationContext?: boolean
     user?: boolean | Domain$userArgs<ExtArgs>
   }, ExtArgs["result"]["domain"]>
 
@@ -4549,9 +4594,14 @@ export namespace Prisma {
     createdAt?: boolean
     updatedAt?: boolean
     location?: boolean
+    customKeywords?: boolean
+    intentPhrases?: boolean
+    chatModel?: boolean
+    runAllModels?: boolean
+    locationContext?: boolean
   }
 
-  export type DomainOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "url" | "context" | "userId" | "createdAt" | "updatedAt" | "location", ExtArgs["result"]["domain"]>
+  export type DomainOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "url" | "context" | "userId" | "createdAt" | "updatedAt" | "location" | "customKeywords" | "intentPhrases" | "chatModel" | "runAllModels" | "locationContext", ExtArgs["result"]["domain"]>
   export type DomainInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     user?: boolean | Domain$userArgs<ExtArgs>
     crawlResults?: boolean | Domain$crawlResultsArgs<ExtArgs>
@@ -4609,6 +4659,11 @@ export namespace Prisma {
       createdAt: Date
       updatedAt: Date
       location: string | null
+      customKeywords: string | null
+      intentPhrases: string | null
+      chatModel: string | null
+      runAllModels: boolean
+      locationContext: string | null
     }, ExtArgs["result"]["domain"]>
     composites: {}
   }
@@ -5028,6 +5083,11 @@ export namespace Prisma {
     readonly createdAt: FieldRef<"Domain", 'DateTime'>
     readonly updatedAt: FieldRef<"Domain", 'DateTime'>
     readonly location: FieldRef<"Domain", 'String'>
+    readonly customKeywords: FieldRef<"Domain", 'String'>
+    readonly intentPhrases: FieldRef<"Domain", 'String'>
+    readonly chatModel: FieldRef<"Domain", 'String'>
+    readonly runAllModels: FieldRef<"Domain", 'Boolean'>
+    readonly locationContext: FieldRef<"Domain", 'String'>
   }
     
 
@@ -6955,6 +7015,7 @@ export namespace Prisma {
     volume: number | null
     difficulty: string | null
     cpc: number | null
+    intent: string | null
     domainId: number | null
     isSelected: boolean | null
     createdAt: Date | null
@@ -6967,6 +7028,7 @@ export namespace Prisma {
     volume: number | null
     difficulty: string | null
     cpc: number | null
+    intent: string | null
     domainId: number | null
     isSelected: boolean | null
     createdAt: Date | null
@@ -6979,6 +7041,7 @@ export namespace Prisma {
     volume: number
     difficulty: number
     cpc: number
+    intent: number
     domainId: number
     isSelected: number
     createdAt: number
@@ -7007,6 +7070,7 @@ export namespace Prisma {
     volume?: true
     difficulty?: true
     cpc?: true
+    intent?: true
     domainId?: true
     isSelected?: true
     createdAt?: true
@@ -7019,6 +7083,7 @@ export namespace Prisma {
     volume?: true
     difficulty?: true
     cpc?: true
+    intent?: true
     domainId?: true
     isSelected?: true
     createdAt?: true
@@ -7031,6 +7096,7 @@ export namespace Prisma {
     volume?: true
     difficulty?: true
     cpc?: true
+    intent?: true
     domainId?: true
     isSelected?: true
     createdAt?: true
@@ -7130,6 +7196,7 @@ export namespace Prisma {
     volume: number
     difficulty: string
     cpc: number
+    intent: string | null
     domainId: number | null
     isSelected: boolean
     createdAt: Date
@@ -7161,6 +7228,7 @@ export namespace Prisma {
     volume?: boolean
     difficulty?: boolean
     cpc?: boolean
+    intent?: boolean
     domainId?: boolean
     isSelected?: boolean
     createdAt?: boolean
@@ -7182,6 +7250,7 @@ export namespace Prisma {
     volume?: boolean
     difficulty?: boolean
     cpc?: boolean
+    intent?: boolean
     domainId?: boolean
     isSelected?: boolean
     createdAt?: boolean
@@ -7196,13 +7265,14 @@ export namespace Prisma {
     volume?: boolean
     difficulty?: boolean
     cpc?: boolean
+    intent?: boolean
     domainId?: boolean
     isSelected?: boolean
     createdAt?: boolean
     updatedAt?: boolean
   }
 
-  export type KeywordOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "term" | "volume" | "difficulty" | "cpc" | "domainId" | "isSelected" | "createdAt" | "updatedAt", ExtArgs["result"]["keyword"]>
+  export type KeywordOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "term" | "volume" | "difficulty" | "cpc" | "intent" | "domainId" | "isSelected" | "createdAt" | "updatedAt", ExtArgs["result"]["keyword"]>
   export type KeywordInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     domain?: boolean | Keyword$domainArgs<ExtArgs>
     phrases?: boolean | Keyword$phrasesArgs<ExtArgs>
@@ -7236,6 +7306,7 @@ export namespace Prisma {
       volume: number
       difficulty: string
       cpc: number
+      intent: string | null
       domainId: number | null
       isSelected: boolean
       createdAt: Date
@@ -7646,6 +7717,7 @@ export namespace Prisma {
     readonly volume: FieldRef<"Keyword", 'Int'>
     readonly difficulty: FieldRef<"Keyword", 'String'>
     readonly cpc: FieldRef<"Keyword", 'Float'>
+    readonly intent: FieldRef<"Keyword", 'String'>
     readonly domainId: FieldRef<"Keyword", 'Int'>
     readonly isSelected: FieldRef<"Keyword", 'Boolean'>
     readonly createdAt: FieldRef<"Keyword", 'DateTime'>
@@ -8229,12 +8301,14 @@ export namespace Prisma {
     id: number | null
     keywordId: number | null
     relevanceScore: number | null
+    confidence: number | null
   }
 
   export type PhraseSumAggregateOutputType = {
     id: number | null
     keywordId: number | null
     relevanceScore: number | null
+    confidence: number | null
   }
 
   export type PhraseMinAggregateOutputType = {
@@ -8243,6 +8317,8 @@ export namespace Prisma {
     keywordId: number | null
     relevanceScore: number | null
     trend: string | null
+    intent: string | null
+    confidence: number | null
     isSelected: boolean | null
     createdAt: Date | null
     updatedAt: Date | null
@@ -8254,6 +8330,8 @@ export namespace Prisma {
     keywordId: number | null
     relevanceScore: number | null
     trend: string | null
+    intent: string | null
+    confidence: number | null
     isSelected: boolean | null
     createdAt: Date | null
     updatedAt: Date | null
@@ -8266,6 +8344,8 @@ export namespace Prisma {
     relevanceScore: number
     sources: number
     trend: number
+    intent: number
+    confidence: number
     isSelected: number
     createdAt: number
     updatedAt: number
@@ -8277,12 +8357,14 @@ export namespace Prisma {
     id?: true
     keywordId?: true
     relevanceScore?: true
+    confidence?: true
   }
 
   export type PhraseSumAggregateInputType = {
     id?: true
     keywordId?: true
     relevanceScore?: true
+    confidence?: true
   }
 
   export type PhraseMinAggregateInputType = {
@@ -8291,6 +8373,8 @@ export namespace Prisma {
     keywordId?: true
     relevanceScore?: true
     trend?: true
+    intent?: true
+    confidence?: true
     isSelected?: true
     createdAt?: true
     updatedAt?: true
@@ -8302,6 +8386,8 @@ export namespace Prisma {
     keywordId?: true
     relevanceScore?: true
     trend?: true
+    intent?: true
+    confidence?: true
     isSelected?: true
     createdAt?: true
     updatedAt?: true
@@ -8314,6 +8400,8 @@ export namespace Prisma {
     relevanceScore?: true
     sources?: true
     trend?: true
+    intent?: true
+    confidence?: true
     isSelected?: true
     createdAt?: true
     updatedAt?: true
@@ -8413,6 +8501,8 @@ export namespace Prisma {
     relevanceScore: number | null
     sources: JsonValue | null
     trend: string | null
+    intent: string | null
+    confidence: number | null
     isSelected: boolean
     createdAt: Date
     updatedAt: Date
@@ -8444,11 +8534,12 @@ export namespace Prisma {
     relevanceScore?: boolean
     sources?: boolean
     trend?: boolean
+    intent?: boolean
+    confidence?: boolean
     isSelected?: boolean
     createdAt?: boolean
     updatedAt?: boolean
     keyword?: boolean | KeywordDefaultArgs<ExtArgs>
-    aiQueryResults?: boolean | Phrase$aiQueryResultsArgs<ExtArgs>
     phraseIntentClassifications?: boolean | Phrase$phraseIntentClassificationsArgs<ExtArgs>
     phraseScores?: boolean | Phrase$phraseScoresArgs<ExtArgs>
     _count?: boolean | PhraseCountOutputTypeDefaultArgs<ExtArgs>
@@ -8461,6 +8552,8 @@ export namespace Prisma {
     relevanceScore?: boolean
     sources?: boolean
     trend?: boolean
+    intent?: boolean
+    confidence?: boolean
     isSelected?: boolean
     createdAt?: boolean
     updatedAt?: boolean
@@ -8475,15 +8568,16 @@ export namespace Prisma {
     relevanceScore?: boolean
     sources?: boolean
     trend?: boolean
+    intent?: boolean
+    confidence?: boolean
     isSelected?: boolean
     createdAt?: boolean
     updatedAt?: boolean
   }
 
-  export type PhraseOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "text" | "keywordId" | "relevanceScore" | "sources" | "trend" | "isSelected" | "createdAt" | "updatedAt", ExtArgs["result"]["phrase"]>
+  export type PhraseOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "text" | "keywordId" | "relevanceScore" | "sources" | "trend" | "intent" | "confidence" | "isSelected" | "createdAt" | "updatedAt", ExtArgs["result"]["phrase"]>
   export type PhraseInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     keyword?: boolean | KeywordDefaultArgs<ExtArgs>
-    aiQueryResults?: boolean | Phrase$aiQueryResultsArgs<ExtArgs>
     phraseIntentClassifications?: boolean | Phrase$phraseIntentClassificationsArgs<ExtArgs>
     phraseScores?: boolean | Phrase$phraseScoresArgs<ExtArgs>
     _count?: boolean | PhraseCountOutputTypeDefaultArgs<ExtArgs>
@@ -8496,7 +8590,6 @@ export namespace Prisma {
     name: "Phrase"
     objects: {
       keyword: Prisma.$KeywordPayload<ExtArgs>
-      aiQueryResults: Prisma.$AIQueryResultPayload<ExtArgs>[]
       phraseIntentClassifications: Prisma.$PhraseIntentClassificationPayload<ExtArgs>[]
       phraseScores: Prisma.$PhraseScorePayload<ExtArgs>[]
     }
@@ -8507,6 +8600,8 @@ export namespace Prisma {
       relevanceScore: number | null
       sources: Prisma.JsonValue | null
       trend: string | null
+      intent: string | null
+      confidence: number | null
       isSelected: boolean
       createdAt: Date
       updatedAt: Date
@@ -8875,7 +8970,6 @@ export namespace Prisma {
   export interface Prisma__PhraseClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
     readonly [Symbol.toStringTag]: "PrismaPromise"
     keyword<T extends KeywordDefaultArgs<ExtArgs> = {}>(args?: Subset<T, KeywordDefaultArgs<ExtArgs>>): Prisma__KeywordClient<$Result.GetResult<Prisma.$KeywordPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
-    aiQueryResults<T extends Phrase$aiQueryResultsArgs<ExtArgs> = {}>(args?: Subset<T, Phrase$aiQueryResultsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$AIQueryResultPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     phraseIntentClassifications<T extends Phrase$phraseIntentClassificationsArgs<ExtArgs> = {}>(args?: Subset<T, Phrase$phraseIntentClassificationsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$PhraseIntentClassificationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     phraseScores<T extends Phrase$phraseScoresArgs<ExtArgs> = {}>(args?: Subset<T, Phrase$phraseScoresArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$PhraseScorePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     /**
@@ -8913,6 +9007,8 @@ export namespace Prisma {
     readonly relevanceScore: FieldRef<"Phrase", 'Int'>
     readonly sources: FieldRef<"Phrase", 'Json'>
     readonly trend: FieldRef<"Phrase", 'String'>
+    readonly intent: FieldRef<"Phrase", 'String'>
+    readonly confidence: FieldRef<"Phrase", 'Int'>
     readonly isSelected: FieldRef<"Phrase", 'Boolean'>
     readonly createdAt: FieldRef<"Phrase", 'DateTime'>
     readonly updatedAt: FieldRef<"Phrase", 'DateTime'>
@@ -9274,30 +9370,6 @@ export namespace Prisma {
   }
 
   /**
-   * Phrase.aiQueryResults
-   */
-  export type Phrase$aiQueryResultsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * Select specific fields to fetch from the AIQueryResult
-     */
-    select?: AIQueryResultSelect<ExtArgs> | null
-    /**
-     * Omit specific fields from the AIQueryResult
-     */
-    omit?: AIQueryResultOmit<ExtArgs> | null
-    /**
-     * Choose, which related nodes to fetch as well
-     */
-    include?: AIQueryResultInclude<ExtArgs> | null
-    where?: AIQueryResultWhereInput
-    orderBy?: AIQueryResultOrderByWithRelationInput | AIQueryResultOrderByWithRelationInput[]
-    cursor?: AIQueryResultWhereUniqueInput
-    take?: number
-    skip?: number
-    distinct?: AIQueryResultScalarFieldEnum | AIQueryResultScalarFieldEnum[]
-  }
-
-  /**
    * Phrase.phraseIntentClassifications
    */
   export type Phrase$phraseIntentClassificationsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -9650,7 +9722,7 @@ export namespace Prisma {
     sentiment?: boolean
     overall?: boolean
     createdAt?: boolean
-    phrase?: boolean | PhraseDefaultArgs<ExtArgs>
+    phrase?: boolean | GeneratedIntentPhraseDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["aIQueryResult"]>
 
   export type AIQueryResultSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
@@ -9666,7 +9738,7 @@ export namespace Prisma {
     sentiment?: boolean
     overall?: boolean
     createdAt?: boolean
-    phrase?: boolean | PhraseDefaultArgs<ExtArgs>
+    phrase?: boolean | GeneratedIntentPhraseDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["aIQueryResult"]>
 
 
@@ -9687,16 +9759,16 @@ export namespace Prisma {
 
   export type AIQueryResultOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "phraseId" | "model" | "response" | "latency" | "cost" | "presence" | "relevance" | "accuracy" | "sentiment" | "overall" | "createdAt", ExtArgs["result"]["aIQueryResult"]>
   export type AIQueryResultInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    phrase?: boolean | PhraseDefaultArgs<ExtArgs>
+    phrase?: boolean | GeneratedIntentPhraseDefaultArgs<ExtArgs>
   }
   export type AIQueryResultIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    phrase?: boolean | PhraseDefaultArgs<ExtArgs>
+    phrase?: boolean | GeneratedIntentPhraseDefaultArgs<ExtArgs>
   }
 
   export type $AIQueryResultPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     name: "AIQueryResult"
     objects: {
-      phrase: Prisma.$PhrasePayload<ExtArgs>
+      phrase: Prisma.$GeneratedIntentPhrasePayload<ExtArgs>
     }
     scalars: $Extensions.GetPayloadResult<{
       id: number
@@ -10075,7 +10147,7 @@ export namespace Prisma {
    */
   export interface Prisma__AIQueryResultClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
     readonly [Symbol.toStringTag]: "PrismaPromise"
-    phrase<T extends PhraseDefaultArgs<ExtArgs> = {}>(args?: Subset<T, PhraseDefaultArgs<ExtArgs>>): Prisma__PhraseClient<$Result.GetResult<Prisma.$PhrasePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    phrase<T extends GeneratedIntentPhraseDefaultArgs<ExtArgs> = {}>(args?: Subset<T, GeneratedIntentPhraseDefaultArgs<ExtArgs>>): Prisma__GeneratedIntentPhraseClient<$Result.GetResult<Prisma.$GeneratedIntentPhrasePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
      * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -27801,6 +27873,7 @@ export namespace Prisma {
     domainId: number | null
     keywordId: number | null
     relevanceScore: number | null
+    intentConfidence: number | null
     tokenUsage: number | null
   }
 
@@ -27809,6 +27882,7 @@ export namespace Prisma {
     domainId: number | null
     keywordId: number | null
     relevanceScore: number | null
+    intentConfidence: number | null
     tokenUsage: number | null
   }
 
@@ -27818,8 +27892,9 @@ export namespace Prisma {
     keywordId: number | null
     phrase: string | null
     relevanceScore: number | null
-    trend: string | null
     intent: string | null
+    intentConfidence: number | null
+    trend: string | null
     isSelected: boolean | null
     tokenUsage: number | null
     createdAt: Date | null
@@ -27832,8 +27907,9 @@ export namespace Prisma {
     keywordId: number | null
     phrase: string | null
     relevanceScore: number | null
-    trend: string | null
     intent: string | null
+    intentConfidence: number | null
+    trend: string | null
     isSelected: boolean | null
     tokenUsage: number | null
     createdAt: Date | null
@@ -27846,9 +27922,10 @@ export namespace Prisma {
     keywordId: number
     phrase: number
     relevanceScore: number
+    intent: number
+    intentConfidence: number
     sources: number
     trend: number
-    intent: number
     communityInsights: number
     searchPatterns: number
     isSelected: number
@@ -27864,6 +27941,7 @@ export namespace Prisma {
     domainId?: true
     keywordId?: true
     relevanceScore?: true
+    intentConfidence?: true
     tokenUsage?: true
   }
 
@@ -27872,6 +27950,7 @@ export namespace Prisma {
     domainId?: true
     keywordId?: true
     relevanceScore?: true
+    intentConfidence?: true
     tokenUsage?: true
   }
 
@@ -27881,8 +27960,9 @@ export namespace Prisma {
     keywordId?: true
     phrase?: true
     relevanceScore?: true
-    trend?: true
     intent?: true
+    intentConfidence?: true
+    trend?: true
     isSelected?: true
     tokenUsage?: true
     createdAt?: true
@@ -27895,8 +27975,9 @@ export namespace Prisma {
     keywordId?: true
     phrase?: true
     relevanceScore?: true
-    trend?: true
     intent?: true
+    intentConfidence?: true
+    trend?: true
     isSelected?: true
     tokenUsage?: true
     createdAt?: true
@@ -27909,9 +27990,10 @@ export namespace Prisma {
     keywordId?: true
     phrase?: true
     relevanceScore?: true
+    intent?: true
+    intentConfidence?: true
     sources?: true
     trend?: true
-    intent?: true
     communityInsights?: true
     searchPatterns?: true
     isSelected?: true
@@ -28013,9 +28095,10 @@ export namespace Prisma {
     keywordId: number | null
     phrase: string
     relevanceScore: number | null
+    intent: string | null
+    intentConfidence: number | null
     sources: JsonValue | null
     trend: string | null
-    intent: string | null
     communityInsights: JsonValue | null
     searchPatterns: JsonValue | null
     isSelected: boolean
@@ -28049,9 +28132,10 @@ export namespace Prisma {
     keywordId?: boolean
     phrase?: boolean
     relevanceScore?: boolean
+    intent?: boolean
+    intentConfidence?: boolean
     sources?: boolean
     trend?: boolean
-    intent?: boolean
     communityInsights?: boolean
     searchPatterns?: boolean
     isSelected?: boolean
@@ -28061,6 +28145,7 @@ export namespace Prisma {
     domain?: boolean | GeneratedIntentPhrase$domainArgs<ExtArgs>
     keyword?: boolean | GeneratedIntentPhrase$keywordArgs<ExtArgs>
     relevanceScoreResults?: boolean | GeneratedIntentPhrase$relevanceScoreResultsArgs<ExtArgs>
+    aiQueryResults?: boolean | GeneratedIntentPhrase$aiQueryResultsArgs<ExtArgs>
     _count?: boolean | GeneratedIntentPhraseCountOutputTypeDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["generatedIntentPhrase"]>
 
@@ -28070,9 +28155,10 @@ export namespace Prisma {
     keywordId?: boolean
     phrase?: boolean
     relevanceScore?: boolean
+    intent?: boolean
+    intentConfidence?: boolean
     sources?: boolean
     trend?: boolean
-    intent?: boolean
     communityInsights?: boolean
     searchPatterns?: boolean
     isSelected?: boolean
@@ -28090,9 +28176,10 @@ export namespace Prisma {
     keywordId?: boolean
     phrase?: boolean
     relevanceScore?: boolean
+    intent?: boolean
+    intentConfidence?: boolean
     sources?: boolean
     trend?: boolean
-    intent?: boolean
     communityInsights?: boolean
     searchPatterns?: boolean
     isSelected?: boolean
@@ -28101,11 +28188,12 @@ export namespace Prisma {
     updatedAt?: boolean
   }
 
-  export type GeneratedIntentPhraseOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "domainId" | "keywordId" | "phrase" | "relevanceScore" | "sources" | "trend" | "intent" | "communityInsights" | "searchPatterns" | "isSelected" | "tokenUsage" | "createdAt" | "updatedAt", ExtArgs["result"]["generatedIntentPhrase"]>
+  export type GeneratedIntentPhraseOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "domainId" | "keywordId" | "phrase" | "relevanceScore" | "intent" | "intentConfidence" | "sources" | "trend" | "communityInsights" | "searchPatterns" | "isSelected" | "tokenUsage" | "createdAt" | "updatedAt", ExtArgs["result"]["generatedIntentPhrase"]>
   export type GeneratedIntentPhraseInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     domain?: boolean | GeneratedIntentPhrase$domainArgs<ExtArgs>
     keyword?: boolean | GeneratedIntentPhrase$keywordArgs<ExtArgs>
     relevanceScoreResults?: boolean | GeneratedIntentPhrase$relevanceScoreResultsArgs<ExtArgs>
+    aiQueryResults?: boolean | GeneratedIntentPhrase$aiQueryResultsArgs<ExtArgs>
     _count?: boolean | GeneratedIntentPhraseCountOutputTypeDefaultArgs<ExtArgs>
   }
   export type GeneratedIntentPhraseIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -28119,6 +28207,7 @@ export namespace Prisma {
       domain: Prisma.$DomainPayload<ExtArgs> | null
       keyword: Prisma.$KeywordPayload<ExtArgs> | null
       relevanceScoreResults: Prisma.$RelevanceScoreResultPayload<ExtArgs>[]
+      aiQueryResults: Prisma.$AIQueryResultPayload<ExtArgs>[]
     }
     scalars: $Extensions.GetPayloadResult<{
       id: number
@@ -28126,9 +28215,10 @@ export namespace Prisma {
       keywordId: number | null
       phrase: string
       relevanceScore: number | null
+      intent: string | null
+      intentConfidence: number | null
       sources: Prisma.JsonValue | null
       trend: string | null
-      intent: string | null
       communityInsights: Prisma.JsonValue | null
       searchPatterns: Prisma.JsonValue | null
       isSelected: boolean
@@ -28502,6 +28592,7 @@ export namespace Prisma {
     domain<T extends GeneratedIntentPhrase$domainArgs<ExtArgs> = {}>(args?: Subset<T, GeneratedIntentPhrase$domainArgs<ExtArgs>>): Prisma__DomainClient<$Result.GetResult<Prisma.$DomainPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
     keyword<T extends GeneratedIntentPhrase$keywordArgs<ExtArgs> = {}>(args?: Subset<T, GeneratedIntentPhrase$keywordArgs<ExtArgs>>): Prisma__KeywordClient<$Result.GetResult<Prisma.$KeywordPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
     relevanceScoreResults<T extends GeneratedIntentPhrase$relevanceScoreResultsArgs<ExtArgs> = {}>(args?: Subset<T, GeneratedIntentPhrase$relevanceScoreResultsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$RelevanceScoreResultPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    aiQueryResults<T extends GeneratedIntentPhrase$aiQueryResultsArgs<ExtArgs> = {}>(args?: Subset<T, GeneratedIntentPhrase$aiQueryResultsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$AIQueryResultPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
      * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -28536,9 +28627,10 @@ export namespace Prisma {
     readonly keywordId: FieldRef<"GeneratedIntentPhrase", 'Int'>
     readonly phrase: FieldRef<"GeneratedIntentPhrase", 'String'>
     readonly relevanceScore: FieldRef<"GeneratedIntentPhrase", 'Int'>
+    readonly intent: FieldRef<"GeneratedIntentPhrase", 'String'>
+    readonly intentConfidence: FieldRef<"GeneratedIntentPhrase", 'Int'>
     readonly sources: FieldRef<"GeneratedIntentPhrase", 'Json'>
     readonly trend: FieldRef<"GeneratedIntentPhrase", 'String'>
-    readonly intent: FieldRef<"GeneratedIntentPhrase", 'String'>
     readonly communityInsights: FieldRef<"GeneratedIntentPhrase", 'Json'>
     readonly searchPatterns: FieldRef<"GeneratedIntentPhrase", 'Json'>
     readonly isSelected: FieldRef<"GeneratedIntentPhrase", 'Boolean'>
@@ -28962,6 +29054,30 @@ export namespace Prisma {
     take?: number
     skip?: number
     distinct?: RelevanceScoreResultScalarFieldEnum | RelevanceScoreResultScalarFieldEnum[]
+  }
+
+  /**
+   * GeneratedIntentPhrase.aiQueryResults
+   */
+  export type GeneratedIntentPhrase$aiQueryResultsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AIQueryResult
+     */
+    select?: AIQueryResultSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AIQueryResult
+     */
+    omit?: AIQueryResultOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AIQueryResultInclude<ExtArgs> | null
+    where?: AIQueryResultWhereInput
+    orderBy?: AIQueryResultOrderByWithRelationInput | AIQueryResultOrderByWithRelationInput[]
+    cursor?: AIQueryResultWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: AIQueryResultScalarFieldEnum | AIQueryResultScalarFieldEnum[]
   }
 
   /**
@@ -30117,7 +30233,12 @@ export namespace Prisma {
     userId: 'userId',
     createdAt: 'createdAt',
     updatedAt: 'updatedAt',
-    location: 'location'
+    location: 'location',
+    customKeywords: 'customKeywords',
+    intentPhrases: 'intentPhrases',
+    chatModel: 'chatModel',
+    runAllModels: 'runAllModels',
+    locationContext: 'locationContext'
   };
 
   export type DomainScalarFieldEnum = (typeof DomainScalarFieldEnum)[keyof typeof DomainScalarFieldEnum]
@@ -30142,6 +30263,7 @@ export namespace Prisma {
     volume: 'volume',
     difficulty: 'difficulty',
     cpc: 'cpc',
+    intent: 'intent',
     domainId: 'domainId',
     isSelected: 'isSelected',
     createdAt: 'createdAt',
@@ -30158,6 +30280,8 @@ export namespace Prisma {
     relevanceScore: 'relevanceScore',
     sources: 'sources',
     trend: 'trend',
+    intent: 'intent',
+    confidence: 'confidence',
     isSelected: 'isSelected',
     createdAt: 'createdAt',
     updatedAt: 'updatedAt'
@@ -30422,9 +30546,10 @@ export namespace Prisma {
     keywordId: 'keywordId',
     phrase: 'phrase',
     relevanceScore: 'relevanceScore',
+    intent: 'intent',
+    intentConfidence: 'intentConfidence',
     sources: 'sources',
     trend: 'trend',
-    intent: 'intent',
     communityInsights: 'communityInsights',
     searchPatterns: 'searchPatterns',
     isSelected: 'isSelected',
@@ -30546,6 +30671,13 @@ export namespace Prisma {
 
 
   /**
+   * Reference to a field of type 'Boolean'
+   */
+  export type BooleanFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Boolean'>
+    
+
+
+  /**
    * Reference to a field of type 'Float'
    */
   export type FloatFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Float'>
@@ -30556,13 +30688,6 @@ export namespace Prisma {
    * Reference to a field of type 'Float[]'
    */
   export type ListFloatFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Float[]'>
-    
-
-
-  /**
-   * Reference to a field of type 'Boolean'
-   */
-  export type BooleanFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Boolean'>
     
 
 
@@ -30649,6 +30774,11 @@ export namespace Prisma {
     createdAt?: DateTimeFilter<"Domain"> | Date | string
     updatedAt?: DateTimeFilter<"Domain"> | Date | string
     location?: StringNullableFilter<"Domain"> | string | null
+    customKeywords?: StringNullableFilter<"Domain"> | string | null
+    intentPhrases?: StringNullableFilter<"Domain"> | string | null
+    chatModel?: StringNullableFilter<"Domain"> | string | null
+    runAllModels?: BoolFilter<"Domain"> | boolean
+    locationContext?: StringNullableFilter<"Domain"> | string | null
     user?: XOR<UserNullableRelationFilter, UserWhereInput> | null
     crawlResults?: CrawlResultListRelationFilter
     keywords?: KeywordListRelationFilter
@@ -30678,6 +30808,11 @@ export namespace Prisma {
     createdAt?: SortOrder
     updatedAt?: SortOrder
     location?: SortOrderInput | SortOrder
+    customKeywords?: SortOrderInput | SortOrder
+    intentPhrases?: SortOrderInput | SortOrder
+    chatModel?: SortOrderInput | SortOrder
+    runAllModels?: SortOrder
+    locationContext?: SortOrderInput | SortOrder
     user?: UserOrderByWithRelationInput
     crawlResults?: CrawlResultOrderByRelationAggregateInput
     keywords?: KeywordOrderByRelationAggregateInput
@@ -30710,6 +30845,11 @@ export namespace Prisma {
     createdAt?: DateTimeFilter<"Domain"> | Date | string
     updatedAt?: DateTimeFilter<"Domain"> | Date | string
     location?: StringNullableFilter<"Domain"> | string | null
+    customKeywords?: StringNullableFilter<"Domain"> | string | null
+    intentPhrases?: StringNullableFilter<"Domain"> | string | null
+    chatModel?: StringNullableFilter<"Domain"> | string | null
+    runAllModels?: BoolFilter<"Domain"> | boolean
+    locationContext?: StringNullableFilter<"Domain"> | string | null
     user?: XOR<UserNullableRelationFilter, UserWhereInput> | null
     crawlResults?: CrawlResultListRelationFilter
     keywords?: KeywordListRelationFilter
@@ -30739,6 +30879,11 @@ export namespace Prisma {
     createdAt?: SortOrder
     updatedAt?: SortOrder
     location?: SortOrderInput | SortOrder
+    customKeywords?: SortOrderInput | SortOrder
+    intentPhrases?: SortOrderInput | SortOrder
+    chatModel?: SortOrderInput | SortOrder
+    runAllModels?: SortOrder
+    locationContext?: SortOrderInput | SortOrder
     _count?: DomainCountOrderByAggregateInput
     _avg?: DomainAvgOrderByAggregateInput
     _max?: DomainMaxOrderByAggregateInput
@@ -30757,6 +30902,11 @@ export namespace Prisma {
     createdAt?: DateTimeWithAggregatesFilter<"Domain"> | Date | string
     updatedAt?: DateTimeWithAggregatesFilter<"Domain"> | Date | string
     location?: StringNullableWithAggregatesFilter<"Domain"> | string | null
+    customKeywords?: StringNullableWithAggregatesFilter<"Domain"> | string | null
+    intentPhrases?: StringNullableWithAggregatesFilter<"Domain"> | string | null
+    chatModel?: StringNullableWithAggregatesFilter<"Domain"> | string | null
+    runAllModels?: BoolWithAggregatesFilter<"Domain"> | boolean
+    locationContext?: StringNullableWithAggregatesFilter<"Domain"> | string | null
   }
 
   export type CrawlResultWhereInput = {
@@ -30835,6 +30985,7 @@ export namespace Prisma {
     volume?: IntFilter<"Keyword"> | number
     difficulty?: StringFilter<"Keyword"> | string
     cpc?: FloatFilter<"Keyword"> | number
+    intent?: StringNullableFilter<"Keyword"> | string | null
     domainId?: IntNullableFilter<"Keyword"> | number | null
     isSelected?: BoolFilter<"Keyword"> | boolean
     createdAt?: DateTimeFilter<"Keyword"> | Date | string
@@ -30855,6 +31006,7 @@ export namespace Prisma {
     volume?: SortOrder
     difficulty?: SortOrder
     cpc?: SortOrder
+    intent?: SortOrderInput | SortOrder
     domainId?: SortOrderInput | SortOrder
     isSelected?: SortOrder
     createdAt?: SortOrder
@@ -30879,6 +31031,7 @@ export namespace Prisma {
     volume?: IntFilter<"Keyword"> | number
     difficulty?: StringFilter<"Keyword"> | string
     cpc?: FloatFilter<"Keyword"> | number
+    intent?: StringNullableFilter<"Keyword"> | string | null
     domainId?: IntNullableFilter<"Keyword"> | number | null
     isSelected?: BoolFilter<"Keyword"> | boolean
     createdAt?: DateTimeFilter<"Keyword"> | Date | string
@@ -30899,6 +31052,7 @@ export namespace Prisma {
     volume?: SortOrder
     difficulty?: SortOrder
     cpc?: SortOrder
+    intent?: SortOrderInput | SortOrder
     domainId?: SortOrderInput | SortOrder
     isSelected?: SortOrder
     createdAt?: SortOrder
@@ -30919,6 +31073,7 @@ export namespace Prisma {
     volume?: IntWithAggregatesFilter<"Keyword"> | number
     difficulty?: StringWithAggregatesFilter<"Keyword"> | string
     cpc?: FloatWithAggregatesFilter<"Keyword"> | number
+    intent?: StringNullableWithAggregatesFilter<"Keyword"> | string | null
     domainId?: IntNullableWithAggregatesFilter<"Keyword"> | number | null
     isSelected?: BoolWithAggregatesFilter<"Keyword"> | boolean
     createdAt?: DateTimeWithAggregatesFilter<"Keyword"> | Date | string
@@ -30935,11 +31090,12 @@ export namespace Prisma {
     relevanceScore?: IntNullableFilter<"Phrase"> | number | null
     sources?: JsonNullableFilter<"Phrase">
     trend?: StringNullableFilter<"Phrase"> | string | null
+    intent?: StringNullableFilter<"Phrase"> | string | null
+    confidence?: IntNullableFilter<"Phrase"> | number | null
     isSelected?: BoolFilter<"Phrase"> | boolean
     createdAt?: DateTimeFilter<"Phrase"> | Date | string
     updatedAt?: DateTimeFilter<"Phrase"> | Date | string
     keyword?: XOR<KeywordRelationFilter, KeywordWhereInput>
-    aiQueryResults?: AIQueryResultListRelationFilter
     phraseIntentClassifications?: PhraseIntentClassificationListRelationFilter
     phraseScores?: PhraseScoreListRelationFilter
   }
@@ -30951,11 +31107,12 @@ export namespace Prisma {
     relevanceScore?: SortOrderInput | SortOrder
     sources?: SortOrderInput | SortOrder
     trend?: SortOrderInput | SortOrder
+    intent?: SortOrderInput | SortOrder
+    confidence?: SortOrderInput | SortOrder
     isSelected?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
     keyword?: KeywordOrderByWithRelationInput
-    aiQueryResults?: AIQueryResultOrderByRelationAggregateInput
     phraseIntentClassifications?: PhraseIntentClassificationOrderByRelationAggregateInput
     phraseScores?: PhraseScoreOrderByRelationAggregateInput
   }
@@ -30970,11 +31127,12 @@ export namespace Prisma {
     relevanceScore?: IntNullableFilter<"Phrase"> | number | null
     sources?: JsonNullableFilter<"Phrase">
     trend?: StringNullableFilter<"Phrase"> | string | null
+    intent?: StringNullableFilter<"Phrase"> | string | null
+    confidence?: IntNullableFilter<"Phrase"> | number | null
     isSelected?: BoolFilter<"Phrase"> | boolean
     createdAt?: DateTimeFilter<"Phrase"> | Date | string
     updatedAt?: DateTimeFilter<"Phrase"> | Date | string
     keyword?: XOR<KeywordRelationFilter, KeywordWhereInput>
-    aiQueryResults?: AIQueryResultListRelationFilter
     phraseIntentClassifications?: PhraseIntentClassificationListRelationFilter
     phraseScores?: PhraseScoreListRelationFilter
   }, "id">
@@ -30986,6 +31144,8 @@ export namespace Prisma {
     relevanceScore?: SortOrderInput | SortOrder
     sources?: SortOrderInput | SortOrder
     trend?: SortOrderInput | SortOrder
+    intent?: SortOrderInput | SortOrder
+    confidence?: SortOrderInput | SortOrder
     isSelected?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
@@ -31006,6 +31166,8 @@ export namespace Prisma {
     relevanceScore?: IntNullableWithAggregatesFilter<"Phrase"> | number | null
     sources?: JsonNullableWithAggregatesFilter<"Phrase">
     trend?: StringNullableWithAggregatesFilter<"Phrase"> | string | null
+    intent?: StringNullableWithAggregatesFilter<"Phrase"> | string | null
+    confidence?: IntNullableWithAggregatesFilter<"Phrase"> | number | null
     isSelected?: BoolWithAggregatesFilter<"Phrase"> | boolean
     createdAt?: DateTimeWithAggregatesFilter<"Phrase"> | Date | string
     updatedAt?: DateTimeWithAggregatesFilter<"Phrase"> | Date | string
@@ -31027,7 +31189,7 @@ export namespace Prisma {
     sentiment?: IntFilter<"AIQueryResult"> | number
     overall?: FloatFilter<"AIQueryResult"> | number
     createdAt?: DateTimeFilter<"AIQueryResult"> | Date | string
-    phrase?: XOR<PhraseRelationFilter, PhraseWhereInput>
+    phrase?: XOR<GeneratedIntentPhraseRelationFilter, GeneratedIntentPhraseWhereInput>
   }
 
   export type AIQueryResultOrderByWithRelationInput = {
@@ -31043,7 +31205,7 @@ export namespace Prisma {
     sentiment?: SortOrder
     overall?: SortOrder
     createdAt?: SortOrder
-    phrase?: PhraseOrderByWithRelationInput
+    phrase?: GeneratedIntentPhraseOrderByWithRelationInput
   }
 
   export type AIQueryResultWhereUniqueInput = Prisma.AtLeast<{
@@ -31062,7 +31224,7 @@ export namespace Prisma {
     sentiment?: IntFilter<"AIQueryResult"> | number
     overall?: FloatFilter<"AIQueryResult"> | number
     createdAt?: DateTimeFilter<"AIQueryResult"> | Date | string
-    phrase?: XOR<PhraseRelationFilter, PhraseWhereInput>
+    phrase?: XOR<GeneratedIntentPhraseRelationFilter, GeneratedIntentPhraseWhereInput>
   }, "id">
 
   export type AIQueryResultOrderByWithAggregationInput = {
@@ -32320,9 +32482,10 @@ export namespace Prisma {
     keywordId?: IntNullableFilter<"GeneratedIntentPhrase"> | number | null
     phrase?: StringFilter<"GeneratedIntentPhrase"> | string
     relevanceScore?: IntNullableFilter<"GeneratedIntentPhrase"> | number | null
+    intent?: StringNullableFilter<"GeneratedIntentPhrase"> | string | null
+    intentConfidence?: IntNullableFilter<"GeneratedIntentPhrase"> | number | null
     sources?: JsonNullableFilter<"GeneratedIntentPhrase">
     trend?: StringNullableFilter<"GeneratedIntentPhrase"> | string | null
-    intent?: StringNullableFilter<"GeneratedIntentPhrase"> | string | null
     communityInsights?: JsonNullableFilter<"GeneratedIntentPhrase">
     searchPatterns?: JsonNullableFilter<"GeneratedIntentPhrase">
     isSelected?: BoolFilter<"GeneratedIntentPhrase"> | boolean
@@ -32332,6 +32495,7 @@ export namespace Prisma {
     domain?: XOR<DomainNullableRelationFilter, DomainWhereInput> | null
     keyword?: XOR<KeywordNullableRelationFilter, KeywordWhereInput> | null
     relevanceScoreResults?: RelevanceScoreResultListRelationFilter
+    aiQueryResults?: AIQueryResultListRelationFilter
   }
 
   export type GeneratedIntentPhraseOrderByWithRelationInput = {
@@ -32340,9 +32504,10 @@ export namespace Prisma {
     keywordId?: SortOrderInput | SortOrder
     phrase?: SortOrder
     relevanceScore?: SortOrderInput | SortOrder
+    intent?: SortOrderInput | SortOrder
+    intentConfidence?: SortOrderInput | SortOrder
     sources?: SortOrderInput | SortOrder
     trend?: SortOrderInput | SortOrder
-    intent?: SortOrderInput | SortOrder
     communityInsights?: SortOrderInput | SortOrder
     searchPatterns?: SortOrderInput | SortOrder
     isSelected?: SortOrder
@@ -32352,6 +32517,7 @@ export namespace Prisma {
     domain?: DomainOrderByWithRelationInput
     keyword?: KeywordOrderByWithRelationInput
     relevanceScoreResults?: RelevanceScoreResultOrderByRelationAggregateInput
+    aiQueryResults?: AIQueryResultOrderByRelationAggregateInput
   }
 
   export type GeneratedIntentPhraseWhereUniqueInput = Prisma.AtLeast<{
@@ -32363,9 +32529,10 @@ export namespace Prisma {
     keywordId?: IntNullableFilter<"GeneratedIntentPhrase"> | number | null
     phrase?: StringFilter<"GeneratedIntentPhrase"> | string
     relevanceScore?: IntNullableFilter<"GeneratedIntentPhrase"> | number | null
+    intent?: StringNullableFilter<"GeneratedIntentPhrase"> | string | null
+    intentConfidence?: IntNullableFilter<"GeneratedIntentPhrase"> | number | null
     sources?: JsonNullableFilter<"GeneratedIntentPhrase">
     trend?: StringNullableFilter<"GeneratedIntentPhrase"> | string | null
-    intent?: StringNullableFilter<"GeneratedIntentPhrase"> | string | null
     communityInsights?: JsonNullableFilter<"GeneratedIntentPhrase">
     searchPatterns?: JsonNullableFilter<"GeneratedIntentPhrase">
     isSelected?: BoolFilter<"GeneratedIntentPhrase"> | boolean
@@ -32375,6 +32542,7 @@ export namespace Prisma {
     domain?: XOR<DomainNullableRelationFilter, DomainWhereInput> | null
     keyword?: XOR<KeywordNullableRelationFilter, KeywordWhereInput> | null
     relevanceScoreResults?: RelevanceScoreResultListRelationFilter
+    aiQueryResults?: AIQueryResultListRelationFilter
   }, "id">
 
   export type GeneratedIntentPhraseOrderByWithAggregationInput = {
@@ -32383,9 +32551,10 @@ export namespace Prisma {
     keywordId?: SortOrderInput | SortOrder
     phrase?: SortOrder
     relevanceScore?: SortOrderInput | SortOrder
+    intent?: SortOrderInput | SortOrder
+    intentConfidence?: SortOrderInput | SortOrder
     sources?: SortOrderInput | SortOrder
     trend?: SortOrderInput | SortOrder
-    intent?: SortOrderInput | SortOrder
     communityInsights?: SortOrderInput | SortOrder
     searchPatterns?: SortOrderInput | SortOrder
     isSelected?: SortOrder
@@ -32408,9 +32577,10 @@ export namespace Prisma {
     keywordId?: IntNullableWithAggregatesFilter<"GeneratedIntentPhrase"> | number | null
     phrase?: StringWithAggregatesFilter<"GeneratedIntentPhrase"> | string
     relevanceScore?: IntNullableWithAggregatesFilter<"GeneratedIntentPhrase"> | number | null
+    intent?: StringNullableWithAggregatesFilter<"GeneratedIntentPhrase"> | string | null
+    intentConfidence?: IntNullableWithAggregatesFilter<"GeneratedIntentPhrase"> | number | null
     sources?: JsonNullableWithAggregatesFilter<"GeneratedIntentPhrase">
     trend?: StringNullableWithAggregatesFilter<"GeneratedIntentPhrase"> | string | null
-    intent?: StringNullableWithAggregatesFilter<"GeneratedIntentPhrase"> | string | null
     communityInsights?: JsonNullableWithAggregatesFilter<"GeneratedIntentPhrase">
     searchPatterns?: JsonNullableWithAggregatesFilter<"GeneratedIntentPhrase">
     isSelected?: BoolWithAggregatesFilter<"GeneratedIntentPhrase"> | boolean
@@ -32564,6 +32734,11 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     location?: string | null
+    customKeywords?: string | null
+    intentPhrases?: string | null
+    chatModel?: string | null
+    runAllModels?: boolean
+    locationContext?: string | null
     user?: UserCreateNestedOneWithoutDomainsInput
     crawlResults?: CrawlResultCreateNestedManyWithoutDomainInput
     keywords?: KeywordCreateNestedManyWithoutDomainInput
@@ -32593,6 +32768,11 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     location?: string | null
+    customKeywords?: string | null
+    intentPhrases?: string | null
+    chatModel?: string | null
+    runAllModels?: boolean
+    locationContext?: string | null
     crawlResults?: CrawlResultUncheckedCreateNestedManyWithoutDomainInput
     keywords?: KeywordUncheckedCreateNestedManyWithoutDomainInput
     dashboardAnalyses?: DashboardAnalysisUncheckedCreateNestedManyWithoutDomainInput
@@ -32619,6 +32799,11 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     location?: NullableStringFieldUpdateOperationsInput | string | null
+    customKeywords?: NullableStringFieldUpdateOperationsInput | string | null
+    intentPhrases?: NullableStringFieldUpdateOperationsInput | string | null
+    chatModel?: NullableStringFieldUpdateOperationsInput | string | null
+    runAllModels?: BoolFieldUpdateOperationsInput | boolean
+    locationContext?: NullableStringFieldUpdateOperationsInput | string | null
     user?: UserUpdateOneWithoutDomainsNestedInput
     crawlResults?: CrawlResultUpdateManyWithoutDomainNestedInput
     keywords?: KeywordUpdateManyWithoutDomainNestedInput
@@ -32648,6 +32833,11 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     location?: NullableStringFieldUpdateOperationsInput | string | null
+    customKeywords?: NullableStringFieldUpdateOperationsInput | string | null
+    intentPhrases?: NullableStringFieldUpdateOperationsInput | string | null
+    chatModel?: NullableStringFieldUpdateOperationsInput | string | null
+    runAllModels?: BoolFieldUpdateOperationsInput | boolean
+    locationContext?: NullableStringFieldUpdateOperationsInput | string | null
     crawlResults?: CrawlResultUncheckedUpdateManyWithoutDomainNestedInput
     keywords?: KeywordUncheckedUpdateManyWithoutDomainNestedInput
     dashboardAnalyses?: DashboardAnalysisUncheckedUpdateManyWithoutDomainNestedInput
@@ -32676,6 +32866,11 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     location?: string | null
+    customKeywords?: string | null
+    intentPhrases?: string | null
+    chatModel?: string | null
+    runAllModels?: boolean
+    locationContext?: string | null
   }
 
   export type DomainUpdateManyMutationInput = {
@@ -32684,6 +32879,11 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     location?: NullableStringFieldUpdateOperationsInput | string | null
+    customKeywords?: NullableStringFieldUpdateOperationsInput | string | null
+    intentPhrases?: NullableStringFieldUpdateOperationsInput | string | null
+    chatModel?: NullableStringFieldUpdateOperationsInput | string | null
+    runAllModels?: BoolFieldUpdateOperationsInput | boolean
+    locationContext?: NullableStringFieldUpdateOperationsInput | string | null
   }
 
   export type DomainUncheckedUpdateManyInput = {
@@ -32694,6 +32894,11 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     location?: NullableStringFieldUpdateOperationsInput | string | null
+    customKeywords?: NullableStringFieldUpdateOperationsInput | string | null
+    intentPhrases?: NullableStringFieldUpdateOperationsInput | string | null
+    chatModel?: NullableStringFieldUpdateOperationsInput | string | null
+    runAllModels?: BoolFieldUpdateOperationsInput | boolean
+    locationContext?: NullableStringFieldUpdateOperationsInput | string | null
   }
 
   export type CrawlResultCreateInput = {
@@ -32767,6 +32972,7 @@ export namespace Prisma {
     volume: number
     difficulty: string
     cpc: number
+    intent?: string | null
     isSelected?: boolean
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -32786,6 +32992,7 @@ export namespace Prisma {
     volume: number
     difficulty: string
     cpc: number
+    intent?: string | null
     domainId?: number | null
     isSelected?: boolean
     createdAt?: Date | string
@@ -32804,6 +33011,7 @@ export namespace Prisma {
     volume?: IntFieldUpdateOperationsInput | number
     difficulty?: StringFieldUpdateOperationsInput | string
     cpc?: FloatFieldUpdateOperationsInput | number
+    intent?: NullableStringFieldUpdateOperationsInput | string | null
     isSelected?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -32823,6 +33031,7 @@ export namespace Prisma {
     volume?: IntFieldUpdateOperationsInput | number
     difficulty?: StringFieldUpdateOperationsInput | string
     cpc?: FloatFieldUpdateOperationsInput | number
+    intent?: NullableStringFieldUpdateOperationsInput | string | null
     domainId?: NullableIntFieldUpdateOperationsInput | number | null
     isSelected?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -32842,6 +33051,7 @@ export namespace Prisma {
     volume: number
     difficulty: string
     cpc: number
+    intent?: string | null
     domainId?: number | null
     isSelected?: boolean
     createdAt?: Date | string
@@ -32853,6 +33063,7 @@ export namespace Prisma {
     volume?: IntFieldUpdateOperationsInput | number
     difficulty?: StringFieldUpdateOperationsInput | string
     cpc?: FloatFieldUpdateOperationsInput | number
+    intent?: NullableStringFieldUpdateOperationsInput | string | null
     isSelected?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -32864,6 +33075,7 @@ export namespace Prisma {
     volume?: IntFieldUpdateOperationsInput | number
     difficulty?: StringFieldUpdateOperationsInput | string
     cpc?: FloatFieldUpdateOperationsInput | number
+    intent?: NullableStringFieldUpdateOperationsInput | string | null
     domainId?: NullableIntFieldUpdateOperationsInput | number | null
     isSelected?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -32875,11 +33087,12 @@ export namespace Prisma {
     relevanceScore?: number | null
     sources?: NullableJsonNullValueInput | InputJsonValue
     trend?: string | null
+    intent?: string | null
+    confidence?: number | null
     isSelected?: boolean
     createdAt?: Date | string
     updatedAt?: Date | string
     keyword: KeywordCreateNestedOneWithoutPhrasesInput
-    aiQueryResults?: AIQueryResultCreateNestedManyWithoutPhraseInput
     phraseIntentClassifications?: PhraseIntentClassificationCreateNestedManyWithoutPhraseInput
     phraseScores?: PhraseScoreCreateNestedManyWithoutPhraseInput
   }
@@ -32891,10 +33104,11 @@ export namespace Prisma {
     relevanceScore?: number | null
     sources?: NullableJsonNullValueInput | InputJsonValue
     trend?: string | null
+    intent?: string | null
+    confidence?: number | null
     isSelected?: boolean
     createdAt?: Date | string
     updatedAt?: Date | string
-    aiQueryResults?: AIQueryResultUncheckedCreateNestedManyWithoutPhraseInput
     phraseIntentClassifications?: PhraseIntentClassificationUncheckedCreateNestedManyWithoutPhraseInput
     phraseScores?: PhraseScoreUncheckedCreateNestedManyWithoutPhraseInput
   }
@@ -32904,11 +33118,12 @@ export namespace Prisma {
     relevanceScore?: NullableIntFieldUpdateOperationsInput | number | null
     sources?: NullableJsonNullValueInput | InputJsonValue
     trend?: NullableStringFieldUpdateOperationsInput | string | null
+    intent?: NullableStringFieldUpdateOperationsInput | string | null
+    confidence?: NullableIntFieldUpdateOperationsInput | number | null
     isSelected?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     keyword?: KeywordUpdateOneRequiredWithoutPhrasesNestedInput
-    aiQueryResults?: AIQueryResultUpdateManyWithoutPhraseNestedInput
     phraseIntentClassifications?: PhraseIntentClassificationUpdateManyWithoutPhraseNestedInput
     phraseScores?: PhraseScoreUpdateManyWithoutPhraseNestedInput
   }
@@ -32920,10 +33135,11 @@ export namespace Prisma {
     relevanceScore?: NullableIntFieldUpdateOperationsInput | number | null
     sources?: NullableJsonNullValueInput | InputJsonValue
     trend?: NullableStringFieldUpdateOperationsInput | string | null
+    intent?: NullableStringFieldUpdateOperationsInput | string | null
+    confidence?: NullableIntFieldUpdateOperationsInput | number | null
     isSelected?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    aiQueryResults?: AIQueryResultUncheckedUpdateManyWithoutPhraseNestedInput
     phraseIntentClassifications?: PhraseIntentClassificationUncheckedUpdateManyWithoutPhraseNestedInput
     phraseScores?: PhraseScoreUncheckedUpdateManyWithoutPhraseNestedInput
   }
@@ -32935,6 +33151,8 @@ export namespace Prisma {
     relevanceScore?: number | null
     sources?: NullableJsonNullValueInput | InputJsonValue
     trend?: string | null
+    intent?: string | null
+    confidence?: number | null
     isSelected?: boolean
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -32945,6 +33163,8 @@ export namespace Prisma {
     relevanceScore?: NullableIntFieldUpdateOperationsInput | number | null
     sources?: NullableJsonNullValueInput | InputJsonValue
     trend?: NullableStringFieldUpdateOperationsInput | string | null
+    intent?: NullableStringFieldUpdateOperationsInput | string | null
+    confidence?: NullableIntFieldUpdateOperationsInput | number | null
     isSelected?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -32957,6 +33177,8 @@ export namespace Prisma {
     relevanceScore?: NullableIntFieldUpdateOperationsInput | number | null
     sources?: NullableJsonNullValueInput | InputJsonValue
     trend?: NullableStringFieldUpdateOperationsInput | string | null
+    intent?: NullableStringFieldUpdateOperationsInput | string | null
+    confidence?: NullableIntFieldUpdateOperationsInput | number | null
     isSelected?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -32973,7 +33195,7 @@ export namespace Prisma {
     sentiment: number
     overall: number
     createdAt?: Date | string
-    phrase: PhraseCreateNestedOneWithoutAiQueryResultsInput
+    phrase: GeneratedIntentPhraseCreateNestedOneWithoutAiQueryResultsInput
   }
 
   export type AIQueryResultUncheckedCreateInput = {
@@ -33002,7 +33224,7 @@ export namespace Prisma {
     sentiment?: IntFieldUpdateOperationsInput | number
     overall?: FloatFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    phrase?: PhraseUpdateOneRequiredWithoutAiQueryResultsNestedInput
+    phrase?: GeneratedIntentPhraseUpdateOneRequiredWithoutAiQueryResultsNestedInput
   }
 
   export type AIQueryResultUncheckedUpdateInput = {
@@ -34285,9 +34507,10 @@ export namespace Prisma {
   export type GeneratedIntentPhraseCreateInput = {
     phrase: string
     relevanceScore?: number | null
+    intent?: string | null
+    intentConfidence?: number | null
     sources?: NullableJsonNullValueInput | InputJsonValue
     trend?: string | null
-    intent?: string | null
     communityInsights?: NullableJsonNullValueInput | InputJsonValue
     searchPatterns?: NullableJsonNullValueInput | InputJsonValue
     isSelected?: boolean
@@ -34297,6 +34520,7 @@ export namespace Prisma {
     domain?: DomainCreateNestedOneWithoutGeneratedIntentPhrasesInput
     keyword?: KeywordCreateNestedOneWithoutGeneratedIntentPhrasesInput
     relevanceScoreResults?: RelevanceScoreResultCreateNestedManyWithoutPhraseInput
+    aiQueryResults?: AIQueryResultCreateNestedManyWithoutPhraseInput
   }
 
   export type GeneratedIntentPhraseUncheckedCreateInput = {
@@ -34305,9 +34529,10 @@ export namespace Prisma {
     keywordId?: number | null
     phrase: string
     relevanceScore?: number | null
+    intent?: string | null
+    intentConfidence?: number | null
     sources?: NullableJsonNullValueInput | InputJsonValue
     trend?: string | null
-    intent?: string | null
     communityInsights?: NullableJsonNullValueInput | InputJsonValue
     searchPatterns?: NullableJsonNullValueInput | InputJsonValue
     isSelected?: boolean
@@ -34315,14 +34540,16 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     relevanceScoreResults?: RelevanceScoreResultUncheckedCreateNestedManyWithoutPhraseInput
+    aiQueryResults?: AIQueryResultUncheckedCreateNestedManyWithoutPhraseInput
   }
 
   export type GeneratedIntentPhraseUpdateInput = {
     phrase?: StringFieldUpdateOperationsInput | string
     relevanceScore?: NullableIntFieldUpdateOperationsInput | number | null
+    intent?: NullableStringFieldUpdateOperationsInput | string | null
+    intentConfidence?: NullableIntFieldUpdateOperationsInput | number | null
     sources?: NullableJsonNullValueInput | InputJsonValue
     trend?: NullableStringFieldUpdateOperationsInput | string | null
-    intent?: NullableStringFieldUpdateOperationsInput | string | null
     communityInsights?: NullableJsonNullValueInput | InputJsonValue
     searchPatterns?: NullableJsonNullValueInput | InputJsonValue
     isSelected?: BoolFieldUpdateOperationsInput | boolean
@@ -34332,6 +34559,7 @@ export namespace Prisma {
     domain?: DomainUpdateOneWithoutGeneratedIntentPhrasesNestedInput
     keyword?: KeywordUpdateOneWithoutGeneratedIntentPhrasesNestedInput
     relevanceScoreResults?: RelevanceScoreResultUpdateManyWithoutPhraseNestedInput
+    aiQueryResults?: AIQueryResultUpdateManyWithoutPhraseNestedInput
   }
 
   export type GeneratedIntentPhraseUncheckedUpdateInput = {
@@ -34340,9 +34568,10 @@ export namespace Prisma {
     keywordId?: NullableIntFieldUpdateOperationsInput | number | null
     phrase?: StringFieldUpdateOperationsInput | string
     relevanceScore?: NullableIntFieldUpdateOperationsInput | number | null
+    intent?: NullableStringFieldUpdateOperationsInput | string | null
+    intentConfidence?: NullableIntFieldUpdateOperationsInput | number | null
     sources?: NullableJsonNullValueInput | InputJsonValue
     trend?: NullableStringFieldUpdateOperationsInput | string | null
-    intent?: NullableStringFieldUpdateOperationsInput | string | null
     communityInsights?: NullableJsonNullValueInput | InputJsonValue
     searchPatterns?: NullableJsonNullValueInput | InputJsonValue
     isSelected?: BoolFieldUpdateOperationsInput | boolean
@@ -34350,6 +34579,7 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     relevanceScoreResults?: RelevanceScoreResultUncheckedUpdateManyWithoutPhraseNestedInput
+    aiQueryResults?: AIQueryResultUncheckedUpdateManyWithoutPhraseNestedInput
   }
 
   export type GeneratedIntentPhraseCreateManyInput = {
@@ -34358,9 +34588,10 @@ export namespace Prisma {
     keywordId?: number | null
     phrase: string
     relevanceScore?: number | null
+    intent?: string | null
+    intentConfidence?: number | null
     sources?: NullableJsonNullValueInput | InputJsonValue
     trend?: string | null
-    intent?: string | null
     communityInsights?: NullableJsonNullValueInput | InputJsonValue
     searchPatterns?: NullableJsonNullValueInput | InputJsonValue
     isSelected?: boolean
@@ -34372,9 +34603,10 @@ export namespace Prisma {
   export type GeneratedIntentPhraseUpdateManyMutationInput = {
     phrase?: StringFieldUpdateOperationsInput | string
     relevanceScore?: NullableIntFieldUpdateOperationsInput | number | null
+    intent?: NullableStringFieldUpdateOperationsInput | string | null
+    intentConfidence?: NullableIntFieldUpdateOperationsInput | number | null
     sources?: NullableJsonNullValueInput | InputJsonValue
     trend?: NullableStringFieldUpdateOperationsInput | string | null
-    intent?: NullableStringFieldUpdateOperationsInput | string | null
     communityInsights?: NullableJsonNullValueInput | InputJsonValue
     searchPatterns?: NullableJsonNullValueInput | InputJsonValue
     isSelected?: BoolFieldUpdateOperationsInput | boolean
@@ -34389,9 +34621,10 @@ export namespace Prisma {
     keywordId?: NullableIntFieldUpdateOperationsInput | number | null
     phrase?: StringFieldUpdateOperationsInput | string
     relevanceScore?: NullableIntFieldUpdateOperationsInput | number | null
+    intent?: NullableStringFieldUpdateOperationsInput | string | null
+    intentConfidence?: NullableIntFieldUpdateOperationsInput | number | null
     sources?: NullableJsonNullValueInput | InputJsonValue
     trend?: NullableStringFieldUpdateOperationsInput | string | null
-    intent?: NullableStringFieldUpdateOperationsInput | string | null
     communityInsights?: NullableJsonNullValueInput | InputJsonValue
     searchPatterns?: NullableJsonNullValueInput | InputJsonValue
     isSelected?: BoolFieldUpdateOperationsInput | boolean
@@ -34651,6 +34884,11 @@ export namespace Prisma {
     not?: NestedIntNullableFilter<$PrismaModel> | number | null
   }
 
+  export type BoolFilter<$PrismaModel = never> = {
+    equals?: boolean | BooleanFieldRefInput<$PrismaModel>
+    not?: NestedBoolFilter<$PrismaModel> | boolean
+  }
+
   export type UserNullableRelationFilter = {
     is?: UserWhereInput | null
     isNot?: UserWhereInput | null
@@ -34844,6 +35082,11 @@ export namespace Prisma {
     createdAt?: SortOrder
     updatedAt?: SortOrder
     location?: SortOrder
+    customKeywords?: SortOrder
+    intentPhrases?: SortOrder
+    chatModel?: SortOrder
+    runAllModels?: SortOrder
+    locationContext?: SortOrder
   }
 
   export type DomainAvgOrderByAggregateInput = {
@@ -34859,6 +35102,11 @@ export namespace Prisma {
     createdAt?: SortOrder
     updatedAt?: SortOrder
     location?: SortOrder
+    customKeywords?: SortOrder
+    intentPhrases?: SortOrder
+    chatModel?: SortOrder
+    runAllModels?: SortOrder
+    locationContext?: SortOrder
   }
 
   export type DomainMinOrderByAggregateInput = {
@@ -34869,6 +35117,11 @@ export namespace Prisma {
     createdAt?: SortOrder
     updatedAt?: SortOrder
     location?: SortOrder
+    customKeywords?: SortOrder
+    intentPhrases?: SortOrder
+    chatModel?: SortOrder
+    runAllModels?: SortOrder
+    locationContext?: SortOrder
   }
 
   export type DomainSumOrderByAggregateInput = {
@@ -34890,6 +35143,14 @@ export namespace Prisma {
     _sum?: NestedIntNullableFilter<$PrismaModel>
     _min?: NestedIntNullableFilter<$PrismaModel>
     _max?: NestedIntNullableFilter<$PrismaModel>
+  }
+
+  export type BoolWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: boolean | BooleanFieldRefInput<$PrismaModel>
+    not?: NestedBoolWithAggregatesFilter<$PrismaModel> | boolean
+    _count?: NestedIntFilter<$PrismaModel>
+    _min?: NestedBoolFilter<$PrismaModel>
+    _max?: NestedBoolFilter<$PrismaModel>
   }
 
   export type DomainNullableRelationFilter = {
@@ -34952,11 +35213,6 @@ export namespace Prisma {
     not?: NestedFloatFilter<$PrismaModel> | number
   }
 
-  export type BoolFilter<$PrismaModel = never> = {
-    equals?: boolean | BooleanFieldRefInput<$PrismaModel>
-    not?: NestedBoolFilter<$PrismaModel> | boolean
-  }
-
   export type PhraseListRelationFilter = {
     every?: PhraseWhereInput
     some?: PhraseWhereInput
@@ -34978,6 +35234,7 @@ export namespace Prisma {
     volume?: SortOrder
     difficulty?: SortOrder
     cpc?: SortOrder
+    intent?: SortOrder
     domainId?: SortOrder
     isSelected?: SortOrder
     createdAt?: SortOrder
@@ -34997,6 +35254,7 @@ export namespace Prisma {
     volume?: SortOrder
     difficulty?: SortOrder
     cpc?: SortOrder
+    intent?: SortOrder
     domainId?: SortOrder
     isSelected?: SortOrder
     createdAt?: SortOrder
@@ -35009,6 +35267,7 @@ export namespace Prisma {
     volume?: SortOrder
     difficulty?: SortOrder
     cpc?: SortOrder
+    intent?: SortOrder
     domainId?: SortOrder
     isSelected?: SortOrder
     createdAt?: SortOrder
@@ -35036,14 +35295,6 @@ export namespace Prisma {
     _sum?: NestedFloatFilter<$PrismaModel>
     _min?: NestedFloatFilter<$PrismaModel>
     _max?: NestedFloatFilter<$PrismaModel>
-  }
-
-  export type BoolWithAggregatesFilter<$PrismaModel = never> = {
-    equals?: boolean | BooleanFieldRefInput<$PrismaModel>
-    not?: NestedBoolWithAggregatesFilter<$PrismaModel> | boolean
-    _count?: NestedIntFilter<$PrismaModel>
-    _min?: NestedBoolFilter<$PrismaModel>
-    _max?: NestedBoolFilter<$PrismaModel>
   }
   export type JsonNullableFilter<$PrismaModel = never> =
     | PatchUndefined<
@@ -35073,12 +35324,6 @@ export namespace Prisma {
     isNot?: KeywordWhereInput
   }
 
-  export type AIQueryResultListRelationFilter = {
-    every?: AIQueryResultWhereInput
-    some?: AIQueryResultWhereInput
-    none?: AIQueryResultWhereInput
-  }
-
   export type PhraseIntentClassificationListRelationFilter = {
     every?: PhraseIntentClassificationWhereInput
     some?: PhraseIntentClassificationWhereInput
@@ -35089,10 +35334,6 @@ export namespace Prisma {
     every?: PhraseScoreWhereInput
     some?: PhraseScoreWhereInput
     none?: PhraseScoreWhereInput
-  }
-
-  export type AIQueryResultOrderByRelationAggregateInput = {
-    _count?: SortOrder
   }
 
   export type PhraseIntentClassificationOrderByRelationAggregateInput = {
@@ -35110,6 +35351,8 @@ export namespace Prisma {
     relevanceScore?: SortOrder
     sources?: SortOrder
     trend?: SortOrder
+    intent?: SortOrder
+    confidence?: SortOrder
     isSelected?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
@@ -35119,6 +35362,7 @@ export namespace Prisma {
     id?: SortOrder
     keywordId?: SortOrder
     relevanceScore?: SortOrder
+    confidence?: SortOrder
   }
 
   export type PhraseMaxOrderByAggregateInput = {
@@ -35127,6 +35371,8 @@ export namespace Prisma {
     keywordId?: SortOrder
     relevanceScore?: SortOrder
     trend?: SortOrder
+    intent?: SortOrder
+    confidence?: SortOrder
     isSelected?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
@@ -35138,6 +35384,8 @@ export namespace Prisma {
     keywordId?: SortOrder
     relevanceScore?: SortOrder
     trend?: SortOrder
+    intent?: SortOrder
+    confidence?: SortOrder
     isSelected?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
@@ -35147,6 +35395,7 @@ export namespace Prisma {
     id?: SortOrder
     keywordId?: SortOrder
     relevanceScore?: SortOrder
+    confidence?: SortOrder
   }
   export type JsonNullableWithAggregatesFilter<$PrismaModel = never> =
     | PatchUndefined<
@@ -35174,9 +35423,9 @@ export namespace Prisma {
     _max?: NestedJsonNullableFilter<$PrismaModel>
   }
 
-  export type PhraseRelationFilter = {
-    is?: PhraseWhereInput
-    isNot?: PhraseWhereInput
+  export type GeneratedIntentPhraseRelationFilter = {
+    is?: GeneratedIntentPhraseWhereInput
+    isNot?: GeneratedIntentPhraseWhereInput
   }
 
   export type AIQueryResultCountOrderByAggregateInput = {
@@ -35750,6 +35999,11 @@ export namespace Prisma {
     tokenUsage?: SortOrder
   }
 
+  export type PhraseRelationFilter = {
+    is?: PhraseWhereInput
+    isNot?: PhraseWhereInput
+  }
+
   export type PhraseIntentClassificationCountOrderByAggregateInput = {
     id?: SortOrder
     phraseId?: SortOrder
@@ -36020,15 +36274,26 @@ export namespace Prisma {
     tokenUsage?: SortOrder
   }
 
+  export type AIQueryResultListRelationFilter = {
+    every?: AIQueryResultWhereInput
+    some?: AIQueryResultWhereInput
+    none?: AIQueryResultWhereInput
+  }
+
+  export type AIQueryResultOrderByRelationAggregateInput = {
+    _count?: SortOrder
+  }
+
   export type GeneratedIntentPhraseCountOrderByAggregateInput = {
     id?: SortOrder
     domainId?: SortOrder
     keywordId?: SortOrder
     phrase?: SortOrder
     relevanceScore?: SortOrder
+    intent?: SortOrder
+    intentConfidence?: SortOrder
     sources?: SortOrder
     trend?: SortOrder
-    intent?: SortOrder
     communityInsights?: SortOrder
     searchPatterns?: SortOrder
     isSelected?: SortOrder
@@ -36042,6 +36307,7 @@ export namespace Prisma {
     domainId?: SortOrder
     keywordId?: SortOrder
     relevanceScore?: SortOrder
+    intentConfidence?: SortOrder
     tokenUsage?: SortOrder
   }
 
@@ -36051,8 +36317,9 @@ export namespace Prisma {
     keywordId?: SortOrder
     phrase?: SortOrder
     relevanceScore?: SortOrder
-    trend?: SortOrder
     intent?: SortOrder
+    intentConfidence?: SortOrder
+    trend?: SortOrder
     isSelected?: SortOrder
     tokenUsage?: SortOrder
     createdAt?: SortOrder
@@ -36065,8 +36332,9 @@ export namespace Prisma {
     keywordId?: SortOrder
     phrase?: SortOrder
     relevanceScore?: SortOrder
-    trend?: SortOrder
     intent?: SortOrder
+    intentConfidence?: SortOrder
+    trend?: SortOrder
     isSelected?: SortOrder
     tokenUsage?: SortOrder
     createdAt?: SortOrder
@@ -36078,6 +36346,7 @@ export namespace Prisma {
     domainId?: SortOrder
     keywordId?: SortOrder
     relevanceScore?: SortOrder
+    intentConfidence?: SortOrder
     tokenUsage?: SortOrder
   }
 
@@ -36449,6 +36718,10 @@ export namespace Prisma {
     connectOrCreate?: RelevanceScoreResultCreateOrConnectWithoutDomainInput | RelevanceScoreResultCreateOrConnectWithoutDomainInput[]
     createMany?: RelevanceScoreResultCreateManyDomainInputEnvelope
     connect?: RelevanceScoreResultWhereUniqueInput | RelevanceScoreResultWhereUniqueInput[]
+  }
+
+  export type BoolFieldUpdateOperationsInput = {
+    set?: boolean
   }
 
   export type UserUpdateOneWithoutDomainsNestedInput = {
@@ -37101,10 +37374,6 @@ export namespace Prisma {
     divide?: number
   }
 
-  export type BoolFieldUpdateOperationsInput = {
-    set?: boolean
-  }
-
   export type DomainUpdateOneWithoutKeywordsNestedInput = {
     create?: XOR<DomainCreateWithoutKeywordsInput, DomainUncheckedCreateWithoutKeywordsInput>
     connectOrCreate?: DomainCreateOrConnectWithoutKeywordsInput
@@ -37317,13 +37586,6 @@ export namespace Prisma {
     connect?: KeywordWhereUniqueInput
   }
 
-  export type AIQueryResultCreateNestedManyWithoutPhraseInput = {
-    create?: XOR<AIQueryResultCreateWithoutPhraseInput, AIQueryResultUncheckedCreateWithoutPhraseInput> | AIQueryResultCreateWithoutPhraseInput[] | AIQueryResultUncheckedCreateWithoutPhraseInput[]
-    connectOrCreate?: AIQueryResultCreateOrConnectWithoutPhraseInput | AIQueryResultCreateOrConnectWithoutPhraseInput[]
-    createMany?: AIQueryResultCreateManyPhraseInputEnvelope
-    connect?: AIQueryResultWhereUniqueInput | AIQueryResultWhereUniqueInput[]
-  }
-
   export type PhraseIntentClassificationCreateNestedManyWithoutPhraseInput = {
     create?: XOR<PhraseIntentClassificationCreateWithoutPhraseInput, PhraseIntentClassificationUncheckedCreateWithoutPhraseInput> | PhraseIntentClassificationCreateWithoutPhraseInput[] | PhraseIntentClassificationUncheckedCreateWithoutPhraseInput[]
     connectOrCreate?: PhraseIntentClassificationCreateOrConnectWithoutPhraseInput | PhraseIntentClassificationCreateOrConnectWithoutPhraseInput[]
@@ -37336,13 +37598,6 @@ export namespace Prisma {
     connectOrCreate?: PhraseScoreCreateOrConnectWithoutPhraseInput | PhraseScoreCreateOrConnectWithoutPhraseInput[]
     createMany?: PhraseScoreCreateManyPhraseInputEnvelope
     connect?: PhraseScoreWhereUniqueInput | PhraseScoreWhereUniqueInput[]
-  }
-
-  export type AIQueryResultUncheckedCreateNestedManyWithoutPhraseInput = {
-    create?: XOR<AIQueryResultCreateWithoutPhraseInput, AIQueryResultUncheckedCreateWithoutPhraseInput> | AIQueryResultCreateWithoutPhraseInput[] | AIQueryResultUncheckedCreateWithoutPhraseInput[]
-    connectOrCreate?: AIQueryResultCreateOrConnectWithoutPhraseInput | AIQueryResultCreateOrConnectWithoutPhraseInput[]
-    createMany?: AIQueryResultCreateManyPhraseInputEnvelope
-    connect?: AIQueryResultWhereUniqueInput | AIQueryResultWhereUniqueInput[]
   }
 
   export type PhraseIntentClassificationUncheckedCreateNestedManyWithoutPhraseInput = {
@@ -37365,20 +37620,6 @@ export namespace Prisma {
     upsert?: KeywordUpsertWithoutPhrasesInput
     connect?: KeywordWhereUniqueInput
     update?: XOR<XOR<KeywordUpdateToOneWithWhereWithoutPhrasesInput, KeywordUpdateWithoutPhrasesInput>, KeywordUncheckedUpdateWithoutPhrasesInput>
-  }
-
-  export type AIQueryResultUpdateManyWithoutPhraseNestedInput = {
-    create?: XOR<AIQueryResultCreateWithoutPhraseInput, AIQueryResultUncheckedCreateWithoutPhraseInput> | AIQueryResultCreateWithoutPhraseInput[] | AIQueryResultUncheckedCreateWithoutPhraseInput[]
-    connectOrCreate?: AIQueryResultCreateOrConnectWithoutPhraseInput | AIQueryResultCreateOrConnectWithoutPhraseInput[]
-    upsert?: AIQueryResultUpsertWithWhereUniqueWithoutPhraseInput | AIQueryResultUpsertWithWhereUniqueWithoutPhraseInput[]
-    createMany?: AIQueryResultCreateManyPhraseInputEnvelope
-    set?: AIQueryResultWhereUniqueInput | AIQueryResultWhereUniqueInput[]
-    disconnect?: AIQueryResultWhereUniqueInput | AIQueryResultWhereUniqueInput[]
-    delete?: AIQueryResultWhereUniqueInput | AIQueryResultWhereUniqueInput[]
-    connect?: AIQueryResultWhereUniqueInput | AIQueryResultWhereUniqueInput[]
-    update?: AIQueryResultUpdateWithWhereUniqueWithoutPhraseInput | AIQueryResultUpdateWithWhereUniqueWithoutPhraseInput[]
-    updateMany?: AIQueryResultUpdateManyWithWhereWithoutPhraseInput | AIQueryResultUpdateManyWithWhereWithoutPhraseInput[]
-    deleteMany?: AIQueryResultScalarWhereInput | AIQueryResultScalarWhereInput[]
   }
 
   export type PhraseIntentClassificationUpdateManyWithoutPhraseNestedInput = {
@@ -37409,20 +37650,6 @@ export namespace Prisma {
     deleteMany?: PhraseScoreScalarWhereInput | PhraseScoreScalarWhereInput[]
   }
 
-  export type AIQueryResultUncheckedUpdateManyWithoutPhraseNestedInput = {
-    create?: XOR<AIQueryResultCreateWithoutPhraseInput, AIQueryResultUncheckedCreateWithoutPhraseInput> | AIQueryResultCreateWithoutPhraseInput[] | AIQueryResultUncheckedCreateWithoutPhraseInput[]
-    connectOrCreate?: AIQueryResultCreateOrConnectWithoutPhraseInput | AIQueryResultCreateOrConnectWithoutPhraseInput[]
-    upsert?: AIQueryResultUpsertWithWhereUniqueWithoutPhraseInput | AIQueryResultUpsertWithWhereUniqueWithoutPhraseInput[]
-    createMany?: AIQueryResultCreateManyPhraseInputEnvelope
-    set?: AIQueryResultWhereUniqueInput | AIQueryResultWhereUniqueInput[]
-    disconnect?: AIQueryResultWhereUniqueInput | AIQueryResultWhereUniqueInput[]
-    delete?: AIQueryResultWhereUniqueInput | AIQueryResultWhereUniqueInput[]
-    connect?: AIQueryResultWhereUniqueInput | AIQueryResultWhereUniqueInput[]
-    update?: AIQueryResultUpdateWithWhereUniqueWithoutPhraseInput | AIQueryResultUpdateWithWhereUniqueWithoutPhraseInput[]
-    updateMany?: AIQueryResultUpdateManyWithWhereWithoutPhraseInput | AIQueryResultUpdateManyWithWhereWithoutPhraseInput[]
-    deleteMany?: AIQueryResultScalarWhereInput | AIQueryResultScalarWhereInput[]
-  }
-
   export type PhraseIntentClassificationUncheckedUpdateManyWithoutPhraseNestedInput = {
     create?: XOR<PhraseIntentClassificationCreateWithoutPhraseInput, PhraseIntentClassificationUncheckedCreateWithoutPhraseInput> | PhraseIntentClassificationCreateWithoutPhraseInput[] | PhraseIntentClassificationUncheckedCreateWithoutPhraseInput[]
     connectOrCreate?: PhraseIntentClassificationCreateOrConnectWithoutPhraseInput | PhraseIntentClassificationCreateOrConnectWithoutPhraseInput[]
@@ -37451,18 +37678,18 @@ export namespace Prisma {
     deleteMany?: PhraseScoreScalarWhereInput | PhraseScoreScalarWhereInput[]
   }
 
-  export type PhraseCreateNestedOneWithoutAiQueryResultsInput = {
-    create?: XOR<PhraseCreateWithoutAiQueryResultsInput, PhraseUncheckedCreateWithoutAiQueryResultsInput>
-    connectOrCreate?: PhraseCreateOrConnectWithoutAiQueryResultsInput
-    connect?: PhraseWhereUniqueInput
+  export type GeneratedIntentPhraseCreateNestedOneWithoutAiQueryResultsInput = {
+    create?: XOR<GeneratedIntentPhraseCreateWithoutAiQueryResultsInput, GeneratedIntentPhraseUncheckedCreateWithoutAiQueryResultsInput>
+    connectOrCreate?: GeneratedIntentPhraseCreateOrConnectWithoutAiQueryResultsInput
+    connect?: GeneratedIntentPhraseWhereUniqueInput
   }
 
-  export type PhraseUpdateOneRequiredWithoutAiQueryResultsNestedInput = {
-    create?: XOR<PhraseCreateWithoutAiQueryResultsInput, PhraseUncheckedCreateWithoutAiQueryResultsInput>
-    connectOrCreate?: PhraseCreateOrConnectWithoutAiQueryResultsInput
-    upsert?: PhraseUpsertWithoutAiQueryResultsInput
-    connect?: PhraseWhereUniqueInput
-    update?: XOR<XOR<PhraseUpdateToOneWithWhereWithoutAiQueryResultsInput, PhraseUpdateWithoutAiQueryResultsInput>, PhraseUncheckedUpdateWithoutAiQueryResultsInput>
+  export type GeneratedIntentPhraseUpdateOneRequiredWithoutAiQueryResultsNestedInput = {
+    create?: XOR<GeneratedIntentPhraseCreateWithoutAiQueryResultsInput, GeneratedIntentPhraseUncheckedCreateWithoutAiQueryResultsInput>
+    connectOrCreate?: GeneratedIntentPhraseCreateOrConnectWithoutAiQueryResultsInput
+    upsert?: GeneratedIntentPhraseUpsertWithoutAiQueryResultsInput
+    connect?: GeneratedIntentPhraseWhereUniqueInput
+    update?: XOR<XOR<GeneratedIntentPhraseUpdateToOneWithWhereWithoutAiQueryResultsInput, GeneratedIntentPhraseUpdateWithoutAiQueryResultsInput>, GeneratedIntentPhraseUncheckedUpdateWithoutAiQueryResultsInput>
   }
 
   export type DomainCreateNestedOneWithoutDashboardAnalysesInput = {
@@ -37820,11 +38047,25 @@ export namespace Prisma {
     connect?: RelevanceScoreResultWhereUniqueInput | RelevanceScoreResultWhereUniqueInput[]
   }
 
+  export type AIQueryResultCreateNestedManyWithoutPhraseInput = {
+    create?: XOR<AIQueryResultCreateWithoutPhraseInput, AIQueryResultUncheckedCreateWithoutPhraseInput> | AIQueryResultCreateWithoutPhraseInput[] | AIQueryResultUncheckedCreateWithoutPhraseInput[]
+    connectOrCreate?: AIQueryResultCreateOrConnectWithoutPhraseInput | AIQueryResultCreateOrConnectWithoutPhraseInput[]
+    createMany?: AIQueryResultCreateManyPhraseInputEnvelope
+    connect?: AIQueryResultWhereUniqueInput | AIQueryResultWhereUniqueInput[]
+  }
+
   export type RelevanceScoreResultUncheckedCreateNestedManyWithoutPhraseInput = {
     create?: XOR<RelevanceScoreResultCreateWithoutPhraseInput, RelevanceScoreResultUncheckedCreateWithoutPhraseInput> | RelevanceScoreResultCreateWithoutPhraseInput[] | RelevanceScoreResultUncheckedCreateWithoutPhraseInput[]
     connectOrCreate?: RelevanceScoreResultCreateOrConnectWithoutPhraseInput | RelevanceScoreResultCreateOrConnectWithoutPhraseInput[]
     createMany?: RelevanceScoreResultCreateManyPhraseInputEnvelope
     connect?: RelevanceScoreResultWhereUniqueInput | RelevanceScoreResultWhereUniqueInput[]
+  }
+
+  export type AIQueryResultUncheckedCreateNestedManyWithoutPhraseInput = {
+    create?: XOR<AIQueryResultCreateWithoutPhraseInput, AIQueryResultUncheckedCreateWithoutPhraseInput> | AIQueryResultCreateWithoutPhraseInput[] | AIQueryResultUncheckedCreateWithoutPhraseInput[]
+    connectOrCreate?: AIQueryResultCreateOrConnectWithoutPhraseInput | AIQueryResultCreateOrConnectWithoutPhraseInput[]
+    createMany?: AIQueryResultCreateManyPhraseInputEnvelope
+    connect?: AIQueryResultWhereUniqueInput | AIQueryResultWhereUniqueInput[]
   }
 
   export type DomainUpdateOneWithoutGeneratedIntentPhrasesNestedInput = {
@@ -37861,6 +38102,20 @@ export namespace Prisma {
     deleteMany?: RelevanceScoreResultScalarWhereInput | RelevanceScoreResultScalarWhereInput[]
   }
 
+  export type AIQueryResultUpdateManyWithoutPhraseNestedInput = {
+    create?: XOR<AIQueryResultCreateWithoutPhraseInput, AIQueryResultUncheckedCreateWithoutPhraseInput> | AIQueryResultCreateWithoutPhraseInput[] | AIQueryResultUncheckedCreateWithoutPhraseInput[]
+    connectOrCreate?: AIQueryResultCreateOrConnectWithoutPhraseInput | AIQueryResultCreateOrConnectWithoutPhraseInput[]
+    upsert?: AIQueryResultUpsertWithWhereUniqueWithoutPhraseInput | AIQueryResultUpsertWithWhereUniqueWithoutPhraseInput[]
+    createMany?: AIQueryResultCreateManyPhraseInputEnvelope
+    set?: AIQueryResultWhereUniqueInput | AIQueryResultWhereUniqueInput[]
+    disconnect?: AIQueryResultWhereUniqueInput | AIQueryResultWhereUniqueInput[]
+    delete?: AIQueryResultWhereUniqueInput | AIQueryResultWhereUniqueInput[]
+    connect?: AIQueryResultWhereUniqueInput | AIQueryResultWhereUniqueInput[]
+    update?: AIQueryResultUpdateWithWhereUniqueWithoutPhraseInput | AIQueryResultUpdateWithWhereUniqueWithoutPhraseInput[]
+    updateMany?: AIQueryResultUpdateManyWithWhereWithoutPhraseInput | AIQueryResultUpdateManyWithWhereWithoutPhraseInput[]
+    deleteMany?: AIQueryResultScalarWhereInput | AIQueryResultScalarWhereInput[]
+  }
+
   export type RelevanceScoreResultUncheckedUpdateManyWithoutPhraseNestedInput = {
     create?: XOR<RelevanceScoreResultCreateWithoutPhraseInput, RelevanceScoreResultUncheckedCreateWithoutPhraseInput> | RelevanceScoreResultCreateWithoutPhraseInput[] | RelevanceScoreResultUncheckedCreateWithoutPhraseInput[]
     connectOrCreate?: RelevanceScoreResultCreateOrConnectWithoutPhraseInput | RelevanceScoreResultCreateOrConnectWithoutPhraseInput[]
@@ -37873,6 +38128,20 @@ export namespace Prisma {
     update?: RelevanceScoreResultUpdateWithWhereUniqueWithoutPhraseInput | RelevanceScoreResultUpdateWithWhereUniqueWithoutPhraseInput[]
     updateMany?: RelevanceScoreResultUpdateManyWithWhereWithoutPhraseInput | RelevanceScoreResultUpdateManyWithWhereWithoutPhraseInput[]
     deleteMany?: RelevanceScoreResultScalarWhereInput | RelevanceScoreResultScalarWhereInput[]
+  }
+
+  export type AIQueryResultUncheckedUpdateManyWithoutPhraseNestedInput = {
+    create?: XOR<AIQueryResultCreateWithoutPhraseInput, AIQueryResultUncheckedCreateWithoutPhraseInput> | AIQueryResultCreateWithoutPhraseInput[] | AIQueryResultUncheckedCreateWithoutPhraseInput[]
+    connectOrCreate?: AIQueryResultCreateOrConnectWithoutPhraseInput | AIQueryResultCreateOrConnectWithoutPhraseInput[]
+    upsert?: AIQueryResultUpsertWithWhereUniqueWithoutPhraseInput | AIQueryResultUpsertWithWhereUniqueWithoutPhraseInput[]
+    createMany?: AIQueryResultCreateManyPhraseInputEnvelope
+    set?: AIQueryResultWhereUniqueInput | AIQueryResultWhereUniqueInput[]
+    disconnect?: AIQueryResultWhereUniqueInput | AIQueryResultWhereUniqueInput[]
+    delete?: AIQueryResultWhereUniqueInput | AIQueryResultWhereUniqueInput[]
+    connect?: AIQueryResultWhereUniqueInput | AIQueryResultWhereUniqueInput[]
+    update?: AIQueryResultUpdateWithWhereUniqueWithoutPhraseInput | AIQueryResultUpdateWithWhereUniqueWithoutPhraseInput[]
+    updateMany?: AIQueryResultUpdateManyWithWhereWithoutPhraseInput | AIQueryResultUpdateManyWithWhereWithoutPhraseInput[]
+    deleteMany?: AIQueryResultScalarWhereInput | AIQueryResultScalarWhereInput[]
   }
 
   export type DomainCreateNestedOneWithoutRelevanceScoreResultsInput = {
@@ -38043,6 +38312,11 @@ export namespace Prisma {
     _max?: NestedDateTimeFilter<$PrismaModel>
   }
 
+  export type NestedBoolFilter<$PrismaModel = never> = {
+    equals?: boolean | BooleanFieldRefInput<$PrismaModel>
+    not?: NestedBoolFilter<$PrismaModel> | boolean
+  }
+
   export type NestedIntNullableWithAggregatesFilter<$PrismaModel = never> = {
     equals?: number | IntFieldRefInput<$PrismaModel> | null
     in?: number[] | ListIntFieldRefInput<$PrismaModel> | null
@@ -38070,9 +38344,12 @@ export namespace Prisma {
     not?: NestedFloatNullableFilter<$PrismaModel> | number | null
   }
 
-  export type NestedBoolFilter<$PrismaModel = never> = {
+  export type NestedBoolWithAggregatesFilter<$PrismaModel = never> = {
     equals?: boolean | BooleanFieldRefInput<$PrismaModel>
-    not?: NestedBoolFilter<$PrismaModel> | boolean
+    not?: NestedBoolWithAggregatesFilter<$PrismaModel> | boolean
+    _count?: NestedIntFilter<$PrismaModel>
+    _min?: NestedBoolFilter<$PrismaModel>
+    _max?: NestedBoolFilter<$PrismaModel>
   }
 
   export type NestedFloatWithAggregatesFilter<$PrismaModel = never> = {
@@ -38089,14 +38366,6 @@ export namespace Prisma {
     _sum?: NestedFloatFilter<$PrismaModel>
     _min?: NestedFloatFilter<$PrismaModel>
     _max?: NestedFloatFilter<$PrismaModel>
-  }
-
-  export type NestedBoolWithAggregatesFilter<$PrismaModel = never> = {
-    equals?: boolean | BooleanFieldRefInput<$PrismaModel>
-    not?: NestedBoolWithAggregatesFilter<$PrismaModel> | boolean
-    _count?: NestedIntFilter<$PrismaModel>
-    _min?: NestedBoolFilter<$PrismaModel>
-    _max?: NestedBoolFilter<$PrismaModel>
   }
   export type NestedJsonNullableFilter<$PrismaModel = never> =
     | PatchUndefined<
@@ -38174,6 +38443,11 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     location?: string | null
+    customKeywords?: string | null
+    intentPhrases?: string | null
+    chatModel?: string | null
+    runAllModels?: boolean
+    locationContext?: string | null
     crawlResults?: CrawlResultCreateNestedManyWithoutDomainInput
     keywords?: KeywordCreateNestedManyWithoutDomainInput
     dashboardAnalyses?: DashboardAnalysisCreateNestedManyWithoutDomainInput
@@ -38201,6 +38475,11 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     location?: string | null
+    customKeywords?: string | null
+    intentPhrases?: string | null
+    chatModel?: string | null
+    runAllModels?: boolean
+    locationContext?: string | null
     crawlResults?: CrawlResultUncheckedCreateNestedManyWithoutDomainInput
     keywords?: KeywordUncheckedCreateNestedManyWithoutDomainInput
     dashboardAnalyses?: DashboardAnalysisUncheckedCreateNestedManyWithoutDomainInput
@@ -38258,6 +38537,11 @@ export namespace Prisma {
     createdAt?: DateTimeFilter<"Domain"> | Date | string
     updatedAt?: DateTimeFilter<"Domain"> | Date | string
     location?: StringNullableFilter<"Domain"> | string | null
+    customKeywords?: StringNullableFilter<"Domain"> | string | null
+    intentPhrases?: StringNullableFilter<"Domain"> | string | null
+    chatModel?: StringNullableFilter<"Domain"> | string | null
+    runAllModels?: BoolFilter<"Domain"> | boolean
+    locationContext?: StringNullableFilter<"Domain"> | string | null
   }
 
   export type UserCreateWithoutDomainsInput = {
@@ -38314,6 +38598,7 @@ export namespace Prisma {
     volume: number
     difficulty: string
     cpc: number
+    intent?: string | null
     isSelected?: boolean
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -38332,6 +38617,7 @@ export namespace Prisma {
     volume: number
     difficulty: string
     cpc: number
+    intent?: string | null
     isSelected?: boolean
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -38791,9 +39077,10 @@ export namespace Prisma {
   export type GeneratedIntentPhraseCreateWithoutDomainInput = {
     phrase: string
     relevanceScore?: number | null
+    intent?: string | null
+    intentConfidence?: number | null
     sources?: NullableJsonNullValueInput | InputJsonValue
     trend?: string | null
-    intent?: string | null
     communityInsights?: NullableJsonNullValueInput | InputJsonValue
     searchPatterns?: NullableJsonNullValueInput | InputJsonValue
     isSelected?: boolean
@@ -38802,6 +39089,7 @@ export namespace Prisma {
     updatedAt?: Date | string
     keyword?: KeywordCreateNestedOneWithoutGeneratedIntentPhrasesInput
     relevanceScoreResults?: RelevanceScoreResultCreateNestedManyWithoutPhraseInput
+    aiQueryResults?: AIQueryResultCreateNestedManyWithoutPhraseInput
   }
 
   export type GeneratedIntentPhraseUncheckedCreateWithoutDomainInput = {
@@ -38809,9 +39097,10 @@ export namespace Prisma {
     keywordId?: number | null
     phrase: string
     relevanceScore?: number | null
+    intent?: string | null
+    intentConfidence?: number | null
     sources?: NullableJsonNullValueInput | InputJsonValue
     trend?: string | null
-    intent?: string | null
     communityInsights?: NullableJsonNullValueInput | InputJsonValue
     searchPatterns?: NullableJsonNullValueInput | InputJsonValue
     isSelected?: boolean
@@ -38819,6 +39108,7 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     relevanceScoreResults?: RelevanceScoreResultUncheckedCreateNestedManyWithoutPhraseInput
+    aiQueryResults?: AIQueryResultUncheckedCreateNestedManyWithoutPhraseInput
   }
 
   export type GeneratedIntentPhraseCreateOrConnectWithoutDomainInput = {
@@ -38942,6 +39232,7 @@ export namespace Prisma {
     volume?: IntFilter<"Keyword"> | number
     difficulty?: StringFilter<"Keyword"> | string
     cpc?: FloatFilter<"Keyword"> | number
+    intent?: StringNullableFilter<"Keyword"> | string | null
     domainId?: IntNullableFilter<"Keyword"> | number | null
     isSelected?: BoolFilter<"Keyword"> | boolean
     createdAt?: DateTimeFilter<"Keyword"> | Date | string
@@ -39407,9 +39698,10 @@ export namespace Prisma {
     keywordId?: IntNullableFilter<"GeneratedIntentPhrase"> | number | null
     phrase?: StringFilter<"GeneratedIntentPhrase"> | string
     relevanceScore?: IntNullableFilter<"GeneratedIntentPhrase"> | number | null
+    intent?: StringNullableFilter<"GeneratedIntentPhrase"> | string | null
+    intentConfidence?: IntNullableFilter<"GeneratedIntentPhrase"> | number | null
     sources?: JsonNullableFilter<"GeneratedIntentPhrase">
     trend?: StringNullableFilter<"GeneratedIntentPhrase"> | string | null
-    intent?: StringNullableFilter<"GeneratedIntentPhrase"> | string | null
     communityInsights?: JsonNullableFilter<"GeneratedIntentPhrase">
     searchPatterns?: JsonNullableFilter<"GeneratedIntentPhrase">
     isSelected?: BoolFilter<"GeneratedIntentPhrase"> | boolean
@@ -39454,6 +39746,11 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     location?: string | null
+    customKeywords?: string | null
+    intentPhrases?: string | null
+    chatModel?: string | null
+    runAllModels?: boolean
+    locationContext?: string | null
     user?: UserCreateNestedOneWithoutDomainsInput
     keywords?: KeywordCreateNestedManyWithoutDomainInput
     dashboardAnalyses?: DashboardAnalysisCreateNestedManyWithoutDomainInput
@@ -39482,6 +39779,11 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     location?: string | null
+    customKeywords?: string | null
+    intentPhrases?: string | null
+    chatModel?: string | null
+    runAllModels?: boolean
+    locationContext?: string | null
     keywords?: KeywordUncheckedCreateNestedManyWithoutDomainInput
     dashboardAnalyses?: DashboardAnalysisUncheckedCreateNestedManyWithoutDomainInput
     competitorAnalyses?: CompetitorAnalysisUncheckedCreateNestedManyWithoutDomainInput
@@ -39523,6 +39825,11 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     location?: NullableStringFieldUpdateOperationsInput | string | null
+    customKeywords?: NullableStringFieldUpdateOperationsInput | string | null
+    intentPhrases?: NullableStringFieldUpdateOperationsInput | string | null
+    chatModel?: NullableStringFieldUpdateOperationsInput | string | null
+    runAllModels?: BoolFieldUpdateOperationsInput | boolean
+    locationContext?: NullableStringFieldUpdateOperationsInput | string | null
     user?: UserUpdateOneWithoutDomainsNestedInput
     keywords?: KeywordUpdateManyWithoutDomainNestedInput
     dashboardAnalyses?: DashboardAnalysisUpdateManyWithoutDomainNestedInput
@@ -39551,6 +39858,11 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     location?: NullableStringFieldUpdateOperationsInput | string | null
+    customKeywords?: NullableStringFieldUpdateOperationsInput | string | null
+    intentPhrases?: NullableStringFieldUpdateOperationsInput | string | null
+    chatModel?: NullableStringFieldUpdateOperationsInput | string | null
+    runAllModels?: BoolFieldUpdateOperationsInput | boolean
+    locationContext?: NullableStringFieldUpdateOperationsInput | string | null
     keywords?: KeywordUncheckedUpdateManyWithoutDomainNestedInput
     dashboardAnalyses?: DashboardAnalysisUncheckedUpdateManyWithoutDomainNestedInput
     competitorAnalyses?: CompetitorAnalysisUncheckedUpdateManyWithoutDomainNestedInput
@@ -39576,6 +39888,11 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     location?: string | null
+    customKeywords?: string | null
+    intentPhrases?: string | null
+    chatModel?: string | null
+    runAllModels?: boolean
+    locationContext?: string | null
     user?: UserCreateNestedOneWithoutDomainsInput
     crawlResults?: CrawlResultCreateNestedManyWithoutDomainInput
     dashboardAnalyses?: DashboardAnalysisCreateNestedManyWithoutDomainInput
@@ -39604,6 +39921,11 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     location?: string | null
+    customKeywords?: string | null
+    intentPhrases?: string | null
+    chatModel?: string | null
+    runAllModels?: boolean
+    locationContext?: string | null
     crawlResults?: CrawlResultUncheckedCreateNestedManyWithoutDomainInput
     dashboardAnalyses?: DashboardAnalysisUncheckedCreateNestedManyWithoutDomainInput
     competitorAnalyses?: CompetitorAnalysisUncheckedCreateNestedManyWithoutDomainInput
@@ -39633,10 +39955,11 @@ export namespace Prisma {
     relevanceScore?: number | null
     sources?: NullableJsonNullValueInput | InputJsonValue
     trend?: string | null
+    intent?: string | null
+    confidence?: number | null
     isSelected?: boolean
     createdAt?: Date | string
     updatedAt?: Date | string
-    aiQueryResults?: AIQueryResultCreateNestedManyWithoutPhraseInput
     phraseIntentClassifications?: PhraseIntentClassificationCreateNestedManyWithoutPhraseInput
     phraseScores?: PhraseScoreCreateNestedManyWithoutPhraseInput
   }
@@ -39647,10 +39970,11 @@ export namespace Prisma {
     relevanceScore?: number | null
     sources?: NullableJsonNullValueInput | InputJsonValue
     trend?: string | null
+    intent?: string | null
+    confidence?: number | null
     isSelected?: boolean
     createdAt?: Date | string
     updatedAt?: Date | string
-    aiQueryResults?: AIQueryResultUncheckedCreateNestedManyWithoutPhraseInput
     phraseIntentClassifications?: PhraseIntentClassificationUncheckedCreateNestedManyWithoutPhraseInput
     phraseScores?: PhraseScoreUncheckedCreateNestedManyWithoutPhraseInput
   }
@@ -39813,9 +40137,10 @@ export namespace Prisma {
   export type GeneratedIntentPhraseCreateWithoutKeywordInput = {
     phrase: string
     relevanceScore?: number | null
+    intent?: string | null
+    intentConfidence?: number | null
     sources?: NullableJsonNullValueInput | InputJsonValue
     trend?: string | null
-    intent?: string | null
     communityInsights?: NullableJsonNullValueInput | InputJsonValue
     searchPatterns?: NullableJsonNullValueInput | InputJsonValue
     isSelected?: boolean
@@ -39824,6 +40149,7 @@ export namespace Prisma {
     updatedAt?: Date | string
     domain?: DomainCreateNestedOneWithoutGeneratedIntentPhrasesInput
     relevanceScoreResults?: RelevanceScoreResultCreateNestedManyWithoutPhraseInput
+    aiQueryResults?: AIQueryResultCreateNestedManyWithoutPhraseInput
   }
 
   export type GeneratedIntentPhraseUncheckedCreateWithoutKeywordInput = {
@@ -39831,9 +40157,10 @@ export namespace Prisma {
     domainId: number
     phrase: string
     relevanceScore?: number | null
+    intent?: string | null
+    intentConfidence?: number | null
     sources?: NullableJsonNullValueInput | InputJsonValue
     trend?: string | null
-    intent?: string | null
     communityInsights?: NullableJsonNullValueInput | InputJsonValue
     searchPatterns?: NullableJsonNullValueInput | InputJsonValue
     isSelected?: boolean
@@ -39841,6 +40168,7 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     relevanceScoreResults?: RelevanceScoreResultUncheckedCreateNestedManyWithoutPhraseInput
+    aiQueryResults?: AIQueryResultUncheckedCreateNestedManyWithoutPhraseInput
   }
 
   export type GeneratedIntentPhraseCreateOrConnectWithoutKeywordInput = {
@@ -39870,6 +40198,11 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     location?: NullableStringFieldUpdateOperationsInput | string | null
+    customKeywords?: NullableStringFieldUpdateOperationsInput | string | null
+    intentPhrases?: NullableStringFieldUpdateOperationsInput | string | null
+    chatModel?: NullableStringFieldUpdateOperationsInput | string | null
+    runAllModels?: BoolFieldUpdateOperationsInput | boolean
+    locationContext?: NullableStringFieldUpdateOperationsInput | string | null
     user?: UserUpdateOneWithoutDomainsNestedInput
     crawlResults?: CrawlResultUpdateManyWithoutDomainNestedInput
     dashboardAnalyses?: DashboardAnalysisUpdateManyWithoutDomainNestedInput
@@ -39898,6 +40231,11 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     location?: NullableStringFieldUpdateOperationsInput | string | null
+    customKeywords?: NullableStringFieldUpdateOperationsInput | string | null
+    intentPhrases?: NullableStringFieldUpdateOperationsInput | string | null
+    chatModel?: NullableStringFieldUpdateOperationsInput | string | null
+    runAllModels?: BoolFieldUpdateOperationsInput | boolean
+    locationContext?: NullableStringFieldUpdateOperationsInput | string | null
     crawlResults?: CrawlResultUncheckedUpdateManyWithoutDomainNestedInput
     dashboardAnalyses?: DashboardAnalysisUncheckedUpdateManyWithoutDomainNestedInput
     competitorAnalyses?: CompetitorAnalysisUncheckedUpdateManyWithoutDomainNestedInput
@@ -39943,6 +40281,8 @@ export namespace Prisma {
     relevanceScore?: IntNullableFilter<"Phrase"> | number | null
     sources?: JsonNullableFilter<"Phrase">
     trend?: StringNullableFilter<"Phrase"> | string | null
+    intent?: StringNullableFilter<"Phrase"> | string | null
+    confidence?: IntNullableFilter<"Phrase"> | number | null
     isSelected?: BoolFilter<"Phrase"> | boolean
     createdAt?: DateTimeFilter<"Phrase"> | Date | string
     updatedAt?: DateTimeFilter<"Phrase"> | Date | string
@@ -40049,6 +40389,7 @@ export namespace Prisma {
     volume: number
     difficulty: string
     cpc: number
+    intent?: string | null
     isSelected?: boolean
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -40067,6 +40408,7 @@ export namespace Prisma {
     volume: number
     difficulty: string
     cpc: number
+    intent?: string | null
     domainId?: number | null
     isSelected?: boolean
     createdAt?: Date | string
@@ -40082,43 +40424,6 @@ export namespace Prisma {
   export type KeywordCreateOrConnectWithoutPhrasesInput = {
     where: KeywordWhereUniqueInput
     create: XOR<KeywordCreateWithoutPhrasesInput, KeywordUncheckedCreateWithoutPhrasesInput>
-  }
-
-  export type AIQueryResultCreateWithoutPhraseInput = {
-    model: string
-    response: string
-    latency: number
-    cost: number
-    presence: number
-    relevance: number
-    accuracy: number
-    sentiment: number
-    overall: number
-    createdAt?: Date | string
-  }
-
-  export type AIQueryResultUncheckedCreateWithoutPhraseInput = {
-    id?: number
-    model: string
-    response: string
-    latency: number
-    cost: number
-    presence: number
-    relevance: number
-    accuracy: number
-    sentiment: number
-    overall: number
-    createdAt?: Date | string
-  }
-
-  export type AIQueryResultCreateOrConnectWithoutPhraseInput = {
-    where: AIQueryResultWhereUniqueInput
-    create: XOR<AIQueryResultCreateWithoutPhraseInput, AIQueryResultUncheckedCreateWithoutPhraseInput>
-  }
-
-  export type AIQueryResultCreateManyPhraseInputEnvelope = {
-    data: AIQueryResultCreateManyPhraseInput | AIQueryResultCreateManyPhraseInput[]
-    skipDuplicates?: boolean
   }
 
   export type PhraseIntentClassificationCreateWithoutPhraseInput = {
@@ -40183,6 +40488,7 @@ export namespace Prisma {
     volume?: IntFieldUpdateOperationsInput | number
     difficulty?: StringFieldUpdateOperationsInput | string
     cpc?: FloatFieldUpdateOperationsInput | number
+    intent?: NullableStringFieldUpdateOperationsInput | string | null
     isSelected?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -40201,6 +40507,7 @@ export namespace Prisma {
     volume?: IntFieldUpdateOperationsInput | number
     difficulty?: StringFieldUpdateOperationsInput | string
     cpc?: FloatFieldUpdateOperationsInput | number
+    intent?: NullableStringFieldUpdateOperationsInput | string | null
     domainId?: NullableIntFieldUpdateOperationsInput | number | null
     isSelected?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -40211,40 +40518,6 @@ export namespace Prisma {
     searchPatternResults?: SearchPatternResultUncheckedUpdateManyWithoutKeywordNestedInput
     intentClassificationResults?: IntentClassificationResultUncheckedUpdateManyWithoutKeywordNestedInput
     generatedIntentPhrases?: GeneratedIntentPhraseUncheckedUpdateManyWithoutKeywordNestedInput
-  }
-
-  export type AIQueryResultUpsertWithWhereUniqueWithoutPhraseInput = {
-    where: AIQueryResultWhereUniqueInput
-    update: XOR<AIQueryResultUpdateWithoutPhraseInput, AIQueryResultUncheckedUpdateWithoutPhraseInput>
-    create: XOR<AIQueryResultCreateWithoutPhraseInput, AIQueryResultUncheckedCreateWithoutPhraseInput>
-  }
-
-  export type AIQueryResultUpdateWithWhereUniqueWithoutPhraseInput = {
-    where: AIQueryResultWhereUniqueInput
-    data: XOR<AIQueryResultUpdateWithoutPhraseInput, AIQueryResultUncheckedUpdateWithoutPhraseInput>
-  }
-
-  export type AIQueryResultUpdateManyWithWhereWithoutPhraseInput = {
-    where: AIQueryResultScalarWhereInput
-    data: XOR<AIQueryResultUpdateManyMutationInput, AIQueryResultUncheckedUpdateManyWithoutPhraseInput>
-  }
-
-  export type AIQueryResultScalarWhereInput = {
-    AND?: AIQueryResultScalarWhereInput | AIQueryResultScalarWhereInput[]
-    OR?: AIQueryResultScalarWhereInput[]
-    NOT?: AIQueryResultScalarWhereInput | AIQueryResultScalarWhereInput[]
-    id?: IntFilter<"AIQueryResult"> | number
-    phraseId?: IntFilter<"AIQueryResult"> | number
-    model?: StringFilter<"AIQueryResult"> | string
-    response?: StringFilter<"AIQueryResult"> | string
-    latency?: FloatFilter<"AIQueryResult"> | number
-    cost?: FloatFilter<"AIQueryResult"> | number
-    presence?: IntFilter<"AIQueryResult"> | number
-    relevance?: IntFilter<"AIQueryResult"> | number
-    accuracy?: IntFilter<"AIQueryResult"> | number
-    sentiment?: IntFilter<"AIQueryResult"> | number
-    overall?: FloatFilter<"AIQueryResult"> | number
-    createdAt?: DateTimeFilter<"AIQueryResult"> | Date | string
   }
 
   export type PhraseIntentClassificationUpsertWithWhereUniqueWithoutPhraseInput = {
@@ -40301,74 +40574,94 @@ export namespace Prisma {
     createdAt?: DateTimeFilter<"PhraseScore"> | Date | string
   }
 
-  export type PhraseCreateWithoutAiQueryResultsInput = {
-    text: string
+  export type GeneratedIntentPhraseCreateWithoutAiQueryResultsInput = {
+    phrase: string
     relevanceScore?: number | null
+    intent?: string | null
+    intentConfidence?: number | null
     sources?: NullableJsonNullValueInput | InputJsonValue
     trend?: string | null
+    communityInsights?: NullableJsonNullValueInput | InputJsonValue
+    searchPatterns?: NullableJsonNullValueInput | InputJsonValue
     isSelected?: boolean
+    tokenUsage?: number | null
     createdAt?: Date | string
     updatedAt?: Date | string
-    keyword: KeywordCreateNestedOneWithoutPhrasesInput
-    phraseIntentClassifications?: PhraseIntentClassificationCreateNestedManyWithoutPhraseInput
-    phraseScores?: PhraseScoreCreateNestedManyWithoutPhraseInput
+    domain?: DomainCreateNestedOneWithoutGeneratedIntentPhrasesInput
+    keyword?: KeywordCreateNestedOneWithoutGeneratedIntentPhrasesInput
+    relevanceScoreResults?: RelevanceScoreResultCreateNestedManyWithoutPhraseInput
   }
 
-  export type PhraseUncheckedCreateWithoutAiQueryResultsInput = {
+  export type GeneratedIntentPhraseUncheckedCreateWithoutAiQueryResultsInput = {
     id?: number
-    text: string
-    keywordId: number
+    domainId: number
+    keywordId?: number | null
+    phrase: string
     relevanceScore?: number | null
+    intent?: string | null
+    intentConfidence?: number | null
     sources?: NullableJsonNullValueInput | InputJsonValue
     trend?: string | null
+    communityInsights?: NullableJsonNullValueInput | InputJsonValue
+    searchPatterns?: NullableJsonNullValueInput | InputJsonValue
     isSelected?: boolean
+    tokenUsage?: number | null
     createdAt?: Date | string
     updatedAt?: Date | string
-    phraseIntentClassifications?: PhraseIntentClassificationUncheckedCreateNestedManyWithoutPhraseInput
-    phraseScores?: PhraseScoreUncheckedCreateNestedManyWithoutPhraseInput
+    relevanceScoreResults?: RelevanceScoreResultUncheckedCreateNestedManyWithoutPhraseInput
   }
 
-  export type PhraseCreateOrConnectWithoutAiQueryResultsInput = {
-    where: PhraseWhereUniqueInput
-    create: XOR<PhraseCreateWithoutAiQueryResultsInput, PhraseUncheckedCreateWithoutAiQueryResultsInput>
+  export type GeneratedIntentPhraseCreateOrConnectWithoutAiQueryResultsInput = {
+    where: GeneratedIntentPhraseWhereUniqueInput
+    create: XOR<GeneratedIntentPhraseCreateWithoutAiQueryResultsInput, GeneratedIntentPhraseUncheckedCreateWithoutAiQueryResultsInput>
   }
 
-  export type PhraseUpsertWithoutAiQueryResultsInput = {
-    update: XOR<PhraseUpdateWithoutAiQueryResultsInput, PhraseUncheckedUpdateWithoutAiQueryResultsInput>
-    create: XOR<PhraseCreateWithoutAiQueryResultsInput, PhraseUncheckedCreateWithoutAiQueryResultsInput>
-    where?: PhraseWhereInput
+  export type GeneratedIntentPhraseUpsertWithoutAiQueryResultsInput = {
+    update: XOR<GeneratedIntentPhraseUpdateWithoutAiQueryResultsInput, GeneratedIntentPhraseUncheckedUpdateWithoutAiQueryResultsInput>
+    create: XOR<GeneratedIntentPhraseCreateWithoutAiQueryResultsInput, GeneratedIntentPhraseUncheckedCreateWithoutAiQueryResultsInput>
+    where?: GeneratedIntentPhraseWhereInput
   }
 
-  export type PhraseUpdateToOneWithWhereWithoutAiQueryResultsInput = {
-    where?: PhraseWhereInput
-    data: XOR<PhraseUpdateWithoutAiQueryResultsInput, PhraseUncheckedUpdateWithoutAiQueryResultsInput>
+  export type GeneratedIntentPhraseUpdateToOneWithWhereWithoutAiQueryResultsInput = {
+    where?: GeneratedIntentPhraseWhereInput
+    data: XOR<GeneratedIntentPhraseUpdateWithoutAiQueryResultsInput, GeneratedIntentPhraseUncheckedUpdateWithoutAiQueryResultsInput>
   }
 
-  export type PhraseUpdateWithoutAiQueryResultsInput = {
-    text?: StringFieldUpdateOperationsInput | string
+  export type GeneratedIntentPhraseUpdateWithoutAiQueryResultsInput = {
+    phrase?: StringFieldUpdateOperationsInput | string
     relevanceScore?: NullableIntFieldUpdateOperationsInput | number | null
+    intent?: NullableStringFieldUpdateOperationsInput | string | null
+    intentConfidence?: NullableIntFieldUpdateOperationsInput | number | null
     sources?: NullableJsonNullValueInput | InputJsonValue
     trend?: NullableStringFieldUpdateOperationsInput | string | null
+    communityInsights?: NullableJsonNullValueInput | InputJsonValue
+    searchPatterns?: NullableJsonNullValueInput | InputJsonValue
     isSelected?: BoolFieldUpdateOperationsInput | boolean
+    tokenUsage?: NullableIntFieldUpdateOperationsInput | number | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    keyword?: KeywordUpdateOneRequiredWithoutPhrasesNestedInput
-    phraseIntentClassifications?: PhraseIntentClassificationUpdateManyWithoutPhraseNestedInput
-    phraseScores?: PhraseScoreUpdateManyWithoutPhraseNestedInput
+    domain?: DomainUpdateOneWithoutGeneratedIntentPhrasesNestedInput
+    keyword?: KeywordUpdateOneWithoutGeneratedIntentPhrasesNestedInput
+    relevanceScoreResults?: RelevanceScoreResultUpdateManyWithoutPhraseNestedInput
   }
 
-  export type PhraseUncheckedUpdateWithoutAiQueryResultsInput = {
+  export type GeneratedIntentPhraseUncheckedUpdateWithoutAiQueryResultsInput = {
     id?: IntFieldUpdateOperationsInput | number
-    text?: StringFieldUpdateOperationsInput | string
-    keywordId?: IntFieldUpdateOperationsInput | number
+    domainId?: IntFieldUpdateOperationsInput | number
+    keywordId?: NullableIntFieldUpdateOperationsInput | number | null
+    phrase?: StringFieldUpdateOperationsInput | string
     relevanceScore?: NullableIntFieldUpdateOperationsInput | number | null
+    intent?: NullableStringFieldUpdateOperationsInput | string | null
+    intentConfidence?: NullableIntFieldUpdateOperationsInput | number | null
     sources?: NullableJsonNullValueInput | InputJsonValue
     trend?: NullableStringFieldUpdateOperationsInput | string | null
+    communityInsights?: NullableJsonNullValueInput | InputJsonValue
+    searchPatterns?: NullableJsonNullValueInput | InputJsonValue
     isSelected?: BoolFieldUpdateOperationsInput | boolean
+    tokenUsage?: NullableIntFieldUpdateOperationsInput | number | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    phraseIntentClassifications?: PhraseIntentClassificationUncheckedUpdateManyWithoutPhraseNestedInput
-    phraseScores?: PhraseScoreUncheckedUpdateManyWithoutPhraseNestedInput
+    relevanceScoreResults?: RelevanceScoreResultUncheckedUpdateManyWithoutPhraseNestedInput
   }
 
   export type DomainCreateWithoutDashboardAnalysesInput = {
@@ -40377,6 +40670,11 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     location?: string | null
+    customKeywords?: string | null
+    intentPhrases?: string | null
+    chatModel?: string | null
+    runAllModels?: boolean
+    locationContext?: string | null
     user?: UserCreateNestedOneWithoutDomainsInput
     crawlResults?: CrawlResultCreateNestedManyWithoutDomainInput
     keywords?: KeywordCreateNestedManyWithoutDomainInput
@@ -40405,6 +40703,11 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     location?: string | null
+    customKeywords?: string | null
+    intentPhrases?: string | null
+    chatModel?: string | null
+    runAllModels?: boolean
+    locationContext?: string | null
     crawlResults?: CrawlResultUncheckedCreateNestedManyWithoutDomainInput
     keywords?: KeywordUncheckedCreateNestedManyWithoutDomainInput
     competitorAnalyses?: CompetitorAnalysisUncheckedCreateNestedManyWithoutDomainInput
@@ -40446,6 +40749,11 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     location?: NullableStringFieldUpdateOperationsInput | string | null
+    customKeywords?: NullableStringFieldUpdateOperationsInput | string | null
+    intentPhrases?: NullableStringFieldUpdateOperationsInput | string | null
+    chatModel?: NullableStringFieldUpdateOperationsInput | string | null
+    runAllModels?: BoolFieldUpdateOperationsInput | boolean
+    locationContext?: NullableStringFieldUpdateOperationsInput | string | null
     user?: UserUpdateOneWithoutDomainsNestedInput
     crawlResults?: CrawlResultUpdateManyWithoutDomainNestedInput
     keywords?: KeywordUpdateManyWithoutDomainNestedInput
@@ -40474,6 +40782,11 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     location?: NullableStringFieldUpdateOperationsInput | string | null
+    customKeywords?: NullableStringFieldUpdateOperationsInput | string | null
+    intentPhrases?: NullableStringFieldUpdateOperationsInput | string | null
+    chatModel?: NullableStringFieldUpdateOperationsInput | string | null
+    runAllModels?: BoolFieldUpdateOperationsInput | boolean
+    locationContext?: NullableStringFieldUpdateOperationsInput | string | null
     crawlResults?: CrawlResultUncheckedUpdateManyWithoutDomainNestedInput
     keywords?: KeywordUncheckedUpdateManyWithoutDomainNestedInput
     competitorAnalyses?: CompetitorAnalysisUncheckedUpdateManyWithoutDomainNestedInput
@@ -40499,6 +40812,11 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     location?: string | null
+    customKeywords?: string | null
+    intentPhrases?: string | null
+    chatModel?: string | null
+    runAllModels?: boolean
+    locationContext?: string | null
     user?: UserCreateNestedOneWithoutDomainsInput
     crawlResults?: CrawlResultCreateNestedManyWithoutDomainInput
     keywords?: KeywordCreateNestedManyWithoutDomainInput
@@ -40527,6 +40845,11 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     location?: string | null
+    customKeywords?: string | null
+    intentPhrases?: string | null
+    chatModel?: string | null
+    runAllModels?: boolean
+    locationContext?: string | null
     crawlResults?: CrawlResultUncheckedCreateNestedManyWithoutDomainInput
     keywords?: KeywordUncheckedCreateNestedManyWithoutDomainInput
     dashboardAnalyses?: DashboardAnalysisUncheckedCreateNestedManyWithoutDomainInput
@@ -40568,6 +40891,11 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     location?: NullableStringFieldUpdateOperationsInput | string | null
+    customKeywords?: NullableStringFieldUpdateOperationsInput | string | null
+    intentPhrases?: NullableStringFieldUpdateOperationsInput | string | null
+    chatModel?: NullableStringFieldUpdateOperationsInput | string | null
+    runAllModels?: BoolFieldUpdateOperationsInput | boolean
+    locationContext?: NullableStringFieldUpdateOperationsInput | string | null
     user?: UserUpdateOneWithoutDomainsNestedInput
     crawlResults?: CrawlResultUpdateManyWithoutDomainNestedInput
     keywords?: KeywordUpdateManyWithoutDomainNestedInput
@@ -40596,6 +40924,11 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     location?: NullableStringFieldUpdateOperationsInput | string | null
+    customKeywords?: NullableStringFieldUpdateOperationsInput | string | null
+    intentPhrases?: NullableStringFieldUpdateOperationsInput | string | null
+    chatModel?: NullableStringFieldUpdateOperationsInput | string | null
+    runAllModels?: BoolFieldUpdateOperationsInput | boolean
+    locationContext?: NullableStringFieldUpdateOperationsInput | string | null
     crawlResults?: CrawlResultUncheckedUpdateManyWithoutDomainNestedInput
     keywords?: KeywordUncheckedUpdateManyWithoutDomainNestedInput
     dashboardAnalyses?: DashboardAnalysisUncheckedUpdateManyWithoutDomainNestedInput
@@ -40621,6 +40954,11 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     location?: string | null
+    customKeywords?: string | null
+    intentPhrases?: string | null
+    chatModel?: string | null
+    runAllModels?: boolean
+    locationContext?: string | null
     user?: UserCreateNestedOneWithoutDomainsInput
     crawlResults?: CrawlResultCreateNestedManyWithoutDomainInput
     keywords?: KeywordCreateNestedManyWithoutDomainInput
@@ -40649,6 +40987,11 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     location?: string | null
+    customKeywords?: string | null
+    intentPhrases?: string | null
+    chatModel?: string | null
+    runAllModels?: boolean
+    locationContext?: string | null
     crawlResults?: CrawlResultUncheckedCreateNestedManyWithoutDomainInput
     keywords?: KeywordUncheckedCreateNestedManyWithoutDomainInput
     dashboardAnalyses?: DashboardAnalysisUncheckedCreateNestedManyWithoutDomainInput
@@ -40690,6 +41033,11 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     location?: NullableStringFieldUpdateOperationsInput | string | null
+    customKeywords?: NullableStringFieldUpdateOperationsInput | string | null
+    intentPhrases?: NullableStringFieldUpdateOperationsInput | string | null
+    chatModel?: NullableStringFieldUpdateOperationsInput | string | null
+    runAllModels?: BoolFieldUpdateOperationsInput | boolean
+    locationContext?: NullableStringFieldUpdateOperationsInput | string | null
     user?: UserUpdateOneWithoutDomainsNestedInput
     crawlResults?: CrawlResultUpdateManyWithoutDomainNestedInput
     keywords?: KeywordUpdateManyWithoutDomainNestedInput
@@ -40718,6 +41066,11 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     location?: NullableStringFieldUpdateOperationsInput | string | null
+    customKeywords?: NullableStringFieldUpdateOperationsInput | string | null
+    intentPhrases?: NullableStringFieldUpdateOperationsInput | string | null
+    chatModel?: NullableStringFieldUpdateOperationsInput | string | null
+    runAllModels?: BoolFieldUpdateOperationsInput | boolean
+    locationContext?: NullableStringFieldUpdateOperationsInput | string | null
     crawlResults?: CrawlResultUncheckedUpdateManyWithoutDomainNestedInput
     keywords?: KeywordUncheckedUpdateManyWithoutDomainNestedInput
     dashboardAnalyses?: DashboardAnalysisUncheckedUpdateManyWithoutDomainNestedInput
@@ -40743,6 +41096,11 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     location?: string | null
+    customKeywords?: string | null
+    intentPhrases?: string | null
+    chatModel?: string | null
+    runAllModels?: boolean
+    locationContext?: string | null
     user?: UserCreateNestedOneWithoutDomainsInput
     crawlResults?: CrawlResultCreateNestedManyWithoutDomainInput
     keywords?: KeywordCreateNestedManyWithoutDomainInput
@@ -40771,6 +41129,11 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     location?: string | null
+    customKeywords?: string | null
+    intentPhrases?: string | null
+    chatModel?: string | null
+    runAllModels?: boolean
+    locationContext?: string | null
     crawlResults?: CrawlResultUncheckedCreateNestedManyWithoutDomainInput
     keywords?: KeywordUncheckedCreateNestedManyWithoutDomainInput
     dashboardAnalyses?: DashboardAnalysisUncheckedCreateNestedManyWithoutDomainInput
@@ -40812,6 +41175,11 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     location?: NullableStringFieldUpdateOperationsInput | string | null
+    customKeywords?: NullableStringFieldUpdateOperationsInput | string | null
+    intentPhrases?: NullableStringFieldUpdateOperationsInput | string | null
+    chatModel?: NullableStringFieldUpdateOperationsInput | string | null
+    runAllModels?: BoolFieldUpdateOperationsInput | boolean
+    locationContext?: NullableStringFieldUpdateOperationsInput | string | null
     user?: UserUpdateOneWithoutDomainsNestedInput
     crawlResults?: CrawlResultUpdateManyWithoutDomainNestedInput
     keywords?: KeywordUpdateManyWithoutDomainNestedInput
@@ -40840,6 +41208,11 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     location?: NullableStringFieldUpdateOperationsInput | string | null
+    customKeywords?: NullableStringFieldUpdateOperationsInput | string | null
+    intentPhrases?: NullableStringFieldUpdateOperationsInput | string | null
+    chatModel?: NullableStringFieldUpdateOperationsInput | string | null
+    runAllModels?: BoolFieldUpdateOperationsInput | boolean
+    locationContext?: NullableStringFieldUpdateOperationsInput | string | null
     crawlResults?: CrawlResultUncheckedUpdateManyWithoutDomainNestedInput
     keywords?: KeywordUncheckedUpdateManyWithoutDomainNestedInput
     dashboardAnalyses?: DashboardAnalysisUncheckedUpdateManyWithoutDomainNestedInput
@@ -40865,6 +41238,11 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     location?: string | null
+    customKeywords?: string | null
+    intentPhrases?: string | null
+    chatModel?: string | null
+    runAllModels?: boolean
+    locationContext?: string | null
     user?: UserCreateNestedOneWithoutDomainsInput
     crawlResults?: CrawlResultCreateNestedManyWithoutDomainInput
     keywords?: KeywordCreateNestedManyWithoutDomainInput
@@ -40893,6 +41271,11 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     location?: string | null
+    customKeywords?: string | null
+    intentPhrases?: string | null
+    chatModel?: string | null
+    runAllModels?: boolean
+    locationContext?: string | null
     crawlResults?: CrawlResultUncheckedCreateNestedManyWithoutDomainInput
     keywords?: KeywordUncheckedCreateNestedManyWithoutDomainInput
     dashboardAnalyses?: DashboardAnalysisUncheckedCreateNestedManyWithoutDomainInput
@@ -40934,6 +41317,11 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     location?: NullableStringFieldUpdateOperationsInput | string | null
+    customKeywords?: NullableStringFieldUpdateOperationsInput | string | null
+    intentPhrases?: NullableStringFieldUpdateOperationsInput | string | null
+    chatModel?: NullableStringFieldUpdateOperationsInput | string | null
+    runAllModels?: BoolFieldUpdateOperationsInput | boolean
+    locationContext?: NullableStringFieldUpdateOperationsInput | string | null
     user?: UserUpdateOneWithoutDomainsNestedInput
     crawlResults?: CrawlResultUpdateManyWithoutDomainNestedInput
     keywords?: KeywordUpdateManyWithoutDomainNestedInput
@@ -40962,6 +41350,11 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     location?: NullableStringFieldUpdateOperationsInput | string | null
+    customKeywords?: NullableStringFieldUpdateOperationsInput | string | null
+    intentPhrases?: NullableStringFieldUpdateOperationsInput | string | null
+    chatModel?: NullableStringFieldUpdateOperationsInput | string | null
+    runAllModels?: BoolFieldUpdateOperationsInput | boolean
+    locationContext?: NullableStringFieldUpdateOperationsInput | string | null
     crawlResults?: CrawlResultUncheckedUpdateManyWithoutDomainNestedInput
     keywords?: KeywordUncheckedUpdateManyWithoutDomainNestedInput
     dashboardAnalyses?: DashboardAnalysisUncheckedUpdateManyWithoutDomainNestedInput
@@ -40987,6 +41380,11 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     location?: string | null
+    customKeywords?: string | null
+    intentPhrases?: string | null
+    chatModel?: string | null
+    runAllModels?: boolean
+    locationContext?: string | null
     user?: UserCreateNestedOneWithoutDomainsInput
     crawlResults?: CrawlResultCreateNestedManyWithoutDomainInput
     keywords?: KeywordCreateNestedManyWithoutDomainInput
@@ -41015,6 +41413,11 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     location?: string | null
+    customKeywords?: string | null
+    intentPhrases?: string | null
+    chatModel?: string | null
+    runAllModels?: boolean
+    locationContext?: string | null
     crawlResults?: CrawlResultUncheckedCreateNestedManyWithoutDomainInput
     keywords?: KeywordUncheckedCreateNestedManyWithoutDomainInput
     dashboardAnalyses?: DashboardAnalysisUncheckedCreateNestedManyWithoutDomainInput
@@ -41056,6 +41459,11 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     location?: NullableStringFieldUpdateOperationsInput | string | null
+    customKeywords?: NullableStringFieldUpdateOperationsInput | string | null
+    intentPhrases?: NullableStringFieldUpdateOperationsInput | string | null
+    chatModel?: NullableStringFieldUpdateOperationsInput | string | null
+    runAllModels?: BoolFieldUpdateOperationsInput | boolean
+    locationContext?: NullableStringFieldUpdateOperationsInput | string | null
     user?: UserUpdateOneWithoutDomainsNestedInput
     crawlResults?: CrawlResultUpdateManyWithoutDomainNestedInput
     keywords?: KeywordUpdateManyWithoutDomainNestedInput
@@ -41084,6 +41492,11 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     location?: NullableStringFieldUpdateOperationsInput | string | null
+    customKeywords?: NullableStringFieldUpdateOperationsInput | string | null
+    intentPhrases?: NullableStringFieldUpdateOperationsInput | string | null
+    chatModel?: NullableStringFieldUpdateOperationsInput | string | null
+    runAllModels?: BoolFieldUpdateOperationsInput | boolean
+    locationContext?: NullableStringFieldUpdateOperationsInput | string | null
     crawlResults?: CrawlResultUncheckedUpdateManyWithoutDomainNestedInput
     keywords?: KeywordUncheckedUpdateManyWithoutDomainNestedInput
     dashboardAnalyses?: DashboardAnalysisUncheckedUpdateManyWithoutDomainNestedInput
@@ -41109,6 +41522,11 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     location?: string | null
+    customKeywords?: string | null
+    intentPhrases?: string | null
+    chatModel?: string | null
+    runAllModels?: boolean
+    locationContext?: string | null
     user?: UserCreateNestedOneWithoutDomainsInput
     crawlResults?: CrawlResultCreateNestedManyWithoutDomainInput
     keywords?: KeywordCreateNestedManyWithoutDomainInput
@@ -41137,6 +41555,11 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     location?: string | null
+    customKeywords?: string | null
+    intentPhrases?: string | null
+    chatModel?: string | null
+    runAllModels?: boolean
+    locationContext?: string | null
     crawlResults?: CrawlResultUncheckedCreateNestedManyWithoutDomainInput
     keywords?: KeywordUncheckedCreateNestedManyWithoutDomainInput
     dashboardAnalyses?: DashboardAnalysisUncheckedCreateNestedManyWithoutDomainInput
@@ -41178,6 +41601,11 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     location?: NullableStringFieldUpdateOperationsInput | string | null
+    customKeywords?: NullableStringFieldUpdateOperationsInput | string | null
+    intentPhrases?: NullableStringFieldUpdateOperationsInput | string | null
+    chatModel?: NullableStringFieldUpdateOperationsInput | string | null
+    runAllModels?: BoolFieldUpdateOperationsInput | boolean
+    locationContext?: NullableStringFieldUpdateOperationsInput | string | null
     user?: UserUpdateOneWithoutDomainsNestedInput
     crawlResults?: CrawlResultUpdateManyWithoutDomainNestedInput
     keywords?: KeywordUpdateManyWithoutDomainNestedInput
@@ -41206,6 +41634,11 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     location?: NullableStringFieldUpdateOperationsInput | string | null
+    customKeywords?: NullableStringFieldUpdateOperationsInput | string | null
+    intentPhrases?: NullableStringFieldUpdateOperationsInput | string | null
+    chatModel?: NullableStringFieldUpdateOperationsInput | string | null
+    runAllModels?: BoolFieldUpdateOperationsInput | boolean
+    locationContext?: NullableStringFieldUpdateOperationsInput | string | null
     crawlResults?: CrawlResultUncheckedUpdateManyWithoutDomainNestedInput
     keywords?: KeywordUncheckedUpdateManyWithoutDomainNestedInput
     dashboardAnalyses?: DashboardAnalysisUncheckedUpdateManyWithoutDomainNestedInput
@@ -41231,6 +41664,11 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     location?: string | null
+    customKeywords?: string | null
+    intentPhrases?: string | null
+    chatModel?: string | null
+    runAllModels?: boolean
+    locationContext?: string | null
     user?: UserCreateNestedOneWithoutDomainsInput
     crawlResults?: CrawlResultCreateNestedManyWithoutDomainInput
     keywords?: KeywordCreateNestedManyWithoutDomainInput
@@ -41259,6 +41697,11 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     location?: string | null
+    customKeywords?: string | null
+    intentPhrases?: string | null
+    chatModel?: string | null
+    runAllModels?: boolean
+    locationContext?: string | null
     crawlResults?: CrawlResultUncheckedCreateNestedManyWithoutDomainInput
     keywords?: KeywordUncheckedCreateNestedManyWithoutDomainInput
     dashboardAnalyses?: DashboardAnalysisUncheckedCreateNestedManyWithoutDomainInput
@@ -41300,6 +41743,11 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     location?: NullableStringFieldUpdateOperationsInput | string | null
+    customKeywords?: NullableStringFieldUpdateOperationsInput | string | null
+    intentPhrases?: NullableStringFieldUpdateOperationsInput | string | null
+    chatModel?: NullableStringFieldUpdateOperationsInput | string | null
+    runAllModels?: BoolFieldUpdateOperationsInput | boolean
+    locationContext?: NullableStringFieldUpdateOperationsInput | string | null
     user?: UserUpdateOneWithoutDomainsNestedInput
     crawlResults?: CrawlResultUpdateManyWithoutDomainNestedInput
     keywords?: KeywordUpdateManyWithoutDomainNestedInput
@@ -41328,6 +41776,11 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     location?: NullableStringFieldUpdateOperationsInput | string | null
+    customKeywords?: NullableStringFieldUpdateOperationsInput | string | null
+    intentPhrases?: NullableStringFieldUpdateOperationsInput | string | null
+    chatModel?: NullableStringFieldUpdateOperationsInput | string | null
+    runAllModels?: BoolFieldUpdateOperationsInput | boolean
+    locationContext?: NullableStringFieldUpdateOperationsInput | string | null
     crawlResults?: CrawlResultUncheckedUpdateManyWithoutDomainNestedInput
     keywords?: KeywordUncheckedUpdateManyWithoutDomainNestedInput
     dashboardAnalyses?: DashboardAnalysisUncheckedUpdateManyWithoutDomainNestedInput
@@ -41353,6 +41806,11 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     location?: string | null
+    customKeywords?: string | null
+    intentPhrases?: string | null
+    chatModel?: string | null
+    runAllModels?: boolean
+    locationContext?: string | null
     user?: UserCreateNestedOneWithoutDomainsInput
     crawlResults?: CrawlResultCreateNestedManyWithoutDomainInput
     keywords?: KeywordCreateNestedManyWithoutDomainInput
@@ -41381,6 +41839,11 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     location?: string | null
+    customKeywords?: string | null
+    intentPhrases?: string | null
+    chatModel?: string | null
+    runAllModels?: boolean
+    locationContext?: string | null
     crawlResults?: CrawlResultUncheckedCreateNestedManyWithoutDomainInput
     keywords?: KeywordUncheckedCreateNestedManyWithoutDomainInput
     dashboardAnalyses?: DashboardAnalysisUncheckedCreateNestedManyWithoutDomainInput
@@ -41410,6 +41873,7 @@ export namespace Prisma {
     volume: number
     difficulty: string
     cpc: number
+    intent?: string | null
     isSelected?: boolean
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -41428,6 +41892,7 @@ export namespace Prisma {
     volume: number
     difficulty: string
     cpc: number
+    intent?: string | null
     domainId?: number | null
     isSelected?: boolean
     createdAt?: Date | string
@@ -41462,6 +41927,11 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     location?: NullableStringFieldUpdateOperationsInput | string | null
+    customKeywords?: NullableStringFieldUpdateOperationsInput | string | null
+    intentPhrases?: NullableStringFieldUpdateOperationsInput | string | null
+    chatModel?: NullableStringFieldUpdateOperationsInput | string | null
+    runAllModels?: BoolFieldUpdateOperationsInput | boolean
+    locationContext?: NullableStringFieldUpdateOperationsInput | string | null
     user?: UserUpdateOneWithoutDomainsNestedInput
     crawlResults?: CrawlResultUpdateManyWithoutDomainNestedInput
     keywords?: KeywordUpdateManyWithoutDomainNestedInput
@@ -41490,6 +41960,11 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     location?: NullableStringFieldUpdateOperationsInput | string | null
+    customKeywords?: NullableStringFieldUpdateOperationsInput | string | null
+    intentPhrases?: NullableStringFieldUpdateOperationsInput | string | null
+    chatModel?: NullableStringFieldUpdateOperationsInput | string | null
+    runAllModels?: BoolFieldUpdateOperationsInput | boolean
+    locationContext?: NullableStringFieldUpdateOperationsInput | string | null
     crawlResults?: CrawlResultUncheckedUpdateManyWithoutDomainNestedInput
     keywords?: KeywordUncheckedUpdateManyWithoutDomainNestedInput
     dashboardAnalyses?: DashboardAnalysisUncheckedUpdateManyWithoutDomainNestedInput
@@ -41525,6 +42000,7 @@ export namespace Prisma {
     volume?: IntFieldUpdateOperationsInput | number
     difficulty?: StringFieldUpdateOperationsInput | string
     cpc?: FloatFieldUpdateOperationsInput | number
+    intent?: NullableStringFieldUpdateOperationsInput | string | null
     isSelected?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -41543,6 +42019,7 @@ export namespace Prisma {
     volume?: IntFieldUpdateOperationsInput | number
     difficulty?: StringFieldUpdateOperationsInput | string
     cpc?: FloatFieldUpdateOperationsInput | number
+    intent?: NullableStringFieldUpdateOperationsInput | string | null
     domainId?: NullableIntFieldUpdateOperationsInput | number | null
     isSelected?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -41561,6 +42038,11 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     location?: string | null
+    customKeywords?: string | null
+    intentPhrases?: string | null
+    chatModel?: string | null
+    runAllModels?: boolean
+    locationContext?: string | null
     user?: UserCreateNestedOneWithoutDomainsInput
     crawlResults?: CrawlResultCreateNestedManyWithoutDomainInput
     keywords?: KeywordCreateNestedManyWithoutDomainInput
@@ -41589,6 +42071,11 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     location?: string | null
+    customKeywords?: string | null
+    intentPhrases?: string | null
+    chatModel?: string | null
+    runAllModels?: boolean
+    locationContext?: string | null
     crawlResults?: CrawlResultUncheckedCreateNestedManyWithoutDomainInput
     keywords?: KeywordUncheckedCreateNestedManyWithoutDomainInput
     dashboardAnalyses?: DashboardAnalysisUncheckedCreateNestedManyWithoutDomainInput
@@ -41618,6 +42105,7 @@ export namespace Prisma {
     volume: number
     difficulty: string
     cpc: number
+    intent?: string | null
     isSelected?: boolean
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -41636,6 +42124,7 @@ export namespace Prisma {
     volume: number
     difficulty: string
     cpc: number
+    intent?: string | null
     domainId?: number | null
     isSelected?: boolean
     createdAt?: Date | string
@@ -41670,6 +42159,11 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     location?: NullableStringFieldUpdateOperationsInput | string | null
+    customKeywords?: NullableStringFieldUpdateOperationsInput | string | null
+    intentPhrases?: NullableStringFieldUpdateOperationsInput | string | null
+    chatModel?: NullableStringFieldUpdateOperationsInput | string | null
+    runAllModels?: BoolFieldUpdateOperationsInput | boolean
+    locationContext?: NullableStringFieldUpdateOperationsInput | string | null
     user?: UserUpdateOneWithoutDomainsNestedInput
     crawlResults?: CrawlResultUpdateManyWithoutDomainNestedInput
     keywords?: KeywordUpdateManyWithoutDomainNestedInput
@@ -41698,6 +42192,11 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     location?: NullableStringFieldUpdateOperationsInput | string | null
+    customKeywords?: NullableStringFieldUpdateOperationsInput | string | null
+    intentPhrases?: NullableStringFieldUpdateOperationsInput | string | null
+    chatModel?: NullableStringFieldUpdateOperationsInput | string | null
+    runAllModels?: BoolFieldUpdateOperationsInput | boolean
+    locationContext?: NullableStringFieldUpdateOperationsInput | string | null
     crawlResults?: CrawlResultUncheckedUpdateManyWithoutDomainNestedInput
     keywords?: KeywordUncheckedUpdateManyWithoutDomainNestedInput
     dashboardAnalyses?: DashboardAnalysisUncheckedUpdateManyWithoutDomainNestedInput
@@ -41733,6 +42232,7 @@ export namespace Prisma {
     volume?: IntFieldUpdateOperationsInput | number
     difficulty?: StringFieldUpdateOperationsInput | string
     cpc?: FloatFieldUpdateOperationsInput | number
+    intent?: NullableStringFieldUpdateOperationsInput | string | null
     isSelected?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -41751,6 +42251,7 @@ export namespace Prisma {
     volume?: IntFieldUpdateOperationsInput | number
     difficulty?: StringFieldUpdateOperationsInput | string
     cpc?: FloatFieldUpdateOperationsInput | number
+    intent?: NullableStringFieldUpdateOperationsInput | string | null
     domainId?: NullableIntFieldUpdateOperationsInput | number | null
     isSelected?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -41768,11 +42269,12 @@ export namespace Prisma {
     relevanceScore?: number | null
     sources?: NullableJsonNullValueInput | InputJsonValue
     trend?: string | null
+    intent?: string | null
+    confidence?: number | null
     isSelected?: boolean
     createdAt?: Date | string
     updatedAt?: Date | string
     keyword: KeywordCreateNestedOneWithoutPhrasesInput
-    aiQueryResults?: AIQueryResultCreateNestedManyWithoutPhraseInput
     phraseScores?: PhraseScoreCreateNestedManyWithoutPhraseInput
   }
 
@@ -41783,10 +42285,11 @@ export namespace Prisma {
     relevanceScore?: number | null
     sources?: NullableJsonNullValueInput | InputJsonValue
     trend?: string | null
+    intent?: string | null
+    confidence?: number | null
     isSelected?: boolean
     createdAt?: Date | string
     updatedAt?: Date | string
-    aiQueryResults?: AIQueryResultUncheckedCreateNestedManyWithoutPhraseInput
     phraseScores?: PhraseScoreUncheckedCreateNestedManyWithoutPhraseInput
   }
 
@@ -41811,11 +42314,12 @@ export namespace Prisma {
     relevanceScore?: NullableIntFieldUpdateOperationsInput | number | null
     sources?: NullableJsonNullValueInput | InputJsonValue
     trend?: NullableStringFieldUpdateOperationsInput | string | null
+    intent?: NullableStringFieldUpdateOperationsInput | string | null
+    confidence?: NullableIntFieldUpdateOperationsInput | number | null
     isSelected?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     keyword?: KeywordUpdateOneRequiredWithoutPhrasesNestedInput
-    aiQueryResults?: AIQueryResultUpdateManyWithoutPhraseNestedInput
     phraseScores?: PhraseScoreUpdateManyWithoutPhraseNestedInput
   }
 
@@ -41826,10 +42330,11 @@ export namespace Prisma {
     relevanceScore?: NullableIntFieldUpdateOperationsInput | number | null
     sources?: NullableJsonNullValueInput | InputJsonValue
     trend?: NullableStringFieldUpdateOperationsInput | string | null
+    intent?: NullableStringFieldUpdateOperationsInput | string | null
+    confidence?: NullableIntFieldUpdateOperationsInput | number | null
     isSelected?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    aiQueryResults?: AIQueryResultUncheckedUpdateManyWithoutPhraseNestedInput
     phraseScores?: PhraseScoreUncheckedUpdateManyWithoutPhraseNestedInput
   }
 
@@ -41838,11 +42343,12 @@ export namespace Prisma {
     relevanceScore?: number | null
     sources?: NullableJsonNullValueInput | InputJsonValue
     trend?: string | null
+    intent?: string | null
+    confidence?: number | null
     isSelected?: boolean
     createdAt?: Date | string
     updatedAt?: Date | string
     keyword: KeywordCreateNestedOneWithoutPhrasesInput
-    aiQueryResults?: AIQueryResultCreateNestedManyWithoutPhraseInput
     phraseIntentClassifications?: PhraseIntentClassificationCreateNestedManyWithoutPhraseInput
   }
 
@@ -41853,10 +42359,11 @@ export namespace Prisma {
     relevanceScore?: number | null
     sources?: NullableJsonNullValueInput | InputJsonValue
     trend?: string | null
+    intent?: string | null
+    confidence?: number | null
     isSelected?: boolean
     createdAt?: Date | string
     updatedAt?: Date | string
-    aiQueryResults?: AIQueryResultUncheckedCreateNestedManyWithoutPhraseInput
     phraseIntentClassifications?: PhraseIntentClassificationUncheckedCreateNestedManyWithoutPhraseInput
   }
 
@@ -41881,11 +42388,12 @@ export namespace Prisma {
     relevanceScore?: NullableIntFieldUpdateOperationsInput | number | null
     sources?: NullableJsonNullValueInput | InputJsonValue
     trend?: NullableStringFieldUpdateOperationsInput | string | null
+    intent?: NullableStringFieldUpdateOperationsInput | string | null
+    confidence?: NullableIntFieldUpdateOperationsInput | number | null
     isSelected?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     keyword?: KeywordUpdateOneRequiredWithoutPhrasesNestedInput
-    aiQueryResults?: AIQueryResultUpdateManyWithoutPhraseNestedInput
     phraseIntentClassifications?: PhraseIntentClassificationUpdateManyWithoutPhraseNestedInput
   }
 
@@ -41896,10 +42404,11 @@ export namespace Prisma {
     relevanceScore?: NullableIntFieldUpdateOperationsInput | number | null
     sources?: NullableJsonNullValueInput | InputJsonValue
     trend?: NullableStringFieldUpdateOperationsInput | string | null
+    intent?: NullableStringFieldUpdateOperationsInput | string | null
+    confidence?: NullableIntFieldUpdateOperationsInput | number | null
     isSelected?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    aiQueryResults?: AIQueryResultUncheckedUpdateManyWithoutPhraseNestedInput
     phraseIntentClassifications?: PhraseIntentClassificationUncheckedUpdateManyWithoutPhraseNestedInput
   }
 
@@ -41909,6 +42418,11 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     location?: string | null
+    customKeywords?: string | null
+    intentPhrases?: string | null
+    chatModel?: string | null
+    runAllModels?: boolean
+    locationContext?: string | null
     user?: UserCreateNestedOneWithoutDomainsInput
     crawlResults?: CrawlResultCreateNestedManyWithoutDomainInput
     keywords?: KeywordCreateNestedManyWithoutDomainInput
@@ -41937,6 +42451,11 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     location?: string | null
+    customKeywords?: string | null
+    intentPhrases?: string | null
+    chatModel?: string | null
+    runAllModels?: boolean
+    locationContext?: string | null
     crawlResults?: CrawlResultUncheckedCreateNestedManyWithoutDomainInput
     keywords?: KeywordUncheckedCreateNestedManyWithoutDomainInput
     dashboardAnalyses?: DashboardAnalysisUncheckedCreateNestedManyWithoutDomainInput
@@ -41978,6 +42497,11 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     location?: NullableStringFieldUpdateOperationsInput | string | null
+    customKeywords?: NullableStringFieldUpdateOperationsInput | string | null
+    intentPhrases?: NullableStringFieldUpdateOperationsInput | string | null
+    chatModel?: NullableStringFieldUpdateOperationsInput | string | null
+    runAllModels?: BoolFieldUpdateOperationsInput | boolean
+    locationContext?: NullableStringFieldUpdateOperationsInput | string | null
     user?: UserUpdateOneWithoutDomainsNestedInput
     crawlResults?: CrawlResultUpdateManyWithoutDomainNestedInput
     keywords?: KeywordUpdateManyWithoutDomainNestedInput
@@ -42006,6 +42530,11 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     location?: NullableStringFieldUpdateOperationsInput | string | null
+    customKeywords?: NullableStringFieldUpdateOperationsInput | string | null
+    intentPhrases?: NullableStringFieldUpdateOperationsInput | string | null
+    chatModel?: NullableStringFieldUpdateOperationsInput | string | null
+    runAllModels?: BoolFieldUpdateOperationsInput | boolean
+    locationContext?: NullableStringFieldUpdateOperationsInput | string | null
     crawlResults?: CrawlResultUncheckedUpdateManyWithoutDomainNestedInput
     keywords?: KeywordUncheckedUpdateManyWithoutDomainNestedInput
     dashboardAnalyses?: DashboardAnalysisUncheckedUpdateManyWithoutDomainNestedInput
@@ -42031,6 +42560,11 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     location?: string | null
+    customKeywords?: string | null
+    intentPhrases?: string | null
+    chatModel?: string | null
+    runAllModels?: boolean
+    locationContext?: string | null
     user?: UserCreateNestedOneWithoutDomainsInput
     crawlResults?: CrawlResultCreateNestedManyWithoutDomainInput
     keywords?: KeywordCreateNestedManyWithoutDomainInput
@@ -42059,6 +42593,11 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     location?: string | null
+    customKeywords?: string | null
+    intentPhrases?: string | null
+    chatModel?: string | null
+    runAllModels?: boolean
+    locationContext?: string | null
     crawlResults?: CrawlResultUncheckedCreateNestedManyWithoutDomainInput
     keywords?: KeywordUncheckedCreateNestedManyWithoutDomainInput
     dashboardAnalyses?: DashboardAnalysisUncheckedCreateNestedManyWithoutDomainInput
@@ -42088,6 +42627,7 @@ export namespace Prisma {
     volume: number
     difficulty: string
     cpc: number
+    intent?: string | null
     isSelected?: boolean
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -42106,6 +42646,7 @@ export namespace Prisma {
     volume: number
     difficulty: string
     cpc: number
+    intent?: string | null
     domainId?: number | null
     isSelected?: boolean
     createdAt?: Date | string
@@ -42140,6 +42681,11 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     location?: NullableStringFieldUpdateOperationsInput | string | null
+    customKeywords?: NullableStringFieldUpdateOperationsInput | string | null
+    intentPhrases?: NullableStringFieldUpdateOperationsInput | string | null
+    chatModel?: NullableStringFieldUpdateOperationsInput | string | null
+    runAllModels?: BoolFieldUpdateOperationsInput | boolean
+    locationContext?: NullableStringFieldUpdateOperationsInput | string | null
     user?: UserUpdateOneWithoutDomainsNestedInput
     crawlResults?: CrawlResultUpdateManyWithoutDomainNestedInput
     keywords?: KeywordUpdateManyWithoutDomainNestedInput
@@ -42168,6 +42714,11 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     location?: NullableStringFieldUpdateOperationsInput | string | null
+    customKeywords?: NullableStringFieldUpdateOperationsInput | string | null
+    intentPhrases?: NullableStringFieldUpdateOperationsInput | string | null
+    chatModel?: NullableStringFieldUpdateOperationsInput | string | null
+    runAllModels?: BoolFieldUpdateOperationsInput | boolean
+    locationContext?: NullableStringFieldUpdateOperationsInput | string | null
     crawlResults?: CrawlResultUncheckedUpdateManyWithoutDomainNestedInput
     keywords?: KeywordUncheckedUpdateManyWithoutDomainNestedInput
     dashboardAnalyses?: DashboardAnalysisUncheckedUpdateManyWithoutDomainNestedInput
@@ -42203,6 +42754,7 @@ export namespace Prisma {
     volume?: IntFieldUpdateOperationsInput | number
     difficulty?: StringFieldUpdateOperationsInput | string
     cpc?: FloatFieldUpdateOperationsInput | number
+    intent?: NullableStringFieldUpdateOperationsInput | string | null
     isSelected?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -42221,6 +42773,7 @@ export namespace Prisma {
     volume?: IntFieldUpdateOperationsInput | number
     difficulty?: StringFieldUpdateOperationsInput | string
     cpc?: FloatFieldUpdateOperationsInput | number
+    intent?: NullableStringFieldUpdateOperationsInput | string | null
     domainId?: NullableIntFieldUpdateOperationsInput | number | null
     isSelected?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -42239,6 +42792,11 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     location?: string | null
+    customKeywords?: string | null
+    intentPhrases?: string | null
+    chatModel?: string | null
+    runAllModels?: boolean
+    locationContext?: string | null
     user?: UserCreateNestedOneWithoutDomainsInput
     crawlResults?: CrawlResultCreateNestedManyWithoutDomainInput
     keywords?: KeywordCreateNestedManyWithoutDomainInput
@@ -42267,6 +42825,11 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     location?: string | null
+    customKeywords?: string | null
+    intentPhrases?: string | null
+    chatModel?: string | null
+    runAllModels?: boolean
+    locationContext?: string | null
     crawlResults?: CrawlResultUncheckedCreateNestedManyWithoutDomainInput
     keywords?: KeywordUncheckedCreateNestedManyWithoutDomainInput
     dashboardAnalyses?: DashboardAnalysisUncheckedCreateNestedManyWithoutDomainInput
@@ -42296,6 +42859,7 @@ export namespace Prisma {
     volume: number
     difficulty: string
     cpc: number
+    intent?: string | null
     isSelected?: boolean
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -42314,6 +42878,7 @@ export namespace Prisma {
     volume: number
     difficulty: string
     cpc: number
+    intent?: string | null
     domainId?: number | null
     isSelected?: boolean
     createdAt?: Date | string
@@ -42348,6 +42913,11 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     location?: NullableStringFieldUpdateOperationsInput | string | null
+    customKeywords?: NullableStringFieldUpdateOperationsInput | string | null
+    intentPhrases?: NullableStringFieldUpdateOperationsInput | string | null
+    chatModel?: NullableStringFieldUpdateOperationsInput | string | null
+    runAllModels?: BoolFieldUpdateOperationsInput | boolean
+    locationContext?: NullableStringFieldUpdateOperationsInput | string | null
     user?: UserUpdateOneWithoutDomainsNestedInput
     crawlResults?: CrawlResultUpdateManyWithoutDomainNestedInput
     keywords?: KeywordUpdateManyWithoutDomainNestedInput
@@ -42376,6 +42946,11 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     location?: NullableStringFieldUpdateOperationsInput | string | null
+    customKeywords?: NullableStringFieldUpdateOperationsInput | string | null
+    intentPhrases?: NullableStringFieldUpdateOperationsInput | string | null
+    chatModel?: NullableStringFieldUpdateOperationsInput | string | null
+    runAllModels?: BoolFieldUpdateOperationsInput | boolean
+    locationContext?: NullableStringFieldUpdateOperationsInput | string | null
     crawlResults?: CrawlResultUncheckedUpdateManyWithoutDomainNestedInput
     keywords?: KeywordUncheckedUpdateManyWithoutDomainNestedInput
     dashboardAnalyses?: DashboardAnalysisUncheckedUpdateManyWithoutDomainNestedInput
@@ -42411,6 +42986,7 @@ export namespace Prisma {
     volume?: IntFieldUpdateOperationsInput | number
     difficulty?: StringFieldUpdateOperationsInput | string
     cpc?: FloatFieldUpdateOperationsInput | number
+    intent?: NullableStringFieldUpdateOperationsInput | string | null
     isSelected?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -42429,6 +43005,7 @@ export namespace Prisma {
     volume?: IntFieldUpdateOperationsInput | number
     difficulty?: StringFieldUpdateOperationsInput | string
     cpc?: FloatFieldUpdateOperationsInput | number
+    intent?: NullableStringFieldUpdateOperationsInput | string | null
     domainId?: NullableIntFieldUpdateOperationsInput | number | null
     isSelected?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -42447,6 +43024,11 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     location?: string | null
+    customKeywords?: string | null
+    intentPhrases?: string | null
+    chatModel?: string | null
+    runAllModels?: boolean
+    locationContext?: string | null
     user?: UserCreateNestedOneWithoutDomainsInput
     crawlResults?: CrawlResultCreateNestedManyWithoutDomainInput
     keywords?: KeywordCreateNestedManyWithoutDomainInput
@@ -42475,6 +43057,11 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     location?: string | null
+    customKeywords?: string | null
+    intentPhrases?: string | null
+    chatModel?: string | null
+    runAllModels?: boolean
+    locationContext?: string | null
     crawlResults?: CrawlResultUncheckedCreateNestedManyWithoutDomainInput
     keywords?: KeywordUncheckedCreateNestedManyWithoutDomainInput
     dashboardAnalyses?: DashboardAnalysisUncheckedCreateNestedManyWithoutDomainInput
@@ -42504,6 +43091,7 @@ export namespace Prisma {
     volume: number
     difficulty: string
     cpc: number
+    intent?: string | null
     isSelected?: boolean
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -42522,6 +43110,7 @@ export namespace Prisma {
     volume: number
     difficulty: string
     cpc: number
+    intent?: string | null
     domainId?: number | null
     isSelected?: boolean
     createdAt?: Date | string
@@ -42556,6 +43145,11 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     location?: NullableStringFieldUpdateOperationsInput | string | null
+    customKeywords?: NullableStringFieldUpdateOperationsInput | string | null
+    intentPhrases?: NullableStringFieldUpdateOperationsInput | string | null
+    chatModel?: NullableStringFieldUpdateOperationsInput | string | null
+    runAllModels?: BoolFieldUpdateOperationsInput | boolean
+    locationContext?: NullableStringFieldUpdateOperationsInput | string | null
     user?: UserUpdateOneWithoutDomainsNestedInput
     crawlResults?: CrawlResultUpdateManyWithoutDomainNestedInput
     keywords?: KeywordUpdateManyWithoutDomainNestedInput
@@ -42584,6 +43178,11 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     location?: NullableStringFieldUpdateOperationsInput | string | null
+    customKeywords?: NullableStringFieldUpdateOperationsInput | string | null
+    intentPhrases?: NullableStringFieldUpdateOperationsInput | string | null
+    chatModel?: NullableStringFieldUpdateOperationsInput | string | null
+    runAllModels?: BoolFieldUpdateOperationsInput | boolean
+    locationContext?: NullableStringFieldUpdateOperationsInput | string | null
     crawlResults?: CrawlResultUncheckedUpdateManyWithoutDomainNestedInput
     keywords?: KeywordUncheckedUpdateManyWithoutDomainNestedInput
     dashboardAnalyses?: DashboardAnalysisUncheckedUpdateManyWithoutDomainNestedInput
@@ -42619,6 +43218,7 @@ export namespace Prisma {
     volume?: IntFieldUpdateOperationsInput | number
     difficulty?: StringFieldUpdateOperationsInput | string
     cpc?: FloatFieldUpdateOperationsInput | number
+    intent?: NullableStringFieldUpdateOperationsInput | string | null
     isSelected?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -42637,6 +43237,7 @@ export namespace Prisma {
     volume?: IntFieldUpdateOperationsInput | number
     difficulty?: StringFieldUpdateOperationsInput | string
     cpc?: FloatFieldUpdateOperationsInput | number
+    intent?: NullableStringFieldUpdateOperationsInput | string | null
     domainId?: NullableIntFieldUpdateOperationsInput | number | null
     isSelected?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -42655,6 +43256,11 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     location?: string | null
+    customKeywords?: string | null
+    intentPhrases?: string | null
+    chatModel?: string | null
+    runAllModels?: boolean
+    locationContext?: string | null
     user?: UserCreateNestedOneWithoutDomainsInput
     crawlResults?: CrawlResultCreateNestedManyWithoutDomainInput
     keywords?: KeywordCreateNestedManyWithoutDomainInput
@@ -42683,6 +43289,11 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     location?: string | null
+    customKeywords?: string | null
+    intentPhrases?: string | null
+    chatModel?: string | null
+    runAllModels?: boolean
+    locationContext?: string | null
     crawlResults?: CrawlResultUncheckedCreateNestedManyWithoutDomainInput
     keywords?: KeywordUncheckedCreateNestedManyWithoutDomainInput
     dashboardAnalyses?: DashboardAnalysisUncheckedCreateNestedManyWithoutDomainInput
@@ -42712,6 +43323,7 @@ export namespace Prisma {
     volume: number
     difficulty: string
     cpc: number
+    intent?: string | null
     isSelected?: boolean
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -42730,6 +43342,7 @@ export namespace Prisma {
     volume: number
     difficulty: string
     cpc: number
+    intent?: string | null
     domainId?: number | null
     isSelected?: boolean
     createdAt?: Date | string
@@ -42776,6 +43389,43 @@ export namespace Prisma {
     skipDuplicates?: boolean
   }
 
+  export type AIQueryResultCreateWithoutPhraseInput = {
+    model: string
+    response: string
+    latency: number
+    cost: number
+    presence: number
+    relevance: number
+    accuracy: number
+    sentiment: number
+    overall: number
+    createdAt?: Date | string
+  }
+
+  export type AIQueryResultUncheckedCreateWithoutPhraseInput = {
+    id?: number
+    model: string
+    response: string
+    latency: number
+    cost: number
+    presence: number
+    relevance: number
+    accuracy: number
+    sentiment: number
+    overall: number
+    createdAt?: Date | string
+  }
+
+  export type AIQueryResultCreateOrConnectWithoutPhraseInput = {
+    where: AIQueryResultWhereUniqueInput
+    create: XOR<AIQueryResultCreateWithoutPhraseInput, AIQueryResultUncheckedCreateWithoutPhraseInput>
+  }
+
+  export type AIQueryResultCreateManyPhraseInputEnvelope = {
+    data: AIQueryResultCreateManyPhraseInput | AIQueryResultCreateManyPhraseInput[]
+    skipDuplicates?: boolean
+  }
+
   export type DomainUpsertWithoutGeneratedIntentPhrasesInput = {
     update: XOR<DomainUpdateWithoutGeneratedIntentPhrasesInput, DomainUncheckedUpdateWithoutGeneratedIntentPhrasesInput>
     create: XOR<DomainCreateWithoutGeneratedIntentPhrasesInput, DomainUncheckedCreateWithoutGeneratedIntentPhrasesInput>
@@ -42793,6 +43443,11 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     location?: NullableStringFieldUpdateOperationsInput | string | null
+    customKeywords?: NullableStringFieldUpdateOperationsInput | string | null
+    intentPhrases?: NullableStringFieldUpdateOperationsInput | string | null
+    chatModel?: NullableStringFieldUpdateOperationsInput | string | null
+    runAllModels?: BoolFieldUpdateOperationsInput | boolean
+    locationContext?: NullableStringFieldUpdateOperationsInput | string | null
     user?: UserUpdateOneWithoutDomainsNestedInput
     crawlResults?: CrawlResultUpdateManyWithoutDomainNestedInput
     keywords?: KeywordUpdateManyWithoutDomainNestedInput
@@ -42821,6 +43476,11 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     location?: NullableStringFieldUpdateOperationsInput | string | null
+    customKeywords?: NullableStringFieldUpdateOperationsInput | string | null
+    intentPhrases?: NullableStringFieldUpdateOperationsInput | string | null
+    chatModel?: NullableStringFieldUpdateOperationsInput | string | null
+    runAllModels?: BoolFieldUpdateOperationsInput | boolean
+    locationContext?: NullableStringFieldUpdateOperationsInput | string | null
     crawlResults?: CrawlResultUncheckedUpdateManyWithoutDomainNestedInput
     keywords?: KeywordUncheckedUpdateManyWithoutDomainNestedInput
     dashboardAnalyses?: DashboardAnalysisUncheckedUpdateManyWithoutDomainNestedInput
@@ -42856,6 +43516,7 @@ export namespace Prisma {
     volume?: IntFieldUpdateOperationsInput | number
     difficulty?: StringFieldUpdateOperationsInput | string
     cpc?: FloatFieldUpdateOperationsInput | number
+    intent?: NullableStringFieldUpdateOperationsInput | string | null
     isSelected?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -42874,6 +43535,7 @@ export namespace Prisma {
     volume?: IntFieldUpdateOperationsInput | number
     difficulty?: StringFieldUpdateOperationsInput | string
     cpc?: FloatFieldUpdateOperationsInput | number
+    intent?: NullableStringFieldUpdateOperationsInput | string | null
     domainId?: NullableIntFieldUpdateOperationsInput | number | null
     isSelected?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -42902,12 +43564,51 @@ export namespace Prisma {
     data: XOR<RelevanceScoreResultUpdateManyMutationInput, RelevanceScoreResultUncheckedUpdateManyWithoutPhraseInput>
   }
 
+  export type AIQueryResultUpsertWithWhereUniqueWithoutPhraseInput = {
+    where: AIQueryResultWhereUniqueInput
+    update: XOR<AIQueryResultUpdateWithoutPhraseInput, AIQueryResultUncheckedUpdateWithoutPhraseInput>
+    create: XOR<AIQueryResultCreateWithoutPhraseInput, AIQueryResultUncheckedCreateWithoutPhraseInput>
+  }
+
+  export type AIQueryResultUpdateWithWhereUniqueWithoutPhraseInput = {
+    where: AIQueryResultWhereUniqueInput
+    data: XOR<AIQueryResultUpdateWithoutPhraseInput, AIQueryResultUncheckedUpdateWithoutPhraseInput>
+  }
+
+  export type AIQueryResultUpdateManyWithWhereWithoutPhraseInput = {
+    where: AIQueryResultScalarWhereInput
+    data: XOR<AIQueryResultUpdateManyMutationInput, AIQueryResultUncheckedUpdateManyWithoutPhraseInput>
+  }
+
+  export type AIQueryResultScalarWhereInput = {
+    AND?: AIQueryResultScalarWhereInput | AIQueryResultScalarWhereInput[]
+    OR?: AIQueryResultScalarWhereInput[]
+    NOT?: AIQueryResultScalarWhereInput | AIQueryResultScalarWhereInput[]
+    id?: IntFilter<"AIQueryResult"> | number
+    phraseId?: IntFilter<"AIQueryResult"> | number
+    model?: StringFilter<"AIQueryResult"> | string
+    response?: StringFilter<"AIQueryResult"> | string
+    latency?: FloatFilter<"AIQueryResult"> | number
+    cost?: FloatFilter<"AIQueryResult"> | number
+    presence?: IntFilter<"AIQueryResult"> | number
+    relevance?: IntFilter<"AIQueryResult"> | number
+    accuracy?: IntFilter<"AIQueryResult"> | number
+    sentiment?: IntFilter<"AIQueryResult"> | number
+    overall?: FloatFilter<"AIQueryResult"> | number
+    createdAt?: DateTimeFilter<"AIQueryResult"> | Date | string
+  }
+
   export type DomainCreateWithoutRelevanceScoreResultsInput = {
     url: string
     context?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     location?: string | null
+    customKeywords?: string | null
+    intentPhrases?: string | null
+    chatModel?: string | null
+    runAllModels?: boolean
+    locationContext?: string | null
     user?: UserCreateNestedOneWithoutDomainsInput
     crawlResults?: CrawlResultCreateNestedManyWithoutDomainInput
     keywords?: KeywordCreateNestedManyWithoutDomainInput
@@ -42936,6 +43637,11 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     location?: string | null
+    customKeywords?: string | null
+    intentPhrases?: string | null
+    chatModel?: string | null
+    runAllModels?: boolean
+    locationContext?: string | null
     crawlResults?: CrawlResultUncheckedCreateNestedManyWithoutDomainInput
     keywords?: KeywordUncheckedCreateNestedManyWithoutDomainInput
     dashboardAnalyses?: DashboardAnalysisUncheckedCreateNestedManyWithoutDomainInput
@@ -42963,9 +43669,10 @@ export namespace Prisma {
   export type GeneratedIntentPhraseCreateWithoutRelevanceScoreResultsInput = {
     phrase: string
     relevanceScore?: number | null
+    intent?: string | null
+    intentConfidence?: number | null
     sources?: NullableJsonNullValueInput | InputJsonValue
     trend?: string | null
-    intent?: string | null
     communityInsights?: NullableJsonNullValueInput | InputJsonValue
     searchPatterns?: NullableJsonNullValueInput | InputJsonValue
     isSelected?: boolean
@@ -42974,6 +43681,7 @@ export namespace Prisma {
     updatedAt?: Date | string
     domain?: DomainCreateNestedOneWithoutGeneratedIntentPhrasesInput
     keyword?: KeywordCreateNestedOneWithoutGeneratedIntentPhrasesInput
+    aiQueryResults?: AIQueryResultCreateNestedManyWithoutPhraseInput
   }
 
   export type GeneratedIntentPhraseUncheckedCreateWithoutRelevanceScoreResultsInput = {
@@ -42982,15 +43690,17 @@ export namespace Prisma {
     keywordId?: number | null
     phrase: string
     relevanceScore?: number | null
+    intent?: string | null
+    intentConfidence?: number | null
     sources?: NullableJsonNullValueInput | InputJsonValue
     trend?: string | null
-    intent?: string | null
     communityInsights?: NullableJsonNullValueInput | InputJsonValue
     searchPatterns?: NullableJsonNullValueInput | InputJsonValue
     isSelected?: boolean
     tokenUsage?: number | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    aiQueryResults?: AIQueryResultUncheckedCreateNestedManyWithoutPhraseInput
   }
 
   export type GeneratedIntentPhraseCreateOrConnectWithoutRelevanceScoreResultsInput = {
@@ -43015,6 +43725,11 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     location?: NullableStringFieldUpdateOperationsInput | string | null
+    customKeywords?: NullableStringFieldUpdateOperationsInput | string | null
+    intentPhrases?: NullableStringFieldUpdateOperationsInput | string | null
+    chatModel?: NullableStringFieldUpdateOperationsInput | string | null
+    runAllModels?: BoolFieldUpdateOperationsInput | boolean
+    locationContext?: NullableStringFieldUpdateOperationsInput | string | null
     user?: UserUpdateOneWithoutDomainsNestedInput
     crawlResults?: CrawlResultUpdateManyWithoutDomainNestedInput
     keywords?: KeywordUpdateManyWithoutDomainNestedInput
@@ -43043,6 +43758,11 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     location?: NullableStringFieldUpdateOperationsInput | string | null
+    customKeywords?: NullableStringFieldUpdateOperationsInput | string | null
+    intentPhrases?: NullableStringFieldUpdateOperationsInput | string | null
+    chatModel?: NullableStringFieldUpdateOperationsInput | string | null
+    runAllModels?: BoolFieldUpdateOperationsInput | boolean
+    locationContext?: NullableStringFieldUpdateOperationsInput | string | null
     crawlResults?: CrawlResultUncheckedUpdateManyWithoutDomainNestedInput
     keywords?: KeywordUncheckedUpdateManyWithoutDomainNestedInput
     dashboardAnalyses?: DashboardAnalysisUncheckedUpdateManyWithoutDomainNestedInput
@@ -43076,9 +43796,10 @@ export namespace Prisma {
   export type GeneratedIntentPhraseUpdateWithoutRelevanceScoreResultsInput = {
     phrase?: StringFieldUpdateOperationsInput | string
     relevanceScore?: NullableIntFieldUpdateOperationsInput | number | null
+    intent?: NullableStringFieldUpdateOperationsInput | string | null
+    intentConfidence?: NullableIntFieldUpdateOperationsInput | number | null
     sources?: NullableJsonNullValueInput | InputJsonValue
     trend?: NullableStringFieldUpdateOperationsInput | string | null
-    intent?: NullableStringFieldUpdateOperationsInput | string | null
     communityInsights?: NullableJsonNullValueInput | InputJsonValue
     searchPatterns?: NullableJsonNullValueInput | InputJsonValue
     isSelected?: BoolFieldUpdateOperationsInput | boolean
@@ -43087,6 +43808,7 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     domain?: DomainUpdateOneWithoutGeneratedIntentPhrasesNestedInput
     keyword?: KeywordUpdateOneWithoutGeneratedIntentPhrasesNestedInput
+    aiQueryResults?: AIQueryResultUpdateManyWithoutPhraseNestedInput
   }
 
   export type GeneratedIntentPhraseUncheckedUpdateWithoutRelevanceScoreResultsInput = {
@@ -43095,15 +43817,17 @@ export namespace Prisma {
     keywordId?: NullableIntFieldUpdateOperationsInput | number | null
     phrase?: StringFieldUpdateOperationsInput | string
     relevanceScore?: NullableIntFieldUpdateOperationsInput | number | null
+    intent?: NullableStringFieldUpdateOperationsInput | string | null
+    intentConfidence?: NullableIntFieldUpdateOperationsInput | number | null
     sources?: NullableJsonNullValueInput | InputJsonValue
     trend?: NullableStringFieldUpdateOperationsInput | string | null
-    intent?: NullableStringFieldUpdateOperationsInput | string | null
     communityInsights?: NullableJsonNullValueInput | InputJsonValue
     searchPatterns?: NullableJsonNullValueInput | InputJsonValue
     isSelected?: BoolFieldUpdateOperationsInput | boolean
     tokenUsage?: NullableIntFieldUpdateOperationsInput | number | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    aiQueryResults?: AIQueryResultUncheckedUpdateManyWithoutPhraseNestedInput
   }
 
   export type DomainCreateManyUserInput = {
@@ -43113,6 +43837,11 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     location?: string | null
+    customKeywords?: string | null
+    intentPhrases?: string | null
+    chatModel?: string | null
+    runAllModels?: boolean
+    locationContext?: string | null
   }
 
   export type DomainUpdateWithoutUserInput = {
@@ -43121,6 +43850,11 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     location?: NullableStringFieldUpdateOperationsInput | string | null
+    customKeywords?: NullableStringFieldUpdateOperationsInput | string | null
+    intentPhrases?: NullableStringFieldUpdateOperationsInput | string | null
+    chatModel?: NullableStringFieldUpdateOperationsInput | string | null
+    runAllModels?: BoolFieldUpdateOperationsInput | boolean
+    locationContext?: NullableStringFieldUpdateOperationsInput | string | null
     crawlResults?: CrawlResultUpdateManyWithoutDomainNestedInput
     keywords?: KeywordUpdateManyWithoutDomainNestedInput
     dashboardAnalyses?: DashboardAnalysisUpdateManyWithoutDomainNestedInput
@@ -43148,6 +43882,11 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     location?: NullableStringFieldUpdateOperationsInput | string | null
+    customKeywords?: NullableStringFieldUpdateOperationsInput | string | null
+    intentPhrases?: NullableStringFieldUpdateOperationsInput | string | null
+    chatModel?: NullableStringFieldUpdateOperationsInput | string | null
+    runAllModels?: BoolFieldUpdateOperationsInput | boolean
+    locationContext?: NullableStringFieldUpdateOperationsInput | string | null
     crawlResults?: CrawlResultUncheckedUpdateManyWithoutDomainNestedInput
     keywords?: KeywordUncheckedUpdateManyWithoutDomainNestedInput
     dashboardAnalyses?: DashboardAnalysisUncheckedUpdateManyWithoutDomainNestedInput
@@ -43175,6 +43914,11 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     location?: NullableStringFieldUpdateOperationsInput | string | null
+    customKeywords?: NullableStringFieldUpdateOperationsInput | string | null
+    intentPhrases?: NullableStringFieldUpdateOperationsInput | string | null
+    chatModel?: NullableStringFieldUpdateOperationsInput | string | null
+    runAllModels?: BoolFieldUpdateOperationsInput | boolean
+    locationContext?: NullableStringFieldUpdateOperationsInput | string | null
   }
 
   export type CrawlResultCreateManyDomainInput = {
@@ -43192,6 +43936,7 @@ export namespace Prisma {
     volume: number
     difficulty: string
     cpc: number
+    intent?: string | null
     isSelected?: boolean
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -43356,9 +44101,10 @@ export namespace Prisma {
     keywordId?: number | null
     phrase: string
     relevanceScore?: number | null
+    intent?: string | null
+    intentConfidence?: number | null
     sources?: NullableJsonNullValueInput | InputJsonValue
     trend?: string | null
-    intent?: string | null
     communityInsights?: NullableJsonNullValueInput | InputJsonValue
     searchPatterns?: NullableJsonNullValueInput | InputJsonValue
     isSelected?: boolean
@@ -43408,6 +44154,7 @@ export namespace Prisma {
     volume?: IntFieldUpdateOperationsInput | number
     difficulty?: StringFieldUpdateOperationsInput | string
     cpc?: FloatFieldUpdateOperationsInput | number
+    intent?: NullableStringFieldUpdateOperationsInput | string | null
     isSelected?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -43426,6 +44173,7 @@ export namespace Prisma {
     volume?: IntFieldUpdateOperationsInput | number
     difficulty?: StringFieldUpdateOperationsInput | string
     cpc?: FloatFieldUpdateOperationsInput | number
+    intent?: NullableStringFieldUpdateOperationsInput | string | null
     isSelected?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -43444,6 +44192,7 @@ export namespace Prisma {
     volume?: IntFieldUpdateOperationsInput | number
     difficulty?: StringFieldUpdateOperationsInput | string
     cpc?: FloatFieldUpdateOperationsInput | number
+    intent?: NullableStringFieldUpdateOperationsInput | string | null
     isSelected?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -43900,9 +44649,10 @@ export namespace Prisma {
   export type GeneratedIntentPhraseUpdateWithoutDomainInput = {
     phrase?: StringFieldUpdateOperationsInput | string
     relevanceScore?: NullableIntFieldUpdateOperationsInput | number | null
+    intent?: NullableStringFieldUpdateOperationsInput | string | null
+    intentConfidence?: NullableIntFieldUpdateOperationsInput | number | null
     sources?: NullableJsonNullValueInput | InputJsonValue
     trend?: NullableStringFieldUpdateOperationsInput | string | null
-    intent?: NullableStringFieldUpdateOperationsInput | string | null
     communityInsights?: NullableJsonNullValueInput | InputJsonValue
     searchPatterns?: NullableJsonNullValueInput | InputJsonValue
     isSelected?: BoolFieldUpdateOperationsInput | boolean
@@ -43911,6 +44661,7 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     keyword?: KeywordUpdateOneWithoutGeneratedIntentPhrasesNestedInput
     relevanceScoreResults?: RelevanceScoreResultUpdateManyWithoutPhraseNestedInput
+    aiQueryResults?: AIQueryResultUpdateManyWithoutPhraseNestedInput
   }
 
   export type GeneratedIntentPhraseUncheckedUpdateWithoutDomainInput = {
@@ -43918,9 +44669,10 @@ export namespace Prisma {
     keywordId?: NullableIntFieldUpdateOperationsInput | number | null
     phrase?: StringFieldUpdateOperationsInput | string
     relevanceScore?: NullableIntFieldUpdateOperationsInput | number | null
+    intent?: NullableStringFieldUpdateOperationsInput | string | null
+    intentConfidence?: NullableIntFieldUpdateOperationsInput | number | null
     sources?: NullableJsonNullValueInput | InputJsonValue
     trend?: NullableStringFieldUpdateOperationsInput | string | null
-    intent?: NullableStringFieldUpdateOperationsInput | string | null
     communityInsights?: NullableJsonNullValueInput | InputJsonValue
     searchPatterns?: NullableJsonNullValueInput | InputJsonValue
     isSelected?: BoolFieldUpdateOperationsInput | boolean
@@ -43928,6 +44680,7 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     relevanceScoreResults?: RelevanceScoreResultUncheckedUpdateManyWithoutPhraseNestedInput
+    aiQueryResults?: AIQueryResultUncheckedUpdateManyWithoutPhraseNestedInput
   }
 
   export type GeneratedIntentPhraseUncheckedUpdateManyWithoutDomainInput = {
@@ -43935,9 +44688,10 @@ export namespace Prisma {
     keywordId?: NullableIntFieldUpdateOperationsInput | number | null
     phrase?: StringFieldUpdateOperationsInput | string
     relevanceScore?: NullableIntFieldUpdateOperationsInput | number | null
+    intent?: NullableStringFieldUpdateOperationsInput | string | null
+    intentConfidence?: NullableIntFieldUpdateOperationsInput | number | null
     sources?: NullableJsonNullValueInput | InputJsonValue
     trend?: NullableStringFieldUpdateOperationsInput | string | null
-    intent?: NullableStringFieldUpdateOperationsInput | string | null
     communityInsights?: NullableJsonNullValueInput | InputJsonValue
     searchPatterns?: NullableJsonNullValueInput | InputJsonValue
     isSelected?: BoolFieldUpdateOperationsInput | boolean
@@ -43981,6 +44735,8 @@ export namespace Prisma {
     relevanceScore?: number | null
     sources?: NullableJsonNullValueInput | InputJsonValue
     trend?: string | null
+    intent?: string | null
+    confidence?: number | null
     isSelected?: boolean
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -44041,9 +44797,10 @@ export namespace Prisma {
     domainId: number
     phrase: string
     relevanceScore?: number | null
+    intent?: string | null
+    intentConfidence?: number | null
     sources?: NullableJsonNullValueInput | InputJsonValue
     trend?: string | null
-    intent?: string | null
     communityInsights?: NullableJsonNullValueInput | InputJsonValue
     searchPatterns?: NullableJsonNullValueInput | InputJsonValue
     isSelected?: boolean
@@ -44057,10 +44814,11 @@ export namespace Prisma {
     relevanceScore?: NullableIntFieldUpdateOperationsInput | number | null
     sources?: NullableJsonNullValueInput | InputJsonValue
     trend?: NullableStringFieldUpdateOperationsInput | string | null
+    intent?: NullableStringFieldUpdateOperationsInput | string | null
+    confidence?: NullableIntFieldUpdateOperationsInput | number | null
     isSelected?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    aiQueryResults?: AIQueryResultUpdateManyWithoutPhraseNestedInput
     phraseIntentClassifications?: PhraseIntentClassificationUpdateManyWithoutPhraseNestedInput
     phraseScores?: PhraseScoreUpdateManyWithoutPhraseNestedInput
   }
@@ -44071,10 +44829,11 @@ export namespace Prisma {
     relevanceScore?: NullableIntFieldUpdateOperationsInput | number | null
     sources?: NullableJsonNullValueInput | InputJsonValue
     trend?: NullableStringFieldUpdateOperationsInput | string | null
+    intent?: NullableStringFieldUpdateOperationsInput | string | null
+    confidence?: NullableIntFieldUpdateOperationsInput | number | null
     isSelected?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    aiQueryResults?: AIQueryResultUncheckedUpdateManyWithoutPhraseNestedInput
     phraseIntentClassifications?: PhraseIntentClassificationUncheckedUpdateManyWithoutPhraseNestedInput
     phraseScores?: PhraseScoreUncheckedUpdateManyWithoutPhraseNestedInput
   }
@@ -44085,6 +44844,8 @@ export namespace Prisma {
     relevanceScore?: NullableIntFieldUpdateOperationsInput | number | null
     sources?: NullableJsonNullValueInput | InputJsonValue
     trend?: NullableStringFieldUpdateOperationsInput | string | null
+    intent?: NullableStringFieldUpdateOperationsInput | string | null
+    confidence?: NullableIntFieldUpdateOperationsInput | number | null
     isSelected?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -44238,9 +44999,10 @@ export namespace Prisma {
   export type GeneratedIntentPhraseUpdateWithoutKeywordInput = {
     phrase?: StringFieldUpdateOperationsInput | string
     relevanceScore?: NullableIntFieldUpdateOperationsInput | number | null
+    intent?: NullableStringFieldUpdateOperationsInput | string | null
+    intentConfidence?: NullableIntFieldUpdateOperationsInput | number | null
     sources?: NullableJsonNullValueInput | InputJsonValue
     trend?: NullableStringFieldUpdateOperationsInput | string | null
-    intent?: NullableStringFieldUpdateOperationsInput | string | null
     communityInsights?: NullableJsonNullValueInput | InputJsonValue
     searchPatterns?: NullableJsonNullValueInput | InputJsonValue
     isSelected?: BoolFieldUpdateOperationsInput | boolean
@@ -44249,6 +45011,7 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     domain?: DomainUpdateOneWithoutGeneratedIntentPhrasesNestedInput
     relevanceScoreResults?: RelevanceScoreResultUpdateManyWithoutPhraseNestedInput
+    aiQueryResults?: AIQueryResultUpdateManyWithoutPhraseNestedInput
   }
 
   export type GeneratedIntentPhraseUncheckedUpdateWithoutKeywordInput = {
@@ -44256,9 +45019,10 @@ export namespace Prisma {
     domainId?: IntFieldUpdateOperationsInput | number
     phrase?: StringFieldUpdateOperationsInput | string
     relevanceScore?: NullableIntFieldUpdateOperationsInput | number | null
+    intent?: NullableStringFieldUpdateOperationsInput | string | null
+    intentConfidence?: NullableIntFieldUpdateOperationsInput | number | null
     sources?: NullableJsonNullValueInput | InputJsonValue
     trend?: NullableStringFieldUpdateOperationsInput | string | null
-    intent?: NullableStringFieldUpdateOperationsInput | string | null
     communityInsights?: NullableJsonNullValueInput | InputJsonValue
     searchPatterns?: NullableJsonNullValueInput | InputJsonValue
     isSelected?: BoolFieldUpdateOperationsInput | boolean
@@ -44266,6 +45030,7 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     relevanceScoreResults?: RelevanceScoreResultUncheckedUpdateManyWithoutPhraseNestedInput
+    aiQueryResults?: AIQueryResultUncheckedUpdateManyWithoutPhraseNestedInput
   }
 
   export type GeneratedIntentPhraseUncheckedUpdateManyWithoutKeywordInput = {
@@ -44273,29 +45038,16 @@ export namespace Prisma {
     domainId?: IntFieldUpdateOperationsInput | number
     phrase?: StringFieldUpdateOperationsInput | string
     relevanceScore?: NullableIntFieldUpdateOperationsInput | number | null
+    intent?: NullableStringFieldUpdateOperationsInput | string | null
+    intentConfidence?: NullableIntFieldUpdateOperationsInput | number | null
     sources?: NullableJsonNullValueInput | InputJsonValue
     trend?: NullableStringFieldUpdateOperationsInput | string | null
-    intent?: NullableStringFieldUpdateOperationsInput | string | null
     communityInsights?: NullableJsonNullValueInput | InputJsonValue
     searchPatterns?: NullableJsonNullValueInput | InputJsonValue
     isSelected?: BoolFieldUpdateOperationsInput | boolean
     tokenUsage?: NullableIntFieldUpdateOperationsInput | number | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
-  }
-
-  export type AIQueryResultCreateManyPhraseInput = {
-    id?: number
-    model: string
-    response: string
-    latency: number
-    cost: number
-    presence: number
-    relevance: number
-    accuracy: number
-    sentiment: number
-    overall: number
-    createdAt?: Date | string
   }
 
   export type PhraseIntentClassificationCreateManyPhraseInput = {
@@ -44310,47 +45062,6 @@ export namespace Prisma {
     score: number
     breakdown?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: Date | string
-  }
-
-  export type AIQueryResultUpdateWithoutPhraseInput = {
-    model?: StringFieldUpdateOperationsInput | string
-    response?: StringFieldUpdateOperationsInput | string
-    latency?: FloatFieldUpdateOperationsInput | number
-    cost?: FloatFieldUpdateOperationsInput | number
-    presence?: IntFieldUpdateOperationsInput | number
-    relevance?: IntFieldUpdateOperationsInput | number
-    accuracy?: IntFieldUpdateOperationsInput | number
-    sentiment?: IntFieldUpdateOperationsInput | number
-    overall?: FloatFieldUpdateOperationsInput | number
-    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
-  }
-
-  export type AIQueryResultUncheckedUpdateWithoutPhraseInput = {
-    id?: IntFieldUpdateOperationsInput | number
-    model?: StringFieldUpdateOperationsInput | string
-    response?: StringFieldUpdateOperationsInput | string
-    latency?: FloatFieldUpdateOperationsInput | number
-    cost?: FloatFieldUpdateOperationsInput | number
-    presence?: IntFieldUpdateOperationsInput | number
-    relevance?: IntFieldUpdateOperationsInput | number
-    accuracy?: IntFieldUpdateOperationsInput | number
-    sentiment?: IntFieldUpdateOperationsInput | number
-    overall?: FloatFieldUpdateOperationsInput | number
-    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
-  }
-
-  export type AIQueryResultUncheckedUpdateManyWithoutPhraseInput = {
-    id?: IntFieldUpdateOperationsInput | number
-    model?: StringFieldUpdateOperationsInput | string
-    response?: StringFieldUpdateOperationsInput | string
-    latency?: FloatFieldUpdateOperationsInput | number
-    cost?: FloatFieldUpdateOperationsInput | number
-    presence?: IntFieldUpdateOperationsInput | number
-    relevance?: IntFieldUpdateOperationsInput | number
-    accuracy?: IntFieldUpdateOperationsInput | number
-    sentiment?: IntFieldUpdateOperationsInput | number
-    overall?: FloatFieldUpdateOperationsInput | number
-    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
   export type PhraseIntentClassificationUpdateWithoutPhraseInput = {
@@ -44403,6 +45114,20 @@ export namespace Prisma {
     createdAt?: Date | string
   }
 
+  export type AIQueryResultCreateManyPhraseInput = {
+    id?: number
+    model: string
+    response: string
+    latency: number
+    cost: number
+    presence: number
+    relevance: number
+    accuracy: number
+    sentiment: number
+    overall: number
+    createdAt?: Date | string
+  }
+
   export type RelevanceScoreResultUpdateWithoutPhraseInput = {
     score?: IntFieldUpdateOperationsInput | number
     breakdown?: NullableJsonNullValueInput | InputJsonValue
@@ -44429,6 +45154,47 @@ export namespace Prisma {
     breakdown?: NullableJsonNullValueInput | InputJsonValue
     factors?: NullableJsonNullValueInput | InputJsonValue
     tokenUsage?: NullableIntFieldUpdateOperationsInput | number | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type AIQueryResultUpdateWithoutPhraseInput = {
+    model?: StringFieldUpdateOperationsInput | string
+    response?: StringFieldUpdateOperationsInput | string
+    latency?: FloatFieldUpdateOperationsInput | number
+    cost?: FloatFieldUpdateOperationsInput | number
+    presence?: IntFieldUpdateOperationsInput | number
+    relevance?: IntFieldUpdateOperationsInput | number
+    accuracy?: IntFieldUpdateOperationsInput | number
+    sentiment?: IntFieldUpdateOperationsInput | number
+    overall?: FloatFieldUpdateOperationsInput | number
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type AIQueryResultUncheckedUpdateWithoutPhraseInput = {
+    id?: IntFieldUpdateOperationsInput | number
+    model?: StringFieldUpdateOperationsInput | string
+    response?: StringFieldUpdateOperationsInput | string
+    latency?: FloatFieldUpdateOperationsInput | number
+    cost?: FloatFieldUpdateOperationsInput | number
+    presence?: IntFieldUpdateOperationsInput | number
+    relevance?: IntFieldUpdateOperationsInput | number
+    accuracy?: IntFieldUpdateOperationsInput | number
+    sentiment?: IntFieldUpdateOperationsInput | number
+    overall?: FloatFieldUpdateOperationsInput | number
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type AIQueryResultUncheckedUpdateManyWithoutPhraseInput = {
+    id?: IntFieldUpdateOperationsInput | number
+    model?: StringFieldUpdateOperationsInput | string
+    response?: StringFieldUpdateOperationsInput | string
+    latency?: FloatFieldUpdateOperationsInput | number
+    cost?: FloatFieldUpdateOperationsInput | number
+    presence?: IntFieldUpdateOperationsInput | number
+    relevance?: IntFieldUpdateOperationsInput | number
+    accuracy?: IntFieldUpdateOperationsInput | number
+    sentiment?: IntFieldUpdateOperationsInput | number
+    overall?: FloatFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 

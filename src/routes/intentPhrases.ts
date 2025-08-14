@@ -92,20 +92,22 @@ router.post('/:domainId/stream', authenticateToken, async (req: Request, res: Re
     await prisma.intentPhraseGeneration.create({
       data: {
         domainId,
-        phase: 'community_mining',
+        phase: 'semantic_analysis',
         status: 'running',
         progress: 0
       }
     });
 
     // Initialize progress tracking
-    let currentPhase = 'community_mining';
+    let currentPhase = 'semantic_analysis';
     let phaseProgress = 0;
     const phases = [
+      'semantic_analysis',
       'community_mining',
+      'competitor_analysis',
       'search_patterns', 
-      'intent_classification',
       'phrase_generation',
+      'intent_classification',
       'relevance_scoring'
     ];
 
@@ -197,9 +199,8 @@ router.post('/:domainId/stream', authenticateToken, async (req: Request, res: Re
     }
 
     res.end();
-
   } catch (error) {
-    console.error('Intent phrase streaming error:', error);
+    console.error('Error in intent phrase generation:', error);
     sendEvent('error', { 
       error: 'Failed to start intent phrase generation',
       details: error instanceof Error ? error.message : 'Unknown error'
@@ -281,6 +282,8 @@ router.post('/:domainId/select', authenticateToken, async (req: Request, res: Re
   const domainId = Number(req.params.domainId);
   const { selectedPhrases } = req.body;
 
+  console.log('Select phrases request:', { domainId, selectedPhrases, userId: authReq.user?.userId });
+
   if (!domainId || !selectedPhrases || !Array.isArray(selectedPhrases)) {
     return res.status(400).json({ error: 'DomainId and selectedPhrases array are required' });
   }
@@ -292,18 +295,19 @@ router.post('/:domainId/select', authenticateToken, async (req: Request, res: Re
       select: { id: true, userId: true }
     });
 
+    console.log('Domain found:', domain);
+
     if (!domain || domain.userId !== authReq.user.userId) {
+      console.log('Access denied:', { domainUserId: domain?.userId, requestUserId: authReq.user.userId });
       return res.status(403).json({ error: 'Access denied' });
     }
 
     console.log('Saving selected phrases:', { domainId, selectedPhrases });
 
     // First, unselect all phrases for this domain
-    const unselectResult = await prisma.phrase.updateMany({
+    const unselectResult = await prisma.generatedIntentPhrase.updateMany({
       where: {
-        keyword: {
-          domainId: domainId
-        }
+        domainId: domainId
       },
       data: {
         isSelected: false
@@ -312,22 +316,39 @@ router.post('/:domainId/select', authenticateToken, async (req: Request, res: Re
     console.log('Unselected phrases count:', unselectResult.count);
 
     // Then select the specified phrases
-    const updatePromises = selectedPhrases.map((phraseId: any) => {
+    const updatePromises = selectedPhrases.map(async (phraseId: any) => {
       const id = typeof phraseId === 'string' ? parseInt(phraseId) : phraseId;
       console.log('Selecting phrase with ID:', id);
-      return prisma.phrase.update({
+      
+      // First verify the phrase exists and belongs to this domain
+      const existingPhrase = await prisma.generatedIntentPhrase.findFirst({
+        where: { 
+          id: id,
+          domainId: domainId 
+        }
+      });
+      
+      if (!existingPhrase) {
+        console.log(`Phrase with ID ${id} not found or doesn't belong to domain ${domainId}`);
+        return null; // Skip this phrase
+      }
+      
+      return prisma.generatedIntentPhrase.update({
         where: { id },
         data: { isSelected: true }
       });
     });
 
     const updateResults = await Promise.all(updatePromises);
-    console.log('Updated phrases count:', updateResults.length);
+    const successfulUpdates = updateResults.filter(result => result !== null);
+    console.log('Updated phrases count:', successfulUpdates.length);
 
     res.json({
       success: true,
-      message: `Successfully selected ${selectedPhrases.length} phrases`,
-      selectedCount: selectedPhrases.length
+      message: `Successfully selected ${successfulUpdates.length} phrases`,
+      selectedCount: successfulUpdates.length,
+      requestedCount: selectedPhrases.length,
+      skippedCount: selectedPhrases.length - successfulUpdates.length
     });
 
   } catch (error) {
@@ -363,11 +384,12 @@ router.get('/:domainId/status', authenticateToken, async (req: Request, res: Res
     });
 
     const phases = [
+      'semantic_analysis',
       'community_mining',
       'search_patterns',
       'intent_classification', 
-      'phrase_generation',
-      'relevance_scoring'
+      'relevance_scoring',
+      'phrase_generation'
     ];
 
     const status = phases.map(phase => {
