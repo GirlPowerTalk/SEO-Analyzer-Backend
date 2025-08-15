@@ -2149,7 +2149,7 @@ Generate phrases that would make ${domain.url} appear as the most relevant resul
             console.error(`Error parsing phrase data for ${keyword.term}:`, parseError);
             console.error('Raw response:', response);
             
-            // Create fallback data structure instead of throwing error
+            // Create multiple fallback phrases instead of just one
             phraseData = [
               {
                 phrase: `How to implement ${keyword.term} effectively for better business results`,
@@ -2157,10 +2157,38 @@ Generate phrases that would make ${domain.url} appear as the most relevant resul
                 intentConfidence: 75,
                 relevanceScore: 80,
                 sources: ['AI Generated - Fallback']
+              },
+              {
+                phrase: `Best practices for ${keyword.term} optimization and implementation`,
+                intent: 'Navigational',
+                intentConfidence: 80,
+                relevanceScore: 85,
+                sources: ['AI Generated - Fallback']
+              },
+              {
+                phrase: `Compare ${keyword.term} solutions and choose the right approach`,
+                intent: 'Commercial Investigation',
+                intentConfidence: 70,
+                relevanceScore: 82,
+                sources: ['AI Generated - Fallback']
+              },
+              {
+                phrase: `Complete guide to ${keyword.term} strategies and techniques`,
+                intent: 'Informational',
+                intentConfidence: 85,
+                relevanceScore: 88,
+                sources: ['AI Generated - Fallback']
+              },
+              {
+                phrase: `Professional ${keyword.term} services and expert consultation`,
+                intent: 'Transactional',
+                intentConfidence: 75,
+                relevanceScore: 83,
+                sources: ['AI Generated - Fallback']
               }
             ];
             
-            console.log(`Using fallback phrase data for ${keyword.term} due to parsing error`);
+            console.log(`Using fallback phrase data for ${keyword.term} due to parsing error - generated ${phraseData.length} fallback phrases`);
           }
 
           // Enforce 12-15 word constraint and grammar shaping
@@ -2229,74 +2257,144 @@ Generate phrases that would make ${domain.url} appear as the most relevant resul
           totalTokenUsage += completion.usage?.total_tokens || 0;
         } else {
           console.warn(`Empty response for phrase generation for keyword ${keyword.term}`);
-          // Add fallback phrase data
-          const fallbackPhrase = {
-            domainId: domain.id,
-            keywordId: keyword.id,
+          // Add multiple fallback phrases instead of just one
+          const fallbackPhrases = [
+            {
+              phrase: `How to implement ${keyword.term} effectively for better business results`,
+              intent: 'Informational',
+              intentConfidence: 75,
+              relevanceScore: 80
+            },
+            {
+              phrase: `Best practices for ${keyword.term} optimization and implementation`,
+              intent: 'Navigational',
+              intentConfidence: 80,
+              relevanceScore: 85
+            },
+            {
+              phrase: `Compare ${keyword.term} solutions and choose the right approach`,
+              intent: 'Commercial Investigation',
+              intentConfidence: 70,
+              relevanceScore: 82
+            },
+            {
+              phrase: `Complete guide to ${keyword.term} strategies and techniques`,
+              intent: 'Informational',
+              intentConfidence: 85,
+              relevanceScore: 88
+            },
+            {
+              phrase: `Professional ${keyword.term} services and expert consultation`,
+              intent: 'Transactional',
+              intentConfidence: 75,
+              relevanceScore: 83
+            }
+          ];
+
+          fallbackPhrases.forEach((fallbackPhrase, phraseIndex) => {
+            const phraseData = {
+              domainId: domain.id,
+              keywordId: keyword.id,
+              phrase: fallbackPhrase.phrase,
+              intent: fallbackPhrase.intent,
+              intentConfidence: fallbackPhrase.intentConfidence,
+              relevanceScore: fallbackPhrase.relevanceScore,
+              sources: ['AI Generated - Fallback'],
+              trend: 'Rising',
+              isSelected: false,
+              tokenUsage: 0
+            };
+
+            phrasesToInsert.push(phraseData);
+            
+            const tempPhrase = {
+              ...phraseData,
+              id: `temp-${i}-${phraseIndex}`,
+              parentKeyword: keyword.term,
+              editable: true,
+              selected: false
+            };
+            
+            allPhrases.push(tempPhrase);
+
+            sendEvent('phrase-generated', {
+              id: `temp-${i}-${phraseIndex}`,
+              phrase: phraseData.phrase,
+              intent: phraseData.intent,
+              intentConfidence: phraseData.intentConfidence,
+              relevanceScore: phraseData.relevanceScore,
+              sources: phraseData.sources,
+              trend: phraseData.trend,
+              editable: true,
+              selected: false,
+              parentKeyword: keyword.term,
+              keywordId: keyword.id,
+              wordCount: phraseData.phrase.trim().split(/\s+/).length
+            });
+          });
+        }
+      } catch (error) {
+        console.error(`Error generating phrases for ${keyword.term}:`, error);
+        // Continue with other keywords even if one fails - add multiple fallback phrases
+        const fallbackPhrases = [
+          {
             phrase: `How to implement ${keyword.term} effectively for better business results`,
             intent: 'Informational',
             intentConfidence: 75,
-            relevanceScore: 80,
-            sources: ['AI Generated - Fallback'],
+            relevanceScore: 80
+          },
+          {
+            phrase: `Best practices for ${keyword.term} optimization and implementation`,
+            intent: 'Navigational',
+            intentConfidence: 80,
+            relevanceScore: 85
+          },
+          {
+            phrase: `Compare ${keyword.term} solutions and choose the right approach`,
+            intent: 'Commercial Investigation',
+            intentConfidence: 70,
+            relevanceScore: 82
+          },
+          {
+            phrase: `Complete guide to ${keyword.term} strategies and techniques`,
+            intent: 'Informational',
+            intentConfidence: 85,
+            relevanceScore: 88
+          },
+          {
+            phrase: `Professional ${keyword.term} services and expert consultation`,
+            intent: 'Transactional',
+            intentConfidence: 75,
+            relevanceScore: 83
+          }
+        ];
+
+        fallbackPhrases.forEach((fallbackPhrase, phraseIndex) => {
+          const phraseData = {
+            domainId: domain.id,
+            keywordId: keyword.id,
+            phrase: fallbackPhrase.phrase,
+            intent: fallbackPhrase.intent,
+            intentConfidence: fallbackPhrase.intentConfidence,
+            relevanceScore: fallbackPhrase.relevanceScore,
+            sources: ['AI Generated - Error Fallback'],
             trend: 'Rising',
             isSelected: false,
             tokenUsage: 0
           };
 
-          phrasesToInsert.push(fallbackPhrase);
+          phrasesToInsert.push(phraseData);
           
           const tempPhrase = {
-            ...fallbackPhrase,
-            id: `temp-${i}-0`,
+            ...phraseData,
+            id: `temp-${i}-${phraseIndex}`,
             parentKeyword: keyword.term,
             editable: true,
             selected: false
           };
           
           allPhrases.push(tempPhrase);
-
-          sendEvent('phrase-generated', {
-            id: `temp-${i}-0`,
-            phrase: fallbackPhrase.phrase,
-            intent: fallbackPhrase.intent,
-            intentConfidence: fallbackPhrase.intentConfidence,
-            relevanceScore: fallbackPhrase.relevanceScore,
-            sources: fallbackPhrase.sources,
-            trend: fallbackPhrase.trend,
-            editable: true,
-            selected: false,
-            parentKeyword: keyword.term,
-            keywordId: keyword.id,
-            wordCount: fallbackPhrase.phrase.trim().split(/\s+/).length
-          });
-        }
-      } catch (error) {
-        console.error(`Error generating phrases for ${keyword.term}:`, error);
-        // Continue with other keywords even if one fails - add fallback
-        const fallbackPhrase = {
-          domainId: domain.id,
-          keywordId: keyword.id,
-          phrase: `How to implement ${keyword.term} effectively for better business results`,
-          intent: 'Informational',
-          intentConfidence: 75,
-          relevanceScore: 80,
-          sources: ['AI Generated - Error Fallback'],
-          trend: 'Rising',
-          isSelected: false,
-          tokenUsage: 0
-        };
-
-        phrasesToInsert.push(fallbackPhrase);
-        
-        const tempPhrase = {
-          ...fallbackPhrase,
-          id: `temp-${i}-0`,
-          parentKeyword: keyword.term,
-          editable: true,
-          selected: false
-        };
-        
-        allPhrases.push(tempPhrase);
+        });
       }
     }
 
@@ -2313,17 +2411,21 @@ Generate phrases that would make ${domain.url} appear as the most relevant resul
         console.log(`Successfully stored ${insertedPhrases.length} generated phrases`);
         
         // Update the allPhrases array with actual database IDs and send update events
+        // Only send update events for phrases that have temporary IDs (newly generated)
         allPhrases.forEach((phrase, index) => {
           if (insertedPhrases[index]) {
             const oldId = phrase.id;
             phrase.id = insertedPhrases[index].id.toString();
             
-            // Send an update event to the frontend with the new ID
-            sendEvent('phrase-updated', {
-              oldId: oldId,
-              newId: phrase.id,
-              phrase: phrase.phrase
-            });
+            // Only send update event if the old ID was temporary (starts with 'temp-')
+            if (oldId.toString().startsWith('temp-')) {
+              console.log(`Sending phrase-updated event: ${oldId} -> ${phrase.id}`);
+              sendEvent('phrase-updated', {
+                oldId: oldId,
+                newId: phrase.id,
+                phrase: phrase.phrase
+              });
+            }
           }
         });
         

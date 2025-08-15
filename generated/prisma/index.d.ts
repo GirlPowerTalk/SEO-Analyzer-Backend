@@ -44,6 +44,26 @@ export type Phrase = $Result.DefaultSelection<Prisma.$PhrasePayload>
  */
 export type AIQueryResult = $Result.DefaultSelection<Prisma.$AIQueryResultPayload>
 /**
+ * Model AnalysisReport
+ * 
+ */
+export type AnalysisReport = $Result.DefaultSelection<Prisma.$AnalysisReportPayload>
+/**
+ * Model ModelPerformance
+ * 
+ */
+export type ModelPerformance = $Result.DefaultSelection<Prisma.$ModelPerformancePayload>
+/**
+ * Model CompetitorTracking
+ * 
+ */
+export type CompetitorTracking = $Result.DefaultSelection<Prisma.$CompetitorTrackingPayload>
+/**
+ * Model PerformanceInsight
+ * 
+ */
+export type PerformanceInsight = $Result.DefaultSelection<Prisma.$PerformanceInsightPayload>
+/**
  * Model DashboardAnalysis
  * 
  */
@@ -318,6 +338,46 @@ export class PrismaClient<
     * ```
     */
   get aIQueryResult(): Prisma.AIQueryResultDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.analysisReport`: Exposes CRUD operations for the **AnalysisReport** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more AnalysisReports
+    * const analysisReports = await prisma.analysisReport.findMany()
+    * ```
+    */
+  get analysisReport(): Prisma.AnalysisReportDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.modelPerformance`: Exposes CRUD operations for the **ModelPerformance** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more ModelPerformances
+    * const modelPerformances = await prisma.modelPerformance.findMany()
+    * ```
+    */
+  get modelPerformance(): Prisma.ModelPerformanceDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.competitorTracking`: Exposes CRUD operations for the **CompetitorTracking** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more CompetitorTrackings
+    * const competitorTrackings = await prisma.competitorTracking.findMany()
+    * ```
+    */
+  get competitorTracking(): Prisma.CompetitorTrackingDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.performanceInsight`: Exposes CRUD operations for the **PerformanceInsight** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more PerformanceInsights
+    * const performanceInsights = await prisma.performanceInsight.findMany()
+    * ```
+    */
+  get performanceInsight(): Prisma.PerformanceInsightDelegate<ExtArgs, ClientOptions>;
 
   /**
    * `prisma.dashboardAnalysis`: Exposes CRUD operations for the **DashboardAnalysis** model.
@@ -944,6 +1004,10 @@ export namespace Prisma {
     Keyword: 'Keyword',
     Phrase: 'Phrase',
     AIQueryResult: 'AIQueryResult',
+    AnalysisReport: 'AnalysisReport',
+    ModelPerformance: 'ModelPerformance',
+    CompetitorTracking: 'CompetitorTracking',
+    PerformanceInsight: 'PerformanceInsight',
     DashboardAnalysis: 'DashboardAnalysis',
     CompetitorAnalysis: 'CompetitorAnalysis',
     SuggestedCompetitor: 'SuggestedCompetitor',
@@ -980,7 +1044,7 @@ export namespace Prisma {
       omit: GlobalOmitOptions
     }
     meta: {
-      modelProps: "user" | "domain" | "crawlResult" | "keyword" | "phrase" | "aIQueryResult" | "dashboardAnalysis" | "competitorAnalysis" | "suggestedCompetitor" | "analysisPhase" | "semanticAnalysis" | "keywordAnalysis" | "searchVolumeClassification" | "intentClassification" | "communityInsight" | "searchPattern" | "phraseIntentClassification" | "phraseScore" | "intentPhraseGeneration" | "communityMiningResult" | "searchPatternResult" | "intentClassificationResult" | "generatedIntentPhrase" | "relevanceScoreResult"
+      modelProps: "user" | "domain" | "crawlResult" | "keyword" | "phrase" | "aIQueryResult" | "analysisReport" | "modelPerformance" | "competitorTracking" | "performanceInsight" | "dashboardAnalysis" | "competitorAnalysis" | "suggestedCompetitor" | "analysisPhase" | "semanticAnalysis" | "keywordAnalysis" | "searchVolumeClassification" | "intentClassification" | "communityInsight" | "searchPattern" | "phraseIntentClassification" | "phraseScore" | "intentPhraseGeneration" | "communityMiningResult" | "searchPatternResult" | "intentClassificationResult" | "generatedIntentPhrase" | "relevanceScoreResult"
       txIsolationLevel: Prisma.TransactionIsolationLevel
     }
     model: {
@@ -1401,6 +1465,286 @@ export namespace Prisma {
           count: {
             args: Prisma.AIQueryResultCountArgs<ExtArgs>
             result: $Utils.Optional<AIQueryResultCountAggregateOutputType> | number
+          }
+        }
+      }
+      AnalysisReport: {
+        payload: Prisma.$AnalysisReportPayload<ExtArgs>
+        fields: Prisma.AnalysisReportFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.AnalysisReportFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AnalysisReportPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.AnalysisReportFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AnalysisReportPayload>
+          }
+          findFirst: {
+            args: Prisma.AnalysisReportFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AnalysisReportPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.AnalysisReportFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AnalysisReportPayload>
+          }
+          findMany: {
+            args: Prisma.AnalysisReportFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AnalysisReportPayload>[]
+          }
+          create: {
+            args: Prisma.AnalysisReportCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AnalysisReportPayload>
+          }
+          createMany: {
+            args: Prisma.AnalysisReportCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.AnalysisReportCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AnalysisReportPayload>[]
+          }
+          delete: {
+            args: Prisma.AnalysisReportDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AnalysisReportPayload>
+          }
+          update: {
+            args: Prisma.AnalysisReportUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AnalysisReportPayload>
+          }
+          deleteMany: {
+            args: Prisma.AnalysisReportDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.AnalysisReportUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          upsert: {
+            args: Prisma.AnalysisReportUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AnalysisReportPayload>
+          }
+          aggregate: {
+            args: Prisma.AnalysisReportAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateAnalysisReport>
+          }
+          groupBy: {
+            args: Prisma.AnalysisReportGroupByArgs<ExtArgs>
+            result: $Utils.Optional<AnalysisReportGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.AnalysisReportCountArgs<ExtArgs>
+            result: $Utils.Optional<AnalysisReportCountAggregateOutputType> | number
+          }
+        }
+      }
+      ModelPerformance: {
+        payload: Prisma.$ModelPerformancePayload<ExtArgs>
+        fields: Prisma.ModelPerformanceFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.ModelPerformanceFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ModelPerformancePayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.ModelPerformanceFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ModelPerformancePayload>
+          }
+          findFirst: {
+            args: Prisma.ModelPerformanceFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ModelPerformancePayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.ModelPerformanceFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ModelPerformancePayload>
+          }
+          findMany: {
+            args: Prisma.ModelPerformanceFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ModelPerformancePayload>[]
+          }
+          create: {
+            args: Prisma.ModelPerformanceCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ModelPerformancePayload>
+          }
+          createMany: {
+            args: Prisma.ModelPerformanceCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.ModelPerformanceCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ModelPerformancePayload>[]
+          }
+          delete: {
+            args: Prisma.ModelPerformanceDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ModelPerformancePayload>
+          }
+          update: {
+            args: Prisma.ModelPerformanceUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ModelPerformancePayload>
+          }
+          deleteMany: {
+            args: Prisma.ModelPerformanceDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.ModelPerformanceUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          upsert: {
+            args: Prisma.ModelPerformanceUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ModelPerformancePayload>
+          }
+          aggregate: {
+            args: Prisma.ModelPerformanceAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateModelPerformance>
+          }
+          groupBy: {
+            args: Prisma.ModelPerformanceGroupByArgs<ExtArgs>
+            result: $Utils.Optional<ModelPerformanceGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.ModelPerformanceCountArgs<ExtArgs>
+            result: $Utils.Optional<ModelPerformanceCountAggregateOutputType> | number
+          }
+        }
+      }
+      CompetitorTracking: {
+        payload: Prisma.$CompetitorTrackingPayload<ExtArgs>
+        fields: Prisma.CompetitorTrackingFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.CompetitorTrackingFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$CompetitorTrackingPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.CompetitorTrackingFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$CompetitorTrackingPayload>
+          }
+          findFirst: {
+            args: Prisma.CompetitorTrackingFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$CompetitorTrackingPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.CompetitorTrackingFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$CompetitorTrackingPayload>
+          }
+          findMany: {
+            args: Prisma.CompetitorTrackingFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$CompetitorTrackingPayload>[]
+          }
+          create: {
+            args: Prisma.CompetitorTrackingCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$CompetitorTrackingPayload>
+          }
+          createMany: {
+            args: Prisma.CompetitorTrackingCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.CompetitorTrackingCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$CompetitorTrackingPayload>[]
+          }
+          delete: {
+            args: Prisma.CompetitorTrackingDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$CompetitorTrackingPayload>
+          }
+          update: {
+            args: Prisma.CompetitorTrackingUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$CompetitorTrackingPayload>
+          }
+          deleteMany: {
+            args: Prisma.CompetitorTrackingDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.CompetitorTrackingUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          upsert: {
+            args: Prisma.CompetitorTrackingUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$CompetitorTrackingPayload>
+          }
+          aggregate: {
+            args: Prisma.CompetitorTrackingAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateCompetitorTracking>
+          }
+          groupBy: {
+            args: Prisma.CompetitorTrackingGroupByArgs<ExtArgs>
+            result: $Utils.Optional<CompetitorTrackingGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.CompetitorTrackingCountArgs<ExtArgs>
+            result: $Utils.Optional<CompetitorTrackingCountAggregateOutputType> | number
+          }
+        }
+      }
+      PerformanceInsight: {
+        payload: Prisma.$PerformanceInsightPayload<ExtArgs>
+        fields: Prisma.PerformanceInsightFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.PerformanceInsightFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PerformanceInsightPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.PerformanceInsightFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PerformanceInsightPayload>
+          }
+          findFirst: {
+            args: Prisma.PerformanceInsightFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PerformanceInsightPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.PerformanceInsightFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PerformanceInsightPayload>
+          }
+          findMany: {
+            args: Prisma.PerformanceInsightFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PerformanceInsightPayload>[]
+          }
+          create: {
+            args: Prisma.PerformanceInsightCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PerformanceInsightPayload>
+          }
+          createMany: {
+            args: Prisma.PerformanceInsightCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.PerformanceInsightCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PerformanceInsightPayload>[]
+          }
+          delete: {
+            args: Prisma.PerformanceInsightDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PerformanceInsightPayload>
+          }
+          update: {
+            args: Prisma.PerformanceInsightUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PerformanceInsightPayload>
+          }
+          deleteMany: {
+            args: Prisma.PerformanceInsightDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.PerformanceInsightUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          upsert: {
+            args: Prisma.PerformanceInsightUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PerformanceInsightPayload>
+          }
+          aggregate: {
+            args: Prisma.PerformanceInsightAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregatePerformanceInsight>
+          }
+          groupBy: {
+            args: Prisma.PerformanceInsightGroupByArgs<ExtArgs>
+            result: $Utils.Optional<PerformanceInsightGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.PerformanceInsightCountArgs<ExtArgs>
+            result: $Utils.Optional<PerformanceInsightCountAggregateOutputType> | number
           }
         }
       }
@@ -2754,6 +3098,10 @@ export namespace Prisma {
     keyword?: KeywordOmit
     phrase?: PhraseOmit
     aIQueryResult?: AIQueryResultOmit
+    analysisReport?: AnalysisReportOmit
+    modelPerformance?: ModelPerformanceOmit
+    competitorTracking?: CompetitorTrackingOmit
+    performanceInsight?: PerformanceInsightOmit
     dashboardAnalysis?: DashboardAnalysisOmit
     competitorAnalysis?: CompetitorAnalysisOmit
     suggestedCompetitor?: SuggestedCompetitorOmit
@@ -2915,6 +3263,10 @@ export namespace Prisma {
     intentClassificationResults: number
     generatedIntentPhrases: number
     relevanceScoreResults: number
+    analysisReports: number
+    modelPerformances: number
+    competitorTrackings: number
+    performanceInsights: number
   }
 
   export type DomainCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -2936,6 +3288,10 @@ export namespace Prisma {
     intentClassificationResults?: boolean | DomainCountOutputTypeCountIntentClassificationResultsArgs
     generatedIntentPhrases?: boolean | DomainCountOutputTypeCountGeneratedIntentPhrasesArgs
     relevanceScoreResults?: boolean | DomainCountOutputTypeCountRelevanceScoreResultsArgs
+    analysisReports?: boolean | DomainCountOutputTypeCountAnalysisReportsArgs
+    modelPerformances?: boolean | DomainCountOutputTypeCountModelPerformancesArgs
+    competitorTrackings?: boolean | DomainCountOutputTypeCountCompetitorTrackingsArgs
+    performanceInsights?: boolean | DomainCountOutputTypeCountPerformanceInsightsArgs
   }
 
   // Custom InputTypes
@@ -3073,6 +3429,34 @@ export namespace Prisma {
    */
   export type DomainCountOutputTypeCountRelevanceScoreResultsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: RelevanceScoreResultWhereInput
+  }
+
+  /**
+   * DomainCountOutputType without action
+   */
+  export type DomainCountOutputTypeCountAnalysisReportsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: AnalysisReportWhereInput
+  }
+
+  /**
+   * DomainCountOutputType without action
+   */
+  export type DomainCountOutputTypeCountModelPerformancesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: ModelPerformanceWhereInput
+  }
+
+  /**
+   * DomainCountOutputType without action
+   */
+  export type DomainCountOutputTypeCountCompetitorTrackingsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: CompetitorTrackingWhereInput
+  }
+
+  /**
+   * DomainCountOutputType without action
+   */
+  export type DomainCountOutputTypeCountPerformanceInsightsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: PerformanceInsightWhereInput
   }
 
 
@@ -4566,6 +4950,10 @@ export namespace Prisma {
     intentClassificationResults?: boolean | Domain$intentClassificationResultsArgs<ExtArgs>
     generatedIntentPhrases?: boolean | Domain$generatedIntentPhrasesArgs<ExtArgs>
     relevanceScoreResults?: boolean | Domain$relevanceScoreResultsArgs<ExtArgs>
+    analysisReports?: boolean | Domain$analysisReportsArgs<ExtArgs>
+    modelPerformances?: boolean | Domain$modelPerformancesArgs<ExtArgs>
+    competitorTrackings?: boolean | Domain$competitorTrackingsArgs<ExtArgs>
+    performanceInsights?: boolean | Domain$performanceInsightsArgs<ExtArgs>
     _count?: boolean | DomainCountOutputTypeDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["domain"]>
 
@@ -4622,6 +5010,10 @@ export namespace Prisma {
     intentClassificationResults?: boolean | Domain$intentClassificationResultsArgs<ExtArgs>
     generatedIntentPhrases?: boolean | Domain$generatedIntentPhrasesArgs<ExtArgs>
     relevanceScoreResults?: boolean | Domain$relevanceScoreResultsArgs<ExtArgs>
+    analysisReports?: boolean | Domain$analysisReportsArgs<ExtArgs>
+    modelPerformances?: boolean | Domain$modelPerformancesArgs<ExtArgs>
+    competitorTrackings?: boolean | Domain$competitorTrackingsArgs<ExtArgs>
+    performanceInsights?: boolean | Domain$performanceInsightsArgs<ExtArgs>
     _count?: boolean | DomainCountOutputTypeDefaultArgs<ExtArgs>
   }
   export type DomainIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -4650,6 +5042,10 @@ export namespace Prisma {
       intentClassificationResults: Prisma.$IntentClassificationResultPayload<ExtArgs>[]
       generatedIntentPhrases: Prisma.$GeneratedIntentPhrasePayload<ExtArgs>[]
       relevanceScoreResults: Prisma.$RelevanceScoreResultPayload<ExtArgs>[]
+      analysisReports: Prisma.$AnalysisReportPayload<ExtArgs>[]
+      modelPerformances: Prisma.$ModelPerformancePayload<ExtArgs>[]
+      competitorTrackings: Prisma.$CompetitorTrackingPayload<ExtArgs>[]
+      performanceInsights: Prisma.$PerformanceInsightPayload<ExtArgs>[]
     }
     scalars: $Extensions.GetPayloadResult<{
       id: number
@@ -5047,6 +5443,10 @@ export namespace Prisma {
     intentClassificationResults<T extends Domain$intentClassificationResultsArgs<ExtArgs> = {}>(args?: Subset<T, Domain$intentClassificationResultsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$IntentClassificationResultPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     generatedIntentPhrases<T extends Domain$generatedIntentPhrasesArgs<ExtArgs> = {}>(args?: Subset<T, Domain$generatedIntentPhrasesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$GeneratedIntentPhrasePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     relevanceScoreResults<T extends Domain$relevanceScoreResultsArgs<ExtArgs> = {}>(args?: Subset<T, Domain$relevanceScoreResultsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$RelevanceScoreResultPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    analysisReports<T extends Domain$analysisReportsArgs<ExtArgs> = {}>(args?: Subset<T, Domain$analysisReportsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$AnalysisReportPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    modelPerformances<T extends Domain$modelPerformancesArgs<ExtArgs> = {}>(args?: Subset<T, Domain$modelPerformancesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ModelPerformancePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    competitorTrackings<T extends Domain$competitorTrackingsArgs<ExtArgs> = {}>(args?: Subset<T, Domain$competitorTrackingsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$CompetitorTrackingPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    performanceInsights<T extends Domain$performanceInsightsArgs<ExtArgs> = {}>(args?: Subset<T, Domain$performanceInsightsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$PerformanceInsightPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
      * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -5894,6 +6294,102 @@ export namespace Prisma {
     take?: number
     skip?: number
     distinct?: RelevanceScoreResultScalarFieldEnum | RelevanceScoreResultScalarFieldEnum[]
+  }
+
+  /**
+   * Domain.analysisReports
+   */
+  export type Domain$analysisReportsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AnalysisReport
+     */
+    select?: AnalysisReportSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AnalysisReport
+     */
+    omit?: AnalysisReportOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AnalysisReportInclude<ExtArgs> | null
+    where?: AnalysisReportWhereInput
+    orderBy?: AnalysisReportOrderByWithRelationInput | AnalysisReportOrderByWithRelationInput[]
+    cursor?: AnalysisReportWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: AnalysisReportScalarFieldEnum | AnalysisReportScalarFieldEnum[]
+  }
+
+  /**
+   * Domain.modelPerformances
+   */
+  export type Domain$modelPerformancesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ModelPerformance
+     */
+    select?: ModelPerformanceSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ModelPerformance
+     */
+    omit?: ModelPerformanceOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ModelPerformanceInclude<ExtArgs> | null
+    where?: ModelPerformanceWhereInput
+    orderBy?: ModelPerformanceOrderByWithRelationInput | ModelPerformanceOrderByWithRelationInput[]
+    cursor?: ModelPerformanceWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: ModelPerformanceScalarFieldEnum | ModelPerformanceScalarFieldEnum[]
+  }
+
+  /**
+   * Domain.competitorTrackings
+   */
+  export type Domain$competitorTrackingsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CompetitorTracking
+     */
+    select?: CompetitorTrackingSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the CompetitorTracking
+     */
+    omit?: CompetitorTrackingOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: CompetitorTrackingInclude<ExtArgs> | null
+    where?: CompetitorTrackingWhereInput
+    orderBy?: CompetitorTrackingOrderByWithRelationInput | CompetitorTrackingOrderByWithRelationInput[]
+    cursor?: CompetitorTrackingWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: CompetitorTrackingScalarFieldEnum | CompetitorTrackingScalarFieldEnum[]
+  }
+
+  /**
+   * Domain.performanceInsights
+   */
+  export type Domain$performanceInsightsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PerformanceInsight
+     */
+    select?: PerformanceInsightSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PerformanceInsight
+     */
+    omit?: PerformanceInsightOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: PerformanceInsightInclude<ExtArgs> | null
+    where?: PerformanceInsightWhereInput
+    orderBy?: PerformanceInsightOrderByWithRelationInput | PerformanceInsightOrderByWithRelationInput[]
+    cursor?: PerformanceInsightWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: PerformanceInsightScalarFieldEnum | PerformanceInsightScalarFieldEnum[]
   }
 
   /**
@@ -9458,6 +9954,9 @@ export namespace Prisma {
     accuracy: number | null
     sentiment: number | null
     overall: number | null
+    domainRank: number | null
+    confidence: number | null
+    competitorMatchScore: number | null
   }
 
   export type AIQueryResultSumAggregateOutputType = {
@@ -9470,6 +9969,9 @@ export namespace Prisma {
     accuracy: number | null
     sentiment: number | null
     overall: number | null
+    domainRank: number | null
+    confidence: number | null
+    competitorMatchScore: number | null
   }
 
   export type AIQueryResultMinAggregateOutputType = {
@@ -9484,6 +9986,9 @@ export namespace Prisma {
     accuracy: number | null
     sentiment: number | null
     overall: number | null
+    domainRank: number | null
+    confidence: number | null
+    competitorMatchScore: number | null
     createdAt: Date | null
   }
 
@@ -9499,6 +10004,9 @@ export namespace Prisma {
     accuracy: number | null
     sentiment: number | null
     overall: number | null
+    domainRank: number | null
+    confidence: number | null
+    competitorMatchScore: number | null
     createdAt: Date | null
   }
 
@@ -9514,6 +10022,12 @@ export namespace Prisma {
     accuracy: number
     sentiment: number
     overall: number
+    domainRank: number
+    foundDomains: number
+    confidence: number
+    sources: number
+    competitorUrls: number
+    competitorMatchScore: number
     createdAt: number
     _all: number
   }
@@ -9529,6 +10043,9 @@ export namespace Prisma {
     accuracy?: true
     sentiment?: true
     overall?: true
+    domainRank?: true
+    confidence?: true
+    competitorMatchScore?: true
   }
 
   export type AIQueryResultSumAggregateInputType = {
@@ -9541,6 +10058,9 @@ export namespace Prisma {
     accuracy?: true
     sentiment?: true
     overall?: true
+    domainRank?: true
+    confidence?: true
+    competitorMatchScore?: true
   }
 
   export type AIQueryResultMinAggregateInputType = {
@@ -9555,6 +10075,9 @@ export namespace Prisma {
     accuracy?: true
     sentiment?: true
     overall?: true
+    domainRank?: true
+    confidence?: true
+    competitorMatchScore?: true
     createdAt?: true
   }
 
@@ -9570,6 +10093,9 @@ export namespace Prisma {
     accuracy?: true
     sentiment?: true
     overall?: true
+    domainRank?: true
+    confidence?: true
+    competitorMatchScore?: true
     createdAt?: true
   }
 
@@ -9585,6 +10111,12 @@ export namespace Prisma {
     accuracy?: true
     sentiment?: true
     overall?: true
+    domainRank?: true
+    foundDomains?: true
+    confidence?: true
+    sources?: true
+    competitorUrls?: true
+    competitorMatchScore?: true
     createdAt?: true
     _all?: true
   }
@@ -9687,6 +10219,12 @@ export namespace Prisma {
     accuracy: number
     sentiment: number
     overall: number
+    domainRank: number | null
+    foundDomains: JsonValue | null
+    confidence: number | null
+    sources: JsonValue | null
+    competitorUrls: JsonValue | null
+    competitorMatchScore: number | null
     createdAt: Date
     _count: AIQueryResultCountAggregateOutputType | null
     _avg: AIQueryResultAvgAggregateOutputType | null
@@ -9721,6 +10259,12 @@ export namespace Prisma {
     accuracy?: boolean
     sentiment?: boolean
     overall?: boolean
+    domainRank?: boolean
+    foundDomains?: boolean
+    confidence?: boolean
+    sources?: boolean
+    competitorUrls?: boolean
+    competitorMatchScore?: boolean
     createdAt?: boolean
     phrase?: boolean | GeneratedIntentPhraseDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["aIQueryResult"]>
@@ -9737,6 +10281,12 @@ export namespace Prisma {
     accuracy?: boolean
     sentiment?: boolean
     overall?: boolean
+    domainRank?: boolean
+    foundDomains?: boolean
+    confidence?: boolean
+    sources?: boolean
+    competitorUrls?: boolean
+    competitorMatchScore?: boolean
     createdAt?: boolean
     phrase?: boolean | GeneratedIntentPhraseDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["aIQueryResult"]>
@@ -9754,10 +10304,16 @@ export namespace Prisma {
     accuracy?: boolean
     sentiment?: boolean
     overall?: boolean
+    domainRank?: boolean
+    foundDomains?: boolean
+    confidence?: boolean
+    sources?: boolean
+    competitorUrls?: boolean
+    competitorMatchScore?: boolean
     createdAt?: boolean
   }
 
-  export type AIQueryResultOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "phraseId" | "model" | "response" | "latency" | "cost" | "presence" | "relevance" | "accuracy" | "sentiment" | "overall" | "createdAt", ExtArgs["result"]["aIQueryResult"]>
+  export type AIQueryResultOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "phraseId" | "model" | "response" | "latency" | "cost" | "presence" | "relevance" | "accuracy" | "sentiment" | "overall" | "domainRank" | "foundDomains" | "confidence" | "sources" | "competitorUrls" | "competitorMatchScore" | "createdAt", ExtArgs["result"]["aIQueryResult"]>
   export type AIQueryResultInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     phrase?: boolean | GeneratedIntentPhraseDefaultArgs<ExtArgs>
   }
@@ -9782,6 +10338,12 @@ export namespace Prisma {
       accuracy: number
       sentiment: number
       overall: number
+      domainRank: number | null
+      foundDomains: Prisma.JsonValue | null
+      confidence: number | null
+      sources: Prisma.JsonValue | null
+      competitorUrls: Prisma.JsonValue | null
+      competitorMatchScore: number | null
       createdAt: Date
     }, ExtArgs["result"]["aIQueryResult"]>
     composites: {}
@@ -10188,6 +10750,12 @@ export namespace Prisma {
     readonly accuracy: FieldRef<"AIQueryResult", 'Int'>
     readonly sentiment: FieldRef<"AIQueryResult", 'Int'>
     readonly overall: FieldRef<"AIQueryResult", 'Float'>
+    readonly domainRank: FieldRef<"AIQueryResult", 'Int'>
+    readonly foundDomains: FieldRef<"AIQueryResult", 'Json'>
+    readonly confidence: FieldRef<"AIQueryResult", 'Float'>
+    readonly sources: FieldRef<"AIQueryResult", 'Json'>
+    readonly competitorUrls: FieldRef<"AIQueryResult", 'Json'>
+    readonly competitorMatchScore: FieldRef<"AIQueryResult", 'Float'>
     readonly createdAt: FieldRef<"AIQueryResult", 'DateTime'>
   }
     
@@ -10562,6 +11130,4506 @@ export namespace Prisma {
      * Choose, which related nodes to fetch as well
      */
     include?: AIQueryResultInclude<ExtArgs> | null
+  }
+
+
+  /**
+   * Model AnalysisReport
+   */
+
+  export type AggregateAnalysisReport = {
+    _count: AnalysisReportCountAggregateOutputType | null
+    _avg: AnalysisReportAvgAggregateOutputType | null
+    _sum: AnalysisReportSumAggregateOutputType | null
+    _min: AnalysisReportMinAggregateOutputType | null
+    _max: AnalysisReportMaxAggregateOutputType | null
+  }
+
+  export type AnalysisReportAvgAggregateOutputType = {
+    id: number | null
+    domainId: number | null
+    overallScore: number | null
+  }
+
+  export type AnalysisReportSumAggregateOutputType = {
+    id: number | null
+    domainId: number | null
+    overallScore: number | null
+  }
+
+  export type AnalysisReportMinAggregateOutputType = {
+    id: number | null
+    domainId: number | null
+    overallScore: number | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type AnalysisReportMaxAggregateOutputType = {
+    id: number | null
+    domainId: number | null
+    overallScore: number | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type AnalysisReportCountAggregateOutputType = {
+    id: number
+    domainId: number
+    overallScore: number
+    scoreBreakdown: number
+    modelPerformance: number
+    competitorAnalysis: number
+    performanceInsights: number
+    recommendations: number
+    analysisMetadata: number
+    createdAt: number
+    updatedAt: number
+    _all: number
+  }
+
+
+  export type AnalysisReportAvgAggregateInputType = {
+    id?: true
+    domainId?: true
+    overallScore?: true
+  }
+
+  export type AnalysisReportSumAggregateInputType = {
+    id?: true
+    domainId?: true
+    overallScore?: true
+  }
+
+  export type AnalysisReportMinAggregateInputType = {
+    id?: true
+    domainId?: true
+    overallScore?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type AnalysisReportMaxAggregateInputType = {
+    id?: true
+    domainId?: true
+    overallScore?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type AnalysisReportCountAggregateInputType = {
+    id?: true
+    domainId?: true
+    overallScore?: true
+    scoreBreakdown?: true
+    modelPerformance?: true
+    competitorAnalysis?: true
+    performanceInsights?: true
+    recommendations?: true
+    analysisMetadata?: true
+    createdAt?: true
+    updatedAt?: true
+    _all?: true
+  }
+
+  export type AnalysisReportAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which AnalysisReport to aggregate.
+     */
+    where?: AnalysisReportWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of AnalysisReports to fetch.
+     */
+    orderBy?: AnalysisReportOrderByWithRelationInput | AnalysisReportOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: AnalysisReportWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` AnalysisReports from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` AnalysisReports.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned AnalysisReports
+    **/
+    _count?: true | AnalysisReportCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to average
+    **/
+    _avg?: AnalysisReportAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to sum
+    **/
+    _sum?: AnalysisReportSumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: AnalysisReportMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: AnalysisReportMaxAggregateInputType
+  }
+
+  export type GetAnalysisReportAggregateType<T extends AnalysisReportAggregateArgs> = {
+        [P in keyof T & keyof AggregateAnalysisReport]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateAnalysisReport[P]>
+      : GetScalarType<T[P], AggregateAnalysisReport[P]>
+  }
+
+
+
+
+  export type AnalysisReportGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: AnalysisReportWhereInput
+    orderBy?: AnalysisReportOrderByWithAggregationInput | AnalysisReportOrderByWithAggregationInput[]
+    by: AnalysisReportScalarFieldEnum[] | AnalysisReportScalarFieldEnum
+    having?: AnalysisReportScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: AnalysisReportCountAggregateInputType | true
+    _avg?: AnalysisReportAvgAggregateInputType
+    _sum?: AnalysisReportSumAggregateInputType
+    _min?: AnalysisReportMinAggregateInputType
+    _max?: AnalysisReportMaxAggregateInputType
+  }
+
+  export type AnalysisReportGroupByOutputType = {
+    id: number
+    domainId: number | null
+    overallScore: number
+    scoreBreakdown: JsonValue
+    modelPerformance: JsonValue
+    competitorAnalysis: JsonValue
+    performanceInsights: JsonValue
+    recommendations: JsonValue
+    analysisMetadata: JsonValue
+    createdAt: Date
+    updatedAt: Date
+    _count: AnalysisReportCountAggregateOutputType | null
+    _avg: AnalysisReportAvgAggregateOutputType | null
+    _sum: AnalysisReportSumAggregateOutputType | null
+    _min: AnalysisReportMinAggregateOutputType | null
+    _max: AnalysisReportMaxAggregateOutputType | null
+  }
+
+  type GetAnalysisReportGroupByPayload<T extends AnalysisReportGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<AnalysisReportGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof AnalysisReportGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], AnalysisReportGroupByOutputType[P]>
+            : GetScalarType<T[P], AnalysisReportGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type AnalysisReportSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    domainId?: boolean
+    overallScore?: boolean
+    scoreBreakdown?: boolean
+    modelPerformance?: boolean
+    competitorAnalysis?: boolean
+    performanceInsights?: boolean
+    recommendations?: boolean
+    analysisMetadata?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    domain?: boolean | AnalysisReport$domainArgs<ExtArgs>
+  }, ExtArgs["result"]["analysisReport"]>
+
+  export type AnalysisReportSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    domainId?: boolean
+    overallScore?: boolean
+    scoreBreakdown?: boolean
+    modelPerformance?: boolean
+    competitorAnalysis?: boolean
+    performanceInsights?: boolean
+    recommendations?: boolean
+    analysisMetadata?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    domain?: boolean | AnalysisReport$domainArgs<ExtArgs>
+  }, ExtArgs["result"]["analysisReport"]>
+
+
+  export type AnalysisReportSelectScalar = {
+    id?: boolean
+    domainId?: boolean
+    overallScore?: boolean
+    scoreBreakdown?: boolean
+    modelPerformance?: boolean
+    competitorAnalysis?: boolean
+    performanceInsights?: boolean
+    recommendations?: boolean
+    analysisMetadata?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+  }
+
+  export type AnalysisReportOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "domainId" | "overallScore" | "scoreBreakdown" | "modelPerformance" | "competitorAnalysis" | "performanceInsights" | "recommendations" | "analysisMetadata" | "createdAt" | "updatedAt", ExtArgs["result"]["analysisReport"]>
+  export type AnalysisReportInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    domain?: boolean | AnalysisReport$domainArgs<ExtArgs>
+  }
+  export type AnalysisReportIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    domain?: boolean | AnalysisReport$domainArgs<ExtArgs>
+  }
+
+  export type $AnalysisReportPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "AnalysisReport"
+    objects: {
+      domain: Prisma.$DomainPayload<ExtArgs> | null
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      id: number
+      domainId: number | null
+      overallScore: number
+      scoreBreakdown: Prisma.JsonValue
+      modelPerformance: Prisma.JsonValue
+      competitorAnalysis: Prisma.JsonValue
+      performanceInsights: Prisma.JsonValue
+      recommendations: Prisma.JsonValue
+      analysisMetadata: Prisma.JsonValue
+      createdAt: Date
+      updatedAt: Date
+    }, ExtArgs["result"]["analysisReport"]>
+    composites: {}
+  }
+
+  type AnalysisReportGetPayload<S extends boolean | null | undefined | AnalysisReportDefaultArgs> = $Result.GetResult<Prisma.$AnalysisReportPayload, S>
+
+  type AnalysisReportCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<AnalysisReportFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: AnalysisReportCountAggregateInputType | true
+    }
+
+  export interface AnalysisReportDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['AnalysisReport'], meta: { name: 'AnalysisReport' } }
+    /**
+     * Find zero or one AnalysisReport that matches the filter.
+     * @param {AnalysisReportFindUniqueArgs} args - Arguments to find a AnalysisReport
+     * @example
+     * // Get one AnalysisReport
+     * const analysisReport = await prisma.analysisReport.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends AnalysisReportFindUniqueArgs>(args: SelectSubset<T, AnalysisReportFindUniqueArgs<ExtArgs>>): Prisma__AnalysisReportClient<$Result.GetResult<Prisma.$AnalysisReportPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one AnalysisReport that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {AnalysisReportFindUniqueOrThrowArgs} args - Arguments to find a AnalysisReport
+     * @example
+     * // Get one AnalysisReport
+     * const analysisReport = await prisma.analysisReport.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends AnalysisReportFindUniqueOrThrowArgs>(args: SelectSubset<T, AnalysisReportFindUniqueOrThrowArgs<ExtArgs>>): Prisma__AnalysisReportClient<$Result.GetResult<Prisma.$AnalysisReportPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first AnalysisReport that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AnalysisReportFindFirstArgs} args - Arguments to find a AnalysisReport
+     * @example
+     * // Get one AnalysisReport
+     * const analysisReport = await prisma.analysisReport.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends AnalysisReportFindFirstArgs>(args?: SelectSubset<T, AnalysisReportFindFirstArgs<ExtArgs>>): Prisma__AnalysisReportClient<$Result.GetResult<Prisma.$AnalysisReportPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first AnalysisReport that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AnalysisReportFindFirstOrThrowArgs} args - Arguments to find a AnalysisReport
+     * @example
+     * // Get one AnalysisReport
+     * const analysisReport = await prisma.analysisReport.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends AnalysisReportFindFirstOrThrowArgs>(args?: SelectSubset<T, AnalysisReportFindFirstOrThrowArgs<ExtArgs>>): Prisma__AnalysisReportClient<$Result.GetResult<Prisma.$AnalysisReportPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more AnalysisReports that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AnalysisReportFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all AnalysisReports
+     * const analysisReports = await prisma.analysisReport.findMany()
+     * 
+     * // Get first 10 AnalysisReports
+     * const analysisReports = await prisma.analysisReport.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const analysisReportWithIdOnly = await prisma.analysisReport.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends AnalysisReportFindManyArgs>(args?: SelectSubset<T, AnalysisReportFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$AnalysisReportPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a AnalysisReport.
+     * @param {AnalysisReportCreateArgs} args - Arguments to create a AnalysisReport.
+     * @example
+     * // Create one AnalysisReport
+     * const AnalysisReport = await prisma.analysisReport.create({
+     *   data: {
+     *     // ... data to create a AnalysisReport
+     *   }
+     * })
+     * 
+     */
+    create<T extends AnalysisReportCreateArgs>(args: SelectSubset<T, AnalysisReportCreateArgs<ExtArgs>>): Prisma__AnalysisReportClient<$Result.GetResult<Prisma.$AnalysisReportPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many AnalysisReports.
+     * @param {AnalysisReportCreateManyArgs} args - Arguments to create many AnalysisReports.
+     * @example
+     * // Create many AnalysisReports
+     * const analysisReport = await prisma.analysisReport.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends AnalysisReportCreateManyArgs>(args?: SelectSubset<T, AnalysisReportCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many AnalysisReports and returns the data saved in the database.
+     * @param {AnalysisReportCreateManyAndReturnArgs} args - Arguments to create many AnalysisReports.
+     * @example
+     * // Create many AnalysisReports
+     * const analysisReport = await prisma.analysisReport.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many AnalysisReports and only return the `id`
+     * const analysisReportWithIdOnly = await prisma.analysisReport.createManyAndReturn({
+     *   select: { id: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends AnalysisReportCreateManyAndReturnArgs>(args?: SelectSubset<T, AnalysisReportCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$AnalysisReportPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a AnalysisReport.
+     * @param {AnalysisReportDeleteArgs} args - Arguments to delete one AnalysisReport.
+     * @example
+     * // Delete one AnalysisReport
+     * const AnalysisReport = await prisma.analysisReport.delete({
+     *   where: {
+     *     // ... filter to delete one AnalysisReport
+     *   }
+     * })
+     * 
+     */
+    delete<T extends AnalysisReportDeleteArgs>(args: SelectSubset<T, AnalysisReportDeleteArgs<ExtArgs>>): Prisma__AnalysisReportClient<$Result.GetResult<Prisma.$AnalysisReportPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one AnalysisReport.
+     * @param {AnalysisReportUpdateArgs} args - Arguments to update one AnalysisReport.
+     * @example
+     * // Update one AnalysisReport
+     * const analysisReport = await prisma.analysisReport.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends AnalysisReportUpdateArgs>(args: SelectSubset<T, AnalysisReportUpdateArgs<ExtArgs>>): Prisma__AnalysisReportClient<$Result.GetResult<Prisma.$AnalysisReportPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more AnalysisReports.
+     * @param {AnalysisReportDeleteManyArgs} args - Arguments to filter AnalysisReports to delete.
+     * @example
+     * // Delete a few AnalysisReports
+     * const { count } = await prisma.analysisReport.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends AnalysisReportDeleteManyArgs>(args?: SelectSubset<T, AnalysisReportDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more AnalysisReports.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AnalysisReportUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many AnalysisReports
+     * const analysisReport = await prisma.analysisReport.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends AnalysisReportUpdateManyArgs>(args: SelectSubset<T, AnalysisReportUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create or update one AnalysisReport.
+     * @param {AnalysisReportUpsertArgs} args - Arguments to update or create a AnalysisReport.
+     * @example
+     * // Update or create a AnalysisReport
+     * const analysisReport = await prisma.analysisReport.upsert({
+     *   create: {
+     *     // ... data to create a AnalysisReport
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the AnalysisReport we want to update
+     *   }
+     * })
+     */
+    upsert<T extends AnalysisReportUpsertArgs>(args: SelectSubset<T, AnalysisReportUpsertArgs<ExtArgs>>): Prisma__AnalysisReportClient<$Result.GetResult<Prisma.$AnalysisReportPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of AnalysisReports.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AnalysisReportCountArgs} args - Arguments to filter AnalysisReports to count.
+     * @example
+     * // Count the number of AnalysisReports
+     * const count = await prisma.analysisReport.count({
+     *   where: {
+     *     // ... the filter for the AnalysisReports we want to count
+     *   }
+     * })
+    **/
+    count<T extends AnalysisReportCountArgs>(
+      args?: Subset<T, AnalysisReportCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], AnalysisReportCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a AnalysisReport.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AnalysisReportAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends AnalysisReportAggregateArgs>(args: Subset<T, AnalysisReportAggregateArgs>): Prisma.PrismaPromise<GetAnalysisReportAggregateType<T>>
+
+    /**
+     * Group by AnalysisReport.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AnalysisReportGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends AnalysisReportGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: AnalysisReportGroupByArgs['orderBy'] }
+        : { orderBy?: AnalysisReportGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, AnalysisReportGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetAnalysisReportGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the AnalysisReport model
+   */
+  readonly fields: AnalysisReportFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for AnalysisReport.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__AnalysisReportClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    domain<T extends AnalysisReport$domainArgs<ExtArgs> = {}>(args?: Subset<T, AnalysisReport$domainArgs<ExtArgs>>): Prisma__DomainClient<$Result.GetResult<Prisma.$DomainPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the AnalysisReport model
+   */
+  interface AnalysisReportFieldRefs {
+    readonly id: FieldRef<"AnalysisReport", 'Int'>
+    readonly domainId: FieldRef<"AnalysisReport", 'Int'>
+    readonly overallScore: FieldRef<"AnalysisReport", 'Float'>
+    readonly scoreBreakdown: FieldRef<"AnalysisReport", 'Json'>
+    readonly modelPerformance: FieldRef<"AnalysisReport", 'Json'>
+    readonly competitorAnalysis: FieldRef<"AnalysisReport", 'Json'>
+    readonly performanceInsights: FieldRef<"AnalysisReport", 'Json'>
+    readonly recommendations: FieldRef<"AnalysisReport", 'Json'>
+    readonly analysisMetadata: FieldRef<"AnalysisReport", 'Json'>
+    readonly createdAt: FieldRef<"AnalysisReport", 'DateTime'>
+    readonly updatedAt: FieldRef<"AnalysisReport", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * AnalysisReport findUnique
+   */
+  export type AnalysisReportFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AnalysisReport
+     */
+    select?: AnalysisReportSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AnalysisReport
+     */
+    omit?: AnalysisReportOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AnalysisReportInclude<ExtArgs> | null
+    /**
+     * Filter, which AnalysisReport to fetch.
+     */
+    where: AnalysisReportWhereUniqueInput
+  }
+
+  /**
+   * AnalysisReport findUniqueOrThrow
+   */
+  export type AnalysisReportFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AnalysisReport
+     */
+    select?: AnalysisReportSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AnalysisReport
+     */
+    omit?: AnalysisReportOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AnalysisReportInclude<ExtArgs> | null
+    /**
+     * Filter, which AnalysisReport to fetch.
+     */
+    where: AnalysisReportWhereUniqueInput
+  }
+
+  /**
+   * AnalysisReport findFirst
+   */
+  export type AnalysisReportFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AnalysisReport
+     */
+    select?: AnalysisReportSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AnalysisReport
+     */
+    omit?: AnalysisReportOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AnalysisReportInclude<ExtArgs> | null
+    /**
+     * Filter, which AnalysisReport to fetch.
+     */
+    where?: AnalysisReportWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of AnalysisReports to fetch.
+     */
+    orderBy?: AnalysisReportOrderByWithRelationInput | AnalysisReportOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for AnalysisReports.
+     */
+    cursor?: AnalysisReportWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` AnalysisReports from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` AnalysisReports.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of AnalysisReports.
+     */
+    distinct?: AnalysisReportScalarFieldEnum | AnalysisReportScalarFieldEnum[]
+  }
+
+  /**
+   * AnalysisReport findFirstOrThrow
+   */
+  export type AnalysisReportFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AnalysisReport
+     */
+    select?: AnalysisReportSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AnalysisReport
+     */
+    omit?: AnalysisReportOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AnalysisReportInclude<ExtArgs> | null
+    /**
+     * Filter, which AnalysisReport to fetch.
+     */
+    where?: AnalysisReportWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of AnalysisReports to fetch.
+     */
+    orderBy?: AnalysisReportOrderByWithRelationInput | AnalysisReportOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for AnalysisReports.
+     */
+    cursor?: AnalysisReportWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` AnalysisReports from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` AnalysisReports.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of AnalysisReports.
+     */
+    distinct?: AnalysisReportScalarFieldEnum | AnalysisReportScalarFieldEnum[]
+  }
+
+  /**
+   * AnalysisReport findMany
+   */
+  export type AnalysisReportFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AnalysisReport
+     */
+    select?: AnalysisReportSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AnalysisReport
+     */
+    omit?: AnalysisReportOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AnalysisReportInclude<ExtArgs> | null
+    /**
+     * Filter, which AnalysisReports to fetch.
+     */
+    where?: AnalysisReportWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of AnalysisReports to fetch.
+     */
+    orderBy?: AnalysisReportOrderByWithRelationInput | AnalysisReportOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing AnalysisReports.
+     */
+    cursor?: AnalysisReportWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` AnalysisReports from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` AnalysisReports.
+     */
+    skip?: number
+    distinct?: AnalysisReportScalarFieldEnum | AnalysisReportScalarFieldEnum[]
+  }
+
+  /**
+   * AnalysisReport create
+   */
+  export type AnalysisReportCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AnalysisReport
+     */
+    select?: AnalysisReportSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AnalysisReport
+     */
+    omit?: AnalysisReportOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AnalysisReportInclude<ExtArgs> | null
+    /**
+     * The data needed to create a AnalysisReport.
+     */
+    data: XOR<AnalysisReportCreateInput, AnalysisReportUncheckedCreateInput>
+  }
+
+  /**
+   * AnalysisReport createMany
+   */
+  export type AnalysisReportCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many AnalysisReports.
+     */
+    data: AnalysisReportCreateManyInput | AnalysisReportCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * AnalysisReport createManyAndReturn
+   */
+  export type AnalysisReportCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AnalysisReport
+     */
+    select?: AnalysisReportSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the AnalysisReport
+     */
+    omit?: AnalysisReportOmit<ExtArgs> | null
+    /**
+     * The data used to create many AnalysisReports.
+     */
+    data: AnalysisReportCreateManyInput | AnalysisReportCreateManyInput[]
+    skipDuplicates?: boolean
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AnalysisReportIncludeCreateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * AnalysisReport update
+   */
+  export type AnalysisReportUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AnalysisReport
+     */
+    select?: AnalysisReportSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AnalysisReport
+     */
+    omit?: AnalysisReportOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AnalysisReportInclude<ExtArgs> | null
+    /**
+     * The data needed to update a AnalysisReport.
+     */
+    data: XOR<AnalysisReportUpdateInput, AnalysisReportUncheckedUpdateInput>
+    /**
+     * Choose, which AnalysisReport to update.
+     */
+    where: AnalysisReportWhereUniqueInput
+  }
+
+  /**
+   * AnalysisReport updateMany
+   */
+  export type AnalysisReportUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update AnalysisReports.
+     */
+    data: XOR<AnalysisReportUpdateManyMutationInput, AnalysisReportUncheckedUpdateManyInput>
+    /**
+     * Filter which AnalysisReports to update
+     */
+    where?: AnalysisReportWhereInput
+  }
+
+  /**
+   * AnalysisReport upsert
+   */
+  export type AnalysisReportUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AnalysisReport
+     */
+    select?: AnalysisReportSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AnalysisReport
+     */
+    omit?: AnalysisReportOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AnalysisReportInclude<ExtArgs> | null
+    /**
+     * The filter to search for the AnalysisReport to update in case it exists.
+     */
+    where: AnalysisReportWhereUniqueInput
+    /**
+     * In case the AnalysisReport found by the `where` argument doesn't exist, create a new AnalysisReport with this data.
+     */
+    create: XOR<AnalysisReportCreateInput, AnalysisReportUncheckedCreateInput>
+    /**
+     * In case the AnalysisReport was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<AnalysisReportUpdateInput, AnalysisReportUncheckedUpdateInput>
+  }
+
+  /**
+   * AnalysisReport delete
+   */
+  export type AnalysisReportDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AnalysisReport
+     */
+    select?: AnalysisReportSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AnalysisReport
+     */
+    omit?: AnalysisReportOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AnalysisReportInclude<ExtArgs> | null
+    /**
+     * Filter which AnalysisReport to delete.
+     */
+    where: AnalysisReportWhereUniqueInput
+  }
+
+  /**
+   * AnalysisReport deleteMany
+   */
+  export type AnalysisReportDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which AnalysisReports to delete
+     */
+    where?: AnalysisReportWhereInput
+  }
+
+  /**
+   * AnalysisReport.domain
+   */
+  export type AnalysisReport$domainArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Domain
+     */
+    select?: DomainSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Domain
+     */
+    omit?: DomainOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: DomainInclude<ExtArgs> | null
+    where?: DomainWhereInput
+  }
+
+  /**
+   * AnalysisReport without action
+   */
+  export type AnalysisReportDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AnalysisReport
+     */
+    select?: AnalysisReportSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AnalysisReport
+     */
+    omit?: AnalysisReportOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AnalysisReportInclude<ExtArgs> | null
+  }
+
+
+  /**
+   * Model ModelPerformance
+   */
+
+  export type AggregateModelPerformance = {
+    _count: ModelPerformanceCountAggregateOutputType | null
+    _avg: ModelPerformanceAvgAggregateOutputType | null
+    _sum: ModelPerformanceSumAggregateOutputType | null
+    _min: ModelPerformanceMinAggregateOutputType | null
+    _max: ModelPerformanceMaxAggregateOutputType | null
+  }
+
+  export type ModelPerformanceAvgAggregateOutputType = {
+    id: number | null
+    domainId: number | null
+    totalQueries: number | null
+    rankedQueries: number | null
+    avgScore: number | null
+    avgLatency: number | null
+    avgCost: number | null
+    presenceRate: number | null
+    relevanceScore: number | null
+    accuracyScore: number | null
+    sentimentScore: number | null
+    overallScore: number | null
+  }
+
+  export type ModelPerformanceSumAggregateOutputType = {
+    id: number | null
+    domainId: number | null
+    totalQueries: number | null
+    rankedQueries: number | null
+    avgScore: number | null
+    avgLatency: number | null
+    avgCost: number | null
+    presenceRate: number | null
+    relevanceScore: number | null
+    accuracyScore: number | null
+    sentimentScore: number | null
+    overallScore: number | null
+  }
+
+  export type ModelPerformanceMinAggregateOutputType = {
+    id: number | null
+    domainId: number | null
+    model: string | null
+    totalQueries: number | null
+    rankedQueries: number | null
+    avgScore: number | null
+    avgLatency: number | null
+    avgCost: number | null
+    presenceRate: number | null
+    relevanceScore: number | null
+    accuracyScore: number | null
+    sentimentScore: number | null
+    overallScore: number | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type ModelPerformanceMaxAggregateOutputType = {
+    id: number | null
+    domainId: number | null
+    model: string | null
+    totalQueries: number | null
+    rankedQueries: number | null
+    avgScore: number | null
+    avgLatency: number | null
+    avgCost: number | null
+    presenceRate: number | null
+    relevanceScore: number | null
+    accuracyScore: number | null
+    sentimentScore: number | null
+    overallScore: number | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type ModelPerformanceCountAggregateOutputType = {
+    id: number
+    domainId: number
+    model: number
+    totalQueries: number
+    rankedQueries: number
+    avgScore: number
+    avgLatency: number
+    avgCost: number
+    presenceRate: number
+    relevanceScore: number
+    accuracyScore: number
+    sentimentScore: number
+    overallScore: number
+    createdAt: number
+    updatedAt: number
+    _all: number
+  }
+
+
+  export type ModelPerformanceAvgAggregateInputType = {
+    id?: true
+    domainId?: true
+    totalQueries?: true
+    rankedQueries?: true
+    avgScore?: true
+    avgLatency?: true
+    avgCost?: true
+    presenceRate?: true
+    relevanceScore?: true
+    accuracyScore?: true
+    sentimentScore?: true
+    overallScore?: true
+  }
+
+  export type ModelPerformanceSumAggregateInputType = {
+    id?: true
+    domainId?: true
+    totalQueries?: true
+    rankedQueries?: true
+    avgScore?: true
+    avgLatency?: true
+    avgCost?: true
+    presenceRate?: true
+    relevanceScore?: true
+    accuracyScore?: true
+    sentimentScore?: true
+    overallScore?: true
+  }
+
+  export type ModelPerformanceMinAggregateInputType = {
+    id?: true
+    domainId?: true
+    model?: true
+    totalQueries?: true
+    rankedQueries?: true
+    avgScore?: true
+    avgLatency?: true
+    avgCost?: true
+    presenceRate?: true
+    relevanceScore?: true
+    accuracyScore?: true
+    sentimentScore?: true
+    overallScore?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type ModelPerformanceMaxAggregateInputType = {
+    id?: true
+    domainId?: true
+    model?: true
+    totalQueries?: true
+    rankedQueries?: true
+    avgScore?: true
+    avgLatency?: true
+    avgCost?: true
+    presenceRate?: true
+    relevanceScore?: true
+    accuracyScore?: true
+    sentimentScore?: true
+    overallScore?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type ModelPerformanceCountAggregateInputType = {
+    id?: true
+    domainId?: true
+    model?: true
+    totalQueries?: true
+    rankedQueries?: true
+    avgScore?: true
+    avgLatency?: true
+    avgCost?: true
+    presenceRate?: true
+    relevanceScore?: true
+    accuracyScore?: true
+    sentimentScore?: true
+    overallScore?: true
+    createdAt?: true
+    updatedAt?: true
+    _all?: true
+  }
+
+  export type ModelPerformanceAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which ModelPerformance to aggregate.
+     */
+    where?: ModelPerformanceWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of ModelPerformances to fetch.
+     */
+    orderBy?: ModelPerformanceOrderByWithRelationInput | ModelPerformanceOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: ModelPerformanceWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` ModelPerformances from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` ModelPerformances.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned ModelPerformances
+    **/
+    _count?: true | ModelPerformanceCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to average
+    **/
+    _avg?: ModelPerformanceAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to sum
+    **/
+    _sum?: ModelPerformanceSumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: ModelPerformanceMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: ModelPerformanceMaxAggregateInputType
+  }
+
+  export type GetModelPerformanceAggregateType<T extends ModelPerformanceAggregateArgs> = {
+        [P in keyof T & keyof AggregateModelPerformance]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateModelPerformance[P]>
+      : GetScalarType<T[P], AggregateModelPerformance[P]>
+  }
+
+
+
+
+  export type ModelPerformanceGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: ModelPerformanceWhereInput
+    orderBy?: ModelPerformanceOrderByWithAggregationInput | ModelPerformanceOrderByWithAggregationInput[]
+    by: ModelPerformanceScalarFieldEnum[] | ModelPerformanceScalarFieldEnum
+    having?: ModelPerformanceScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: ModelPerformanceCountAggregateInputType | true
+    _avg?: ModelPerformanceAvgAggregateInputType
+    _sum?: ModelPerformanceSumAggregateInputType
+    _min?: ModelPerformanceMinAggregateInputType
+    _max?: ModelPerformanceMaxAggregateInputType
+  }
+
+  export type ModelPerformanceGroupByOutputType = {
+    id: number
+    domainId: number | null
+    model: string
+    totalQueries: number
+    rankedQueries: number
+    avgScore: number
+    avgLatency: number
+    avgCost: number
+    presenceRate: number
+    relevanceScore: number
+    accuracyScore: number
+    sentimentScore: number
+    overallScore: number
+    createdAt: Date
+    updatedAt: Date
+    _count: ModelPerformanceCountAggregateOutputType | null
+    _avg: ModelPerformanceAvgAggregateOutputType | null
+    _sum: ModelPerformanceSumAggregateOutputType | null
+    _min: ModelPerformanceMinAggregateOutputType | null
+    _max: ModelPerformanceMaxAggregateOutputType | null
+  }
+
+  type GetModelPerformanceGroupByPayload<T extends ModelPerformanceGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<ModelPerformanceGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof ModelPerformanceGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], ModelPerformanceGroupByOutputType[P]>
+            : GetScalarType<T[P], ModelPerformanceGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type ModelPerformanceSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    domainId?: boolean
+    model?: boolean
+    totalQueries?: boolean
+    rankedQueries?: boolean
+    avgScore?: boolean
+    avgLatency?: boolean
+    avgCost?: boolean
+    presenceRate?: boolean
+    relevanceScore?: boolean
+    accuracyScore?: boolean
+    sentimentScore?: boolean
+    overallScore?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    domain?: boolean | ModelPerformance$domainArgs<ExtArgs>
+  }, ExtArgs["result"]["modelPerformance"]>
+
+  export type ModelPerformanceSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    domainId?: boolean
+    model?: boolean
+    totalQueries?: boolean
+    rankedQueries?: boolean
+    avgScore?: boolean
+    avgLatency?: boolean
+    avgCost?: boolean
+    presenceRate?: boolean
+    relevanceScore?: boolean
+    accuracyScore?: boolean
+    sentimentScore?: boolean
+    overallScore?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    domain?: boolean | ModelPerformance$domainArgs<ExtArgs>
+  }, ExtArgs["result"]["modelPerformance"]>
+
+
+  export type ModelPerformanceSelectScalar = {
+    id?: boolean
+    domainId?: boolean
+    model?: boolean
+    totalQueries?: boolean
+    rankedQueries?: boolean
+    avgScore?: boolean
+    avgLatency?: boolean
+    avgCost?: boolean
+    presenceRate?: boolean
+    relevanceScore?: boolean
+    accuracyScore?: boolean
+    sentimentScore?: boolean
+    overallScore?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+  }
+
+  export type ModelPerformanceOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "domainId" | "model" | "totalQueries" | "rankedQueries" | "avgScore" | "avgLatency" | "avgCost" | "presenceRate" | "relevanceScore" | "accuracyScore" | "sentimentScore" | "overallScore" | "createdAt" | "updatedAt", ExtArgs["result"]["modelPerformance"]>
+  export type ModelPerformanceInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    domain?: boolean | ModelPerformance$domainArgs<ExtArgs>
+  }
+  export type ModelPerformanceIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    domain?: boolean | ModelPerformance$domainArgs<ExtArgs>
+  }
+
+  export type $ModelPerformancePayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "ModelPerformance"
+    objects: {
+      domain: Prisma.$DomainPayload<ExtArgs> | null
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      id: number
+      domainId: number | null
+      model: string
+      totalQueries: number
+      rankedQueries: number
+      avgScore: number
+      avgLatency: number
+      avgCost: number
+      presenceRate: number
+      relevanceScore: number
+      accuracyScore: number
+      sentimentScore: number
+      overallScore: number
+      createdAt: Date
+      updatedAt: Date
+    }, ExtArgs["result"]["modelPerformance"]>
+    composites: {}
+  }
+
+  type ModelPerformanceGetPayload<S extends boolean | null | undefined | ModelPerformanceDefaultArgs> = $Result.GetResult<Prisma.$ModelPerformancePayload, S>
+
+  type ModelPerformanceCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<ModelPerformanceFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: ModelPerformanceCountAggregateInputType | true
+    }
+
+  export interface ModelPerformanceDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['ModelPerformance'], meta: { name: 'ModelPerformance' } }
+    /**
+     * Find zero or one ModelPerformance that matches the filter.
+     * @param {ModelPerformanceFindUniqueArgs} args - Arguments to find a ModelPerformance
+     * @example
+     * // Get one ModelPerformance
+     * const modelPerformance = await prisma.modelPerformance.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends ModelPerformanceFindUniqueArgs>(args: SelectSubset<T, ModelPerformanceFindUniqueArgs<ExtArgs>>): Prisma__ModelPerformanceClient<$Result.GetResult<Prisma.$ModelPerformancePayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one ModelPerformance that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {ModelPerformanceFindUniqueOrThrowArgs} args - Arguments to find a ModelPerformance
+     * @example
+     * // Get one ModelPerformance
+     * const modelPerformance = await prisma.modelPerformance.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends ModelPerformanceFindUniqueOrThrowArgs>(args: SelectSubset<T, ModelPerformanceFindUniqueOrThrowArgs<ExtArgs>>): Prisma__ModelPerformanceClient<$Result.GetResult<Prisma.$ModelPerformancePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first ModelPerformance that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ModelPerformanceFindFirstArgs} args - Arguments to find a ModelPerformance
+     * @example
+     * // Get one ModelPerformance
+     * const modelPerformance = await prisma.modelPerformance.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends ModelPerformanceFindFirstArgs>(args?: SelectSubset<T, ModelPerformanceFindFirstArgs<ExtArgs>>): Prisma__ModelPerformanceClient<$Result.GetResult<Prisma.$ModelPerformancePayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first ModelPerformance that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ModelPerformanceFindFirstOrThrowArgs} args - Arguments to find a ModelPerformance
+     * @example
+     * // Get one ModelPerformance
+     * const modelPerformance = await prisma.modelPerformance.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends ModelPerformanceFindFirstOrThrowArgs>(args?: SelectSubset<T, ModelPerformanceFindFirstOrThrowArgs<ExtArgs>>): Prisma__ModelPerformanceClient<$Result.GetResult<Prisma.$ModelPerformancePayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more ModelPerformances that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ModelPerformanceFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all ModelPerformances
+     * const modelPerformances = await prisma.modelPerformance.findMany()
+     * 
+     * // Get first 10 ModelPerformances
+     * const modelPerformances = await prisma.modelPerformance.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const modelPerformanceWithIdOnly = await prisma.modelPerformance.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends ModelPerformanceFindManyArgs>(args?: SelectSubset<T, ModelPerformanceFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ModelPerformancePayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a ModelPerformance.
+     * @param {ModelPerformanceCreateArgs} args - Arguments to create a ModelPerformance.
+     * @example
+     * // Create one ModelPerformance
+     * const ModelPerformance = await prisma.modelPerformance.create({
+     *   data: {
+     *     // ... data to create a ModelPerformance
+     *   }
+     * })
+     * 
+     */
+    create<T extends ModelPerformanceCreateArgs>(args: SelectSubset<T, ModelPerformanceCreateArgs<ExtArgs>>): Prisma__ModelPerformanceClient<$Result.GetResult<Prisma.$ModelPerformancePayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many ModelPerformances.
+     * @param {ModelPerformanceCreateManyArgs} args - Arguments to create many ModelPerformances.
+     * @example
+     * // Create many ModelPerformances
+     * const modelPerformance = await prisma.modelPerformance.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends ModelPerformanceCreateManyArgs>(args?: SelectSubset<T, ModelPerformanceCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many ModelPerformances and returns the data saved in the database.
+     * @param {ModelPerformanceCreateManyAndReturnArgs} args - Arguments to create many ModelPerformances.
+     * @example
+     * // Create many ModelPerformances
+     * const modelPerformance = await prisma.modelPerformance.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many ModelPerformances and only return the `id`
+     * const modelPerformanceWithIdOnly = await prisma.modelPerformance.createManyAndReturn({
+     *   select: { id: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends ModelPerformanceCreateManyAndReturnArgs>(args?: SelectSubset<T, ModelPerformanceCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ModelPerformancePayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a ModelPerformance.
+     * @param {ModelPerformanceDeleteArgs} args - Arguments to delete one ModelPerformance.
+     * @example
+     * // Delete one ModelPerformance
+     * const ModelPerformance = await prisma.modelPerformance.delete({
+     *   where: {
+     *     // ... filter to delete one ModelPerformance
+     *   }
+     * })
+     * 
+     */
+    delete<T extends ModelPerformanceDeleteArgs>(args: SelectSubset<T, ModelPerformanceDeleteArgs<ExtArgs>>): Prisma__ModelPerformanceClient<$Result.GetResult<Prisma.$ModelPerformancePayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one ModelPerformance.
+     * @param {ModelPerformanceUpdateArgs} args - Arguments to update one ModelPerformance.
+     * @example
+     * // Update one ModelPerformance
+     * const modelPerformance = await prisma.modelPerformance.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends ModelPerformanceUpdateArgs>(args: SelectSubset<T, ModelPerformanceUpdateArgs<ExtArgs>>): Prisma__ModelPerformanceClient<$Result.GetResult<Prisma.$ModelPerformancePayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more ModelPerformances.
+     * @param {ModelPerformanceDeleteManyArgs} args - Arguments to filter ModelPerformances to delete.
+     * @example
+     * // Delete a few ModelPerformances
+     * const { count } = await prisma.modelPerformance.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends ModelPerformanceDeleteManyArgs>(args?: SelectSubset<T, ModelPerformanceDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more ModelPerformances.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ModelPerformanceUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many ModelPerformances
+     * const modelPerformance = await prisma.modelPerformance.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends ModelPerformanceUpdateManyArgs>(args: SelectSubset<T, ModelPerformanceUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create or update one ModelPerformance.
+     * @param {ModelPerformanceUpsertArgs} args - Arguments to update or create a ModelPerformance.
+     * @example
+     * // Update or create a ModelPerformance
+     * const modelPerformance = await prisma.modelPerformance.upsert({
+     *   create: {
+     *     // ... data to create a ModelPerformance
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the ModelPerformance we want to update
+     *   }
+     * })
+     */
+    upsert<T extends ModelPerformanceUpsertArgs>(args: SelectSubset<T, ModelPerformanceUpsertArgs<ExtArgs>>): Prisma__ModelPerformanceClient<$Result.GetResult<Prisma.$ModelPerformancePayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of ModelPerformances.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ModelPerformanceCountArgs} args - Arguments to filter ModelPerformances to count.
+     * @example
+     * // Count the number of ModelPerformances
+     * const count = await prisma.modelPerformance.count({
+     *   where: {
+     *     // ... the filter for the ModelPerformances we want to count
+     *   }
+     * })
+    **/
+    count<T extends ModelPerformanceCountArgs>(
+      args?: Subset<T, ModelPerformanceCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], ModelPerformanceCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a ModelPerformance.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ModelPerformanceAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends ModelPerformanceAggregateArgs>(args: Subset<T, ModelPerformanceAggregateArgs>): Prisma.PrismaPromise<GetModelPerformanceAggregateType<T>>
+
+    /**
+     * Group by ModelPerformance.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ModelPerformanceGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends ModelPerformanceGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: ModelPerformanceGroupByArgs['orderBy'] }
+        : { orderBy?: ModelPerformanceGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, ModelPerformanceGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetModelPerformanceGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the ModelPerformance model
+   */
+  readonly fields: ModelPerformanceFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for ModelPerformance.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__ModelPerformanceClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    domain<T extends ModelPerformance$domainArgs<ExtArgs> = {}>(args?: Subset<T, ModelPerformance$domainArgs<ExtArgs>>): Prisma__DomainClient<$Result.GetResult<Prisma.$DomainPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the ModelPerformance model
+   */
+  interface ModelPerformanceFieldRefs {
+    readonly id: FieldRef<"ModelPerformance", 'Int'>
+    readonly domainId: FieldRef<"ModelPerformance", 'Int'>
+    readonly model: FieldRef<"ModelPerformance", 'String'>
+    readonly totalQueries: FieldRef<"ModelPerformance", 'Int'>
+    readonly rankedQueries: FieldRef<"ModelPerformance", 'Int'>
+    readonly avgScore: FieldRef<"ModelPerformance", 'Float'>
+    readonly avgLatency: FieldRef<"ModelPerformance", 'Float'>
+    readonly avgCost: FieldRef<"ModelPerformance", 'Float'>
+    readonly presenceRate: FieldRef<"ModelPerformance", 'Float'>
+    readonly relevanceScore: FieldRef<"ModelPerformance", 'Float'>
+    readonly accuracyScore: FieldRef<"ModelPerformance", 'Float'>
+    readonly sentimentScore: FieldRef<"ModelPerformance", 'Float'>
+    readonly overallScore: FieldRef<"ModelPerformance", 'Float'>
+    readonly createdAt: FieldRef<"ModelPerformance", 'DateTime'>
+    readonly updatedAt: FieldRef<"ModelPerformance", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * ModelPerformance findUnique
+   */
+  export type ModelPerformanceFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ModelPerformance
+     */
+    select?: ModelPerformanceSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ModelPerformance
+     */
+    omit?: ModelPerformanceOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ModelPerformanceInclude<ExtArgs> | null
+    /**
+     * Filter, which ModelPerformance to fetch.
+     */
+    where: ModelPerformanceWhereUniqueInput
+  }
+
+  /**
+   * ModelPerformance findUniqueOrThrow
+   */
+  export type ModelPerformanceFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ModelPerformance
+     */
+    select?: ModelPerformanceSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ModelPerformance
+     */
+    omit?: ModelPerformanceOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ModelPerformanceInclude<ExtArgs> | null
+    /**
+     * Filter, which ModelPerformance to fetch.
+     */
+    where: ModelPerformanceWhereUniqueInput
+  }
+
+  /**
+   * ModelPerformance findFirst
+   */
+  export type ModelPerformanceFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ModelPerformance
+     */
+    select?: ModelPerformanceSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ModelPerformance
+     */
+    omit?: ModelPerformanceOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ModelPerformanceInclude<ExtArgs> | null
+    /**
+     * Filter, which ModelPerformance to fetch.
+     */
+    where?: ModelPerformanceWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of ModelPerformances to fetch.
+     */
+    orderBy?: ModelPerformanceOrderByWithRelationInput | ModelPerformanceOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for ModelPerformances.
+     */
+    cursor?: ModelPerformanceWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` ModelPerformances from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` ModelPerformances.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of ModelPerformances.
+     */
+    distinct?: ModelPerformanceScalarFieldEnum | ModelPerformanceScalarFieldEnum[]
+  }
+
+  /**
+   * ModelPerformance findFirstOrThrow
+   */
+  export type ModelPerformanceFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ModelPerformance
+     */
+    select?: ModelPerformanceSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ModelPerformance
+     */
+    omit?: ModelPerformanceOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ModelPerformanceInclude<ExtArgs> | null
+    /**
+     * Filter, which ModelPerformance to fetch.
+     */
+    where?: ModelPerformanceWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of ModelPerformances to fetch.
+     */
+    orderBy?: ModelPerformanceOrderByWithRelationInput | ModelPerformanceOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for ModelPerformances.
+     */
+    cursor?: ModelPerformanceWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` ModelPerformances from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` ModelPerformances.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of ModelPerformances.
+     */
+    distinct?: ModelPerformanceScalarFieldEnum | ModelPerformanceScalarFieldEnum[]
+  }
+
+  /**
+   * ModelPerformance findMany
+   */
+  export type ModelPerformanceFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ModelPerformance
+     */
+    select?: ModelPerformanceSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ModelPerformance
+     */
+    omit?: ModelPerformanceOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ModelPerformanceInclude<ExtArgs> | null
+    /**
+     * Filter, which ModelPerformances to fetch.
+     */
+    where?: ModelPerformanceWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of ModelPerformances to fetch.
+     */
+    orderBy?: ModelPerformanceOrderByWithRelationInput | ModelPerformanceOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing ModelPerformances.
+     */
+    cursor?: ModelPerformanceWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` ModelPerformances from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` ModelPerformances.
+     */
+    skip?: number
+    distinct?: ModelPerformanceScalarFieldEnum | ModelPerformanceScalarFieldEnum[]
+  }
+
+  /**
+   * ModelPerformance create
+   */
+  export type ModelPerformanceCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ModelPerformance
+     */
+    select?: ModelPerformanceSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ModelPerformance
+     */
+    omit?: ModelPerformanceOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ModelPerformanceInclude<ExtArgs> | null
+    /**
+     * The data needed to create a ModelPerformance.
+     */
+    data: XOR<ModelPerformanceCreateInput, ModelPerformanceUncheckedCreateInput>
+  }
+
+  /**
+   * ModelPerformance createMany
+   */
+  export type ModelPerformanceCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many ModelPerformances.
+     */
+    data: ModelPerformanceCreateManyInput | ModelPerformanceCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * ModelPerformance createManyAndReturn
+   */
+  export type ModelPerformanceCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ModelPerformance
+     */
+    select?: ModelPerformanceSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the ModelPerformance
+     */
+    omit?: ModelPerformanceOmit<ExtArgs> | null
+    /**
+     * The data used to create many ModelPerformances.
+     */
+    data: ModelPerformanceCreateManyInput | ModelPerformanceCreateManyInput[]
+    skipDuplicates?: boolean
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ModelPerformanceIncludeCreateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * ModelPerformance update
+   */
+  export type ModelPerformanceUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ModelPerformance
+     */
+    select?: ModelPerformanceSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ModelPerformance
+     */
+    omit?: ModelPerformanceOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ModelPerformanceInclude<ExtArgs> | null
+    /**
+     * The data needed to update a ModelPerformance.
+     */
+    data: XOR<ModelPerformanceUpdateInput, ModelPerformanceUncheckedUpdateInput>
+    /**
+     * Choose, which ModelPerformance to update.
+     */
+    where: ModelPerformanceWhereUniqueInput
+  }
+
+  /**
+   * ModelPerformance updateMany
+   */
+  export type ModelPerformanceUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update ModelPerformances.
+     */
+    data: XOR<ModelPerformanceUpdateManyMutationInput, ModelPerformanceUncheckedUpdateManyInput>
+    /**
+     * Filter which ModelPerformances to update
+     */
+    where?: ModelPerformanceWhereInput
+  }
+
+  /**
+   * ModelPerformance upsert
+   */
+  export type ModelPerformanceUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ModelPerformance
+     */
+    select?: ModelPerformanceSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ModelPerformance
+     */
+    omit?: ModelPerformanceOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ModelPerformanceInclude<ExtArgs> | null
+    /**
+     * The filter to search for the ModelPerformance to update in case it exists.
+     */
+    where: ModelPerformanceWhereUniqueInput
+    /**
+     * In case the ModelPerformance found by the `where` argument doesn't exist, create a new ModelPerformance with this data.
+     */
+    create: XOR<ModelPerformanceCreateInput, ModelPerformanceUncheckedCreateInput>
+    /**
+     * In case the ModelPerformance was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<ModelPerformanceUpdateInput, ModelPerformanceUncheckedUpdateInput>
+  }
+
+  /**
+   * ModelPerformance delete
+   */
+  export type ModelPerformanceDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ModelPerformance
+     */
+    select?: ModelPerformanceSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ModelPerformance
+     */
+    omit?: ModelPerformanceOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ModelPerformanceInclude<ExtArgs> | null
+    /**
+     * Filter which ModelPerformance to delete.
+     */
+    where: ModelPerformanceWhereUniqueInput
+  }
+
+  /**
+   * ModelPerformance deleteMany
+   */
+  export type ModelPerformanceDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which ModelPerformances to delete
+     */
+    where?: ModelPerformanceWhereInput
+  }
+
+  /**
+   * ModelPerformance.domain
+   */
+  export type ModelPerformance$domainArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Domain
+     */
+    select?: DomainSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Domain
+     */
+    omit?: DomainOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: DomainInclude<ExtArgs> | null
+    where?: DomainWhereInput
+  }
+
+  /**
+   * ModelPerformance without action
+   */
+  export type ModelPerformanceDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ModelPerformance
+     */
+    select?: ModelPerformanceSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ModelPerformance
+     */
+    omit?: ModelPerformanceOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ModelPerformanceInclude<ExtArgs> | null
+  }
+
+
+  /**
+   * Model CompetitorTracking
+   */
+
+  export type AggregateCompetitorTracking = {
+    _count: CompetitorTrackingCountAggregateOutputType | null
+    _avg: CompetitorTrackingAvgAggregateOutputType | null
+    _sum: CompetitorTrackingSumAggregateOutputType | null
+    _min: CompetitorTrackingMinAggregateOutputType | null
+    _max: CompetitorTrackingMaxAggregateOutputType | null
+  }
+
+  export type CompetitorTrackingAvgAggregateOutputType = {
+    id: number | null
+    domainId: number | null
+    frequency: number | null
+    marketShare: number | null
+  }
+
+  export type CompetitorTrackingSumAggregateOutputType = {
+    id: number | null
+    domainId: number | null
+    frequency: number | null
+    marketShare: number | null
+  }
+
+  export type CompetitorTrackingMinAggregateOutputType = {
+    id: number | null
+    domainId: number | null
+    competitorDomain: string | null
+    frequency: number | null
+    threatLevel: string | null
+    marketShare: number | null
+    lastSeen: Date | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type CompetitorTrackingMaxAggregateOutputType = {
+    id: number | null
+    domainId: number | null
+    competitorDomain: string | null
+    frequency: number | null
+    threatLevel: string | null
+    marketShare: number | null
+    lastSeen: Date | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type CompetitorTrackingCountAggregateOutputType = {
+    id: number
+    domainId: number
+    competitorDomain: number
+    frequency: number
+    threatLevel: number
+    marketShare: number
+    lastSeen: number
+    createdAt: number
+    updatedAt: number
+    _all: number
+  }
+
+
+  export type CompetitorTrackingAvgAggregateInputType = {
+    id?: true
+    domainId?: true
+    frequency?: true
+    marketShare?: true
+  }
+
+  export type CompetitorTrackingSumAggregateInputType = {
+    id?: true
+    domainId?: true
+    frequency?: true
+    marketShare?: true
+  }
+
+  export type CompetitorTrackingMinAggregateInputType = {
+    id?: true
+    domainId?: true
+    competitorDomain?: true
+    frequency?: true
+    threatLevel?: true
+    marketShare?: true
+    lastSeen?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type CompetitorTrackingMaxAggregateInputType = {
+    id?: true
+    domainId?: true
+    competitorDomain?: true
+    frequency?: true
+    threatLevel?: true
+    marketShare?: true
+    lastSeen?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type CompetitorTrackingCountAggregateInputType = {
+    id?: true
+    domainId?: true
+    competitorDomain?: true
+    frequency?: true
+    threatLevel?: true
+    marketShare?: true
+    lastSeen?: true
+    createdAt?: true
+    updatedAt?: true
+    _all?: true
+  }
+
+  export type CompetitorTrackingAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which CompetitorTracking to aggregate.
+     */
+    where?: CompetitorTrackingWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of CompetitorTrackings to fetch.
+     */
+    orderBy?: CompetitorTrackingOrderByWithRelationInput | CompetitorTrackingOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: CompetitorTrackingWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` CompetitorTrackings from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` CompetitorTrackings.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned CompetitorTrackings
+    **/
+    _count?: true | CompetitorTrackingCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to average
+    **/
+    _avg?: CompetitorTrackingAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to sum
+    **/
+    _sum?: CompetitorTrackingSumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: CompetitorTrackingMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: CompetitorTrackingMaxAggregateInputType
+  }
+
+  export type GetCompetitorTrackingAggregateType<T extends CompetitorTrackingAggregateArgs> = {
+        [P in keyof T & keyof AggregateCompetitorTracking]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateCompetitorTracking[P]>
+      : GetScalarType<T[P], AggregateCompetitorTracking[P]>
+  }
+
+
+
+
+  export type CompetitorTrackingGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: CompetitorTrackingWhereInput
+    orderBy?: CompetitorTrackingOrderByWithAggregationInput | CompetitorTrackingOrderByWithAggregationInput[]
+    by: CompetitorTrackingScalarFieldEnum[] | CompetitorTrackingScalarFieldEnum
+    having?: CompetitorTrackingScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: CompetitorTrackingCountAggregateInputType | true
+    _avg?: CompetitorTrackingAvgAggregateInputType
+    _sum?: CompetitorTrackingSumAggregateInputType
+    _min?: CompetitorTrackingMinAggregateInputType
+    _max?: CompetitorTrackingMaxAggregateInputType
+  }
+
+  export type CompetitorTrackingGroupByOutputType = {
+    id: number
+    domainId: number | null
+    competitorDomain: string
+    frequency: number
+    threatLevel: string
+    marketShare: number
+    lastSeen: Date
+    createdAt: Date
+    updatedAt: Date
+    _count: CompetitorTrackingCountAggregateOutputType | null
+    _avg: CompetitorTrackingAvgAggregateOutputType | null
+    _sum: CompetitorTrackingSumAggregateOutputType | null
+    _min: CompetitorTrackingMinAggregateOutputType | null
+    _max: CompetitorTrackingMaxAggregateOutputType | null
+  }
+
+  type GetCompetitorTrackingGroupByPayload<T extends CompetitorTrackingGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<CompetitorTrackingGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof CompetitorTrackingGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], CompetitorTrackingGroupByOutputType[P]>
+            : GetScalarType<T[P], CompetitorTrackingGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type CompetitorTrackingSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    domainId?: boolean
+    competitorDomain?: boolean
+    frequency?: boolean
+    threatLevel?: boolean
+    marketShare?: boolean
+    lastSeen?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    domain?: boolean | CompetitorTracking$domainArgs<ExtArgs>
+  }, ExtArgs["result"]["competitorTracking"]>
+
+  export type CompetitorTrackingSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    domainId?: boolean
+    competitorDomain?: boolean
+    frequency?: boolean
+    threatLevel?: boolean
+    marketShare?: boolean
+    lastSeen?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    domain?: boolean | CompetitorTracking$domainArgs<ExtArgs>
+  }, ExtArgs["result"]["competitorTracking"]>
+
+
+  export type CompetitorTrackingSelectScalar = {
+    id?: boolean
+    domainId?: boolean
+    competitorDomain?: boolean
+    frequency?: boolean
+    threatLevel?: boolean
+    marketShare?: boolean
+    lastSeen?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+  }
+
+  export type CompetitorTrackingOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "domainId" | "competitorDomain" | "frequency" | "threatLevel" | "marketShare" | "lastSeen" | "createdAt" | "updatedAt", ExtArgs["result"]["competitorTracking"]>
+  export type CompetitorTrackingInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    domain?: boolean | CompetitorTracking$domainArgs<ExtArgs>
+  }
+  export type CompetitorTrackingIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    domain?: boolean | CompetitorTracking$domainArgs<ExtArgs>
+  }
+
+  export type $CompetitorTrackingPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "CompetitorTracking"
+    objects: {
+      domain: Prisma.$DomainPayload<ExtArgs> | null
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      id: number
+      domainId: number | null
+      competitorDomain: string
+      frequency: number
+      threatLevel: string
+      marketShare: number
+      lastSeen: Date
+      createdAt: Date
+      updatedAt: Date
+    }, ExtArgs["result"]["competitorTracking"]>
+    composites: {}
+  }
+
+  type CompetitorTrackingGetPayload<S extends boolean | null | undefined | CompetitorTrackingDefaultArgs> = $Result.GetResult<Prisma.$CompetitorTrackingPayload, S>
+
+  type CompetitorTrackingCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<CompetitorTrackingFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: CompetitorTrackingCountAggregateInputType | true
+    }
+
+  export interface CompetitorTrackingDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['CompetitorTracking'], meta: { name: 'CompetitorTracking' } }
+    /**
+     * Find zero or one CompetitorTracking that matches the filter.
+     * @param {CompetitorTrackingFindUniqueArgs} args - Arguments to find a CompetitorTracking
+     * @example
+     * // Get one CompetitorTracking
+     * const competitorTracking = await prisma.competitorTracking.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends CompetitorTrackingFindUniqueArgs>(args: SelectSubset<T, CompetitorTrackingFindUniqueArgs<ExtArgs>>): Prisma__CompetitorTrackingClient<$Result.GetResult<Prisma.$CompetitorTrackingPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one CompetitorTracking that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {CompetitorTrackingFindUniqueOrThrowArgs} args - Arguments to find a CompetitorTracking
+     * @example
+     * // Get one CompetitorTracking
+     * const competitorTracking = await prisma.competitorTracking.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends CompetitorTrackingFindUniqueOrThrowArgs>(args: SelectSubset<T, CompetitorTrackingFindUniqueOrThrowArgs<ExtArgs>>): Prisma__CompetitorTrackingClient<$Result.GetResult<Prisma.$CompetitorTrackingPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first CompetitorTracking that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {CompetitorTrackingFindFirstArgs} args - Arguments to find a CompetitorTracking
+     * @example
+     * // Get one CompetitorTracking
+     * const competitorTracking = await prisma.competitorTracking.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends CompetitorTrackingFindFirstArgs>(args?: SelectSubset<T, CompetitorTrackingFindFirstArgs<ExtArgs>>): Prisma__CompetitorTrackingClient<$Result.GetResult<Prisma.$CompetitorTrackingPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first CompetitorTracking that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {CompetitorTrackingFindFirstOrThrowArgs} args - Arguments to find a CompetitorTracking
+     * @example
+     * // Get one CompetitorTracking
+     * const competitorTracking = await prisma.competitorTracking.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends CompetitorTrackingFindFirstOrThrowArgs>(args?: SelectSubset<T, CompetitorTrackingFindFirstOrThrowArgs<ExtArgs>>): Prisma__CompetitorTrackingClient<$Result.GetResult<Prisma.$CompetitorTrackingPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more CompetitorTrackings that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {CompetitorTrackingFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all CompetitorTrackings
+     * const competitorTrackings = await prisma.competitorTracking.findMany()
+     * 
+     * // Get first 10 CompetitorTrackings
+     * const competitorTrackings = await prisma.competitorTracking.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const competitorTrackingWithIdOnly = await prisma.competitorTracking.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends CompetitorTrackingFindManyArgs>(args?: SelectSubset<T, CompetitorTrackingFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$CompetitorTrackingPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a CompetitorTracking.
+     * @param {CompetitorTrackingCreateArgs} args - Arguments to create a CompetitorTracking.
+     * @example
+     * // Create one CompetitorTracking
+     * const CompetitorTracking = await prisma.competitorTracking.create({
+     *   data: {
+     *     // ... data to create a CompetitorTracking
+     *   }
+     * })
+     * 
+     */
+    create<T extends CompetitorTrackingCreateArgs>(args: SelectSubset<T, CompetitorTrackingCreateArgs<ExtArgs>>): Prisma__CompetitorTrackingClient<$Result.GetResult<Prisma.$CompetitorTrackingPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many CompetitorTrackings.
+     * @param {CompetitorTrackingCreateManyArgs} args - Arguments to create many CompetitorTrackings.
+     * @example
+     * // Create many CompetitorTrackings
+     * const competitorTracking = await prisma.competitorTracking.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends CompetitorTrackingCreateManyArgs>(args?: SelectSubset<T, CompetitorTrackingCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many CompetitorTrackings and returns the data saved in the database.
+     * @param {CompetitorTrackingCreateManyAndReturnArgs} args - Arguments to create many CompetitorTrackings.
+     * @example
+     * // Create many CompetitorTrackings
+     * const competitorTracking = await prisma.competitorTracking.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many CompetitorTrackings and only return the `id`
+     * const competitorTrackingWithIdOnly = await prisma.competitorTracking.createManyAndReturn({
+     *   select: { id: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends CompetitorTrackingCreateManyAndReturnArgs>(args?: SelectSubset<T, CompetitorTrackingCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$CompetitorTrackingPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a CompetitorTracking.
+     * @param {CompetitorTrackingDeleteArgs} args - Arguments to delete one CompetitorTracking.
+     * @example
+     * // Delete one CompetitorTracking
+     * const CompetitorTracking = await prisma.competitorTracking.delete({
+     *   where: {
+     *     // ... filter to delete one CompetitorTracking
+     *   }
+     * })
+     * 
+     */
+    delete<T extends CompetitorTrackingDeleteArgs>(args: SelectSubset<T, CompetitorTrackingDeleteArgs<ExtArgs>>): Prisma__CompetitorTrackingClient<$Result.GetResult<Prisma.$CompetitorTrackingPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one CompetitorTracking.
+     * @param {CompetitorTrackingUpdateArgs} args - Arguments to update one CompetitorTracking.
+     * @example
+     * // Update one CompetitorTracking
+     * const competitorTracking = await prisma.competitorTracking.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends CompetitorTrackingUpdateArgs>(args: SelectSubset<T, CompetitorTrackingUpdateArgs<ExtArgs>>): Prisma__CompetitorTrackingClient<$Result.GetResult<Prisma.$CompetitorTrackingPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more CompetitorTrackings.
+     * @param {CompetitorTrackingDeleteManyArgs} args - Arguments to filter CompetitorTrackings to delete.
+     * @example
+     * // Delete a few CompetitorTrackings
+     * const { count } = await prisma.competitorTracking.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends CompetitorTrackingDeleteManyArgs>(args?: SelectSubset<T, CompetitorTrackingDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more CompetitorTrackings.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {CompetitorTrackingUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many CompetitorTrackings
+     * const competitorTracking = await prisma.competitorTracking.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends CompetitorTrackingUpdateManyArgs>(args: SelectSubset<T, CompetitorTrackingUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create or update one CompetitorTracking.
+     * @param {CompetitorTrackingUpsertArgs} args - Arguments to update or create a CompetitorTracking.
+     * @example
+     * // Update or create a CompetitorTracking
+     * const competitorTracking = await prisma.competitorTracking.upsert({
+     *   create: {
+     *     // ... data to create a CompetitorTracking
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the CompetitorTracking we want to update
+     *   }
+     * })
+     */
+    upsert<T extends CompetitorTrackingUpsertArgs>(args: SelectSubset<T, CompetitorTrackingUpsertArgs<ExtArgs>>): Prisma__CompetitorTrackingClient<$Result.GetResult<Prisma.$CompetitorTrackingPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of CompetitorTrackings.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {CompetitorTrackingCountArgs} args - Arguments to filter CompetitorTrackings to count.
+     * @example
+     * // Count the number of CompetitorTrackings
+     * const count = await prisma.competitorTracking.count({
+     *   where: {
+     *     // ... the filter for the CompetitorTrackings we want to count
+     *   }
+     * })
+    **/
+    count<T extends CompetitorTrackingCountArgs>(
+      args?: Subset<T, CompetitorTrackingCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], CompetitorTrackingCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a CompetitorTracking.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {CompetitorTrackingAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends CompetitorTrackingAggregateArgs>(args: Subset<T, CompetitorTrackingAggregateArgs>): Prisma.PrismaPromise<GetCompetitorTrackingAggregateType<T>>
+
+    /**
+     * Group by CompetitorTracking.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {CompetitorTrackingGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends CompetitorTrackingGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: CompetitorTrackingGroupByArgs['orderBy'] }
+        : { orderBy?: CompetitorTrackingGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, CompetitorTrackingGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetCompetitorTrackingGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the CompetitorTracking model
+   */
+  readonly fields: CompetitorTrackingFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for CompetitorTracking.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__CompetitorTrackingClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    domain<T extends CompetitorTracking$domainArgs<ExtArgs> = {}>(args?: Subset<T, CompetitorTracking$domainArgs<ExtArgs>>): Prisma__DomainClient<$Result.GetResult<Prisma.$DomainPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the CompetitorTracking model
+   */
+  interface CompetitorTrackingFieldRefs {
+    readonly id: FieldRef<"CompetitorTracking", 'Int'>
+    readonly domainId: FieldRef<"CompetitorTracking", 'Int'>
+    readonly competitorDomain: FieldRef<"CompetitorTracking", 'String'>
+    readonly frequency: FieldRef<"CompetitorTracking", 'Int'>
+    readonly threatLevel: FieldRef<"CompetitorTracking", 'String'>
+    readonly marketShare: FieldRef<"CompetitorTracking", 'Float'>
+    readonly lastSeen: FieldRef<"CompetitorTracking", 'DateTime'>
+    readonly createdAt: FieldRef<"CompetitorTracking", 'DateTime'>
+    readonly updatedAt: FieldRef<"CompetitorTracking", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * CompetitorTracking findUnique
+   */
+  export type CompetitorTrackingFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CompetitorTracking
+     */
+    select?: CompetitorTrackingSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the CompetitorTracking
+     */
+    omit?: CompetitorTrackingOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: CompetitorTrackingInclude<ExtArgs> | null
+    /**
+     * Filter, which CompetitorTracking to fetch.
+     */
+    where: CompetitorTrackingWhereUniqueInput
+  }
+
+  /**
+   * CompetitorTracking findUniqueOrThrow
+   */
+  export type CompetitorTrackingFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CompetitorTracking
+     */
+    select?: CompetitorTrackingSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the CompetitorTracking
+     */
+    omit?: CompetitorTrackingOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: CompetitorTrackingInclude<ExtArgs> | null
+    /**
+     * Filter, which CompetitorTracking to fetch.
+     */
+    where: CompetitorTrackingWhereUniqueInput
+  }
+
+  /**
+   * CompetitorTracking findFirst
+   */
+  export type CompetitorTrackingFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CompetitorTracking
+     */
+    select?: CompetitorTrackingSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the CompetitorTracking
+     */
+    omit?: CompetitorTrackingOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: CompetitorTrackingInclude<ExtArgs> | null
+    /**
+     * Filter, which CompetitorTracking to fetch.
+     */
+    where?: CompetitorTrackingWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of CompetitorTrackings to fetch.
+     */
+    orderBy?: CompetitorTrackingOrderByWithRelationInput | CompetitorTrackingOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for CompetitorTrackings.
+     */
+    cursor?: CompetitorTrackingWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` CompetitorTrackings from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` CompetitorTrackings.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of CompetitorTrackings.
+     */
+    distinct?: CompetitorTrackingScalarFieldEnum | CompetitorTrackingScalarFieldEnum[]
+  }
+
+  /**
+   * CompetitorTracking findFirstOrThrow
+   */
+  export type CompetitorTrackingFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CompetitorTracking
+     */
+    select?: CompetitorTrackingSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the CompetitorTracking
+     */
+    omit?: CompetitorTrackingOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: CompetitorTrackingInclude<ExtArgs> | null
+    /**
+     * Filter, which CompetitorTracking to fetch.
+     */
+    where?: CompetitorTrackingWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of CompetitorTrackings to fetch.
+     */
+    orderBy?: CompetitorTrackingOrderByWithRelationInput | CompetitorTrackingOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for CompetitorTrackings.
+     */
+    cursor?: CompetitorTrackingWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` CompetitorTrackings from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` CompetitorTrackings.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of CompetitorTrackings.
+     */
+    distinct?: CompetitorTrackingScalarFieldEnum | CompetitorTrackingScalarFieldEnum[]
+  }
+
+  /**
+   * CompetitorTracking findMany
+   */
+  export type CompetitorTrackingFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CompetitorTracking
+     */
+    select?: CompetitorTrackingSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the CompetitorTracking
+     */
+    omit?: CompetitorTrackingOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: CompetitorTrackingInclude<ExtArgs> | null
+    /**
+     * Filter, which CompetitorTrackings to fetch.
+     */
+    where?: CompetitorTrackingWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of CompetitorTrackings to fetch.
+     */
+    orderBy?: CompetitorTrackingOrderByWithRelationInput | CompetitorTrackingOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing CompetitorTrackings.
+     */
+    cursor?: CompetitorTrackingWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` CompetitorTrackings from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` CompetitorTrackings.
+     */
+    skip?: number
+    distinct?: CompetitorTrackingScalarFieldEnum | CompetitorTrackingScalarFieldEnum[]
+  }
+
+  /**
+   * CompetitorTracking create
+   */
+  export type CompetitorTrackingCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CompetitorTracking
+     */
+    select?: CompetitorTrackingSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the CompetitorTracking
+     */
+    omit?: CompetitorTrackingOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: CompetitorTrackingInclude<ExtArgs> | null
+    /**
+     * The data needed to create a CompetitorTracking.
+     */
+    data: XOR<CompetitorTrackingCreateInput, CompetitorTrackingUncheckedCreateInput>
+  }
+
+  /**
+   * CompetitorTracking createMany
+   */
+  export type CompetitorTrackingCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many CompetitorTrackings.
+     */
+    data: CompetitorTrackingCreateManyInput | CompetitorTrackingCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * CompetitorTracking createManyAndReturn
+   */
+  export type CompetitorTrackingCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CompetitorTracking
+     */
+    select?: CompetitorTrackingSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the CompetitorTracking
+     */
+    omit?: CompetitorTrackingOmit<ExtArgs> | null
+    /**
+     * The data used to create many CompetitorTrackings.
+     */
+    data: CompetitorTrackingCreateManyInput | CompetitorTrackingCreateManyInput[]
+    skipDuplicates?: boolean
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: CompetitorTrackingIncludeCreateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * CompetitorTracking update
+   */
+  export type CompetitorTrackingUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CompetitorTracking
+     */
+    select?: CompetitorTrackingSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the CompetitorTracking
+     */
+    omit?: CompetitorTrackingOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: CompetitorTrackingInclude<ExtArgs> | null
+    /**
+     * The data needed to update a CompetitorTracking.
+     */
+    data: XOR<CompetitorTrackingUpdateInput, CompetitorTrackingUncheckedUpdateInput>
+    /**
+     * Choose, which CompetitorTracking to update.
+     */
+    where: CompetitorTrackingWhereUniqueInput
+  }
+
+  /**
+   * CompetitorTracking updateMany
+   */
+  export type CompetitorTrackingUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update CompetitorTrackings.
+     */
+    data: XOR<CompetitorTrackingUpdateManyMutationInput, CompetitorTrackingUncheckedUpdateManyInput>
+    /**
+     * Filter which CompetitorTrackings to update
+     */
+    where?: CompetitorTrackingWhereInput
+  }
+
+  /**
+   * CompetitorTracking upsert
+   */
+  export type CompetitorTrackingUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CompetitorTracking
+     */
+    select?: CompetitorTrackingSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the CompetitorTracking
+     */
+    omit?: CompetitorTrackingOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: CompetitorTrackingInclude<ExtArgs> | null
+    /**
+     * The filter to search for the CompetitorTracking to update in case it exists.
+     */
+    where: CompetitorTrackingWhereUniqueInput
+    /**
+     * In case the CompetitorTracking found by the `where` argument doesn't exist, create a new CompetitorTracking with this data.
+     */
+    create: XOR<CompetitorTrackingCreateInput, CompetitorTrackingUncheckedCreateInput>
+    /**
+     * In case the CompetitorTracking was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<CompetitorTrackingUpdateInput, CompetitorTrackingUncheckedUpdateInput>
+  }
+
+  /**
+   * CompetitorTracking delete
+   */
+  export type CompetitorTrackingDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CompetitorTracking
+     */
+    select?: CompetitorTrackingSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the CompetitorTracking
+     */
+    omit?: CompetitorTrackingOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: CompetitorTrackingInclude<ExtArgs> | null
+    /**
+     * Filter which CompetitorTracking to delete.
+     */
+    where: CompetitorTrackingWhereUniqueInput
+  }
+
+  /**
+   * CompetitorTracking deleteMany
+   */
+  export type CompetitorTrackingDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which CompetitorTrackings to delete
+     */
+    where?: CompetitorTrackingWhereInput
+  }
+
+  /**
+   * CompetitorTracking.domain
+   */
+  export type CompetitorTracking$domainArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Domain
+     */
+    select?: DomainSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Domain
+     */
+    omit?: DomainOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: DomainInclude<ExtArgs> | null
+    where?: DomainWhereInput
+  }
+
+  /**
+   * CompetitorTracking without action
+   */
+  export type CompetitorTrackingDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the CompetitorTracking
+     */
+    select?: CompetitorTrackingSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the CompetitorTracking
+     */
+    omit?: CompetitorTrackingOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: CompetitorTrackingInclude<ExtArgs> | null
+  }
+
+
+  /**
+   * Model PerformanceInsight
+   */
+
+  export type AggregatePerformanceInsight = {
+    _count: PerformanceInsightCountAggregateOutputType | null
+    _avg: PerformanceInsightAvgAggregateOutputType | null
+    _sum: PerformanceInsightSumAggregateOutputType | null
+    _min: PerformanceInsightMinAggregateOutputType | null
+    _max: PerformanceInsightMaxAggregateOutputType | null
+  }
+
+  export type PerformanceInsightAvgAggregateOutputType = {
+    id: number | null
+    domainId: number | null
+    score: number | null
+  }
+
+  export type PerformanceInsightSumAggregateOutputType = {
+    id: number | null
+    domainId: number | null
+    score: number | null
+  }
+
+  export type PerformanceInsightMinAggregateOutputType = {
+    id: number | null
+    domainId: number | null
+    insightType: string | null
+    area: string | null
+    score: number | null
+    description: string | null
+    potential: string | null
+    action: string | null
+    risk: string | null
+    mitigation: string | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type PerformanceInsightMaxAggregateOutputType = {
+    id: number | null
+    domainId: number | null
+    insightType: string | null
+    area: string | null
+    score: number | null
+    description: string | null
+    potential: string | null
+    action: string | null
+    risk: string | null
+    mitigation: string | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type PerformanceInsightCountAggregateOutputType = {
+    id: number
+    domainId: number
+    insightType: number
+    area: number
+    score: number
+    description: number
+    potential: number
+    action: number
+    risk: number
+    mitigation: number
+    createdAt: number
+    updatedAt: number
+    _all: number
+  }
+
+
+  export type PerformanceInsightAvgAggregateInputType = {
+    id?: true
+    domainId?: true
+    score?: true
+  }
+
+  export type PerformanceInsightSumAggregateInputType = {
+    id?: true
+    domainId?: true
+    score?: true
+  }
+
+  export type PerformanceInsightMinAggregateInputType = {
+    id?: true
+    domainId?: true
+    insightType?: true
+    area?: true
+    score?: true
+    description?: true
+    potential?: true
+    action?: true
+    risk?: true
+    mitigation?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type PerformanceInsightMaxAggregateInputType = {
+    id?: true
+    domainId?: true
+    insightType?: true
+    area?: true
+    score?: true
+    description?: true
+    potential?: true
+    action?: true
+    risk?: true
+    mitigation?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type PerformanceInsightCountAggregateInputType = {
+    id?: true
+    domainId?: true
+    insightType?: true
+    area?: true
+    score?: true
+    description?: true
+    potential?: true
+    action?: true
+    risk?: true
+    mitigation?: true
+    createdAt?: true
+    updatedAt?: true
+    _all?: true
+  }
+
+  export type PerformanceInsightAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which PerformanceInsight to aggregate.
+     */
+    where?: PerformanceInsightWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of PerformanceInsights to fetch.
+     */
+    orderBy?: PerformanceInsightOrderByWithRelationInput | PerformanceInsightOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: PerformanceInsightWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` PerformanceInsights from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` PerformanceInsights.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned PerformanceInsights
+    **/
+    _count?: true | PerformanceInsightCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to average
+    **/
+    _avg?: PerformanceInsightAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to sum
+    **/
+    _sum?: PerformanceInsightSumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: PerformanceInsightMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: PerformanceInsightMaxAggregateInputType
+  }
+
+  export type GetPerformanceInsightAggregateType<T extends PerformanceInsightAggregateArgs> = {
+        [P in keyof T & keyof AggregatePerformanceInsight]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregatePerformanceInsight[P]>
+      : GetScalarType<T[P], AggregatePerformanceInsight[P]>
+  }
+
+
+
+
+  export type PerformanceInsightGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: PerformanceInsightWhereInput
+    orderBy?: PerformanceInsightOrderByWithAggregationInput | PerformanceInsightOrderByWithAggregationInput[]
+    by: PerformanceInsightScalarFieldEnum[] | PerformanceInsightScalarFieldEnum
+    having?: PerformanceInsightScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: PerformanceInsightCountAggregateInputType | true
+    _avg?: PerformanceInsightAvgAggregateInputType
+    _sum?: PerformanceInsightSumAggregateInputType
+    _min?: PerformanceInsightMinAggregateInputType
+    _max?: PerformanceInsightMaxAggregateInputType
+  }
+
+  export type PerformanceInsightGroupByOutputType = {
+    id: number
+    domainId: number | null
+    insightType: string
+    area: string
+    score: number | null
+    description: string
+    potential: string | null
+    action: string | null
+    risk: string | null
+    mitigation: string | null
+    createdAt: Date
+    updatedAt: Date
+    _count: PerformanceInsightCountAggregateOutputType | null
+    _avg: PerformanceInsightAvgAggregateOutputType | null
+    _sum: PerformanceInsightSumAggregateOutputType | null
+    _min: PerformanceInsightMinAggregateOutputType | null
+    _max: PerformanceInsightMaxAggregateOutputType | null
+  }
+
+  type GetPerformanceInsightGroupByPayload<T extends PerformanceInsightGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<PerformanceInsightGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof PerformanceInsightGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], PerformanceInsightGroupByOutputType[P]>
+            : GetScalarType<T[P], PerformanceInsightGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type PerformanceInsightSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    domainId?: boolean
+    insightType?: boolean
+    area?: boolean
+    score?: boolean
+    description?: boolean
+    potential?: boolean
+    action?: boolean
+    risk?: boolean
+    mitigation?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    domain?: boolean | PerformanceInsight$domainArgs<ExtArgs>
+  }, ExtArgs["result"]["performanceInsight"]>
+
+  export type PerformanceInsightSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    domainId?: boolean
+    insightType?: boolean
+    area?: boolean
+    score?: boolean
+    description?: boolean
+    potential?: boolean
+    action?: boolean
+    risk?: boolean
+    mitigation?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    domain?: boolean | PerformanceInsight$domainArgs<ExtArgs>
+  }, ExtArgs["result"]["performanceInsight"]>
+
+
+  export type PerformanceInsightSelectScalar = {
+    id?: boolean
+    domainId?: boolean
+    insightType?: boolean
+    area?: boolean
+    score?: boolean
+    description?: boolean
+    potential?: boolean
+    action?: boolean
+    risk?: boolean
+    mitigation?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+  }
+
+  export type PerformanceInsightOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "domainId" | "insightType" | "area" | "score" | "description" | "potential" | "action" | "risk" | "mitigation" | "createdAt" | "updatedAt", ExtArgs["result"]["performanceInsight"]>
+  export type PerformanceInsightInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    domain?: boolean | PerformanceInsight$domainArgs<ExtArgs>
+  }
+  export type PerformanceInsightIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    domain?: boolean | PerformanceInsight$domainArgs<ExtArgs>
+  }
+
+  export type $PerformanceInsightPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "PerformanceInsight"
+    objects: {
+      domain: Prisma.$DomainPayload<ExtArgs> | null
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      id: number
+      domainId: number | null
+      insightType: string
+      area: string
+      score: number | null
+      description: string
+      potential: string | null
+      action: string | null
+      risk: string | null
+      mitigation: string | null
+      createdAt: Date
+      updatedAt: Date
+    }, ExtArgs["result"]["performanceInsight"]>
+    composites: {}
+  }
+
+  type PerformanceInsightGetPayload<S extends boolean | null | undefined | PerformanceInsightDefaultArgs> = $Result.GetResult<Prisma.$PerformanceInsightPayload, S>
+
+  type PerformanceInsightCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<PerformanceInsightFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: PerformanceInsightCountAggregateInputType | true
+    }
+
+  export interface PerformanceInsightDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['PerformanceInsight'], meta: { name: 'PerformanceInsight' } }
+    /**
+     * Find zero or one PerformanceInsight that matches the filter.
+     * @param {PerformanceInsightFindUniqueArgs} args - Arguments to find a PerformanceInsight
+     * @example
+     * // Get one PerformanceInsight
+     * const performanceInsight = await prisma.performanceInsight.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends PerformanceInsightFindUniqueArgs>(args: SelectSubset<T, PerformanceInsightFindUniqueArgs<ExtArgs>>): Prisma__PerformanceInsightClient<$Result.GetResult<Prisma.$PerformanceInsightPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one PerformanceInsight that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {PerformanceInsightFindUniqueOrThrowArgs} args - Arguments to find a PerformanceInsight
+     * @example
+     * // Get one PerformanceInsight
+     * const performanceInsight = await prisma.performanceInsight.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends PerformanceInsightFindUniqueOrThrowArgs>(args: SelectSubset<T, PerformanceInsightFindUniqueOrThrowArgs<ExtArgs>>): Prisma__PerformanceInsightClient<$Result.GetResult<Prisma.$PerformanceInsightPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first PerformanceInsight that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PerformanceInsightFindFirstArgs} args - Arguments to find a PerformanceInsight
+     * @example
+     * // Get one PerformanceInsight
+     * const performanceInsight = await prisma.performanceInsight.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends PerformanceInsightFindFirstArgs>(args?: SelectSubset<T, PerformanceInsightFindFirstArgs<ExtArgs>>): Prisma__PerformanceInsightClient<$Result.GetResult<Prisma.$PerformanceInsightPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first PerformanceInsight that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PerformanceInsightFindFirstOrThrowArgs} args - Arguments to find a PerformanceInsight
+     * @example
+     * // Get one PerformanceInsight
+     * const performanceInsight = await prisma.performanceInsight.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends PerformanceInsightFindFirstOrThrowArgs>(args?: SelectSubset<T, PerformanceInsightFindFirstOrThrowArgs<ExtArgs>>): Prisma__PerformanceInsightClient<$Result.GetResult<Prisma.$PerformanceInsightPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more PerformanceInsights that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PerformanceInsightFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all PerformanceInsights
+     * const performanceInsights = await prisma.performanceInsight.findMany()
+     * 
+     * // Get first 10 PerformanceInsights
+     * const performanceInsights = await prisma.performanceInsight.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const performanceInsightWithIdOnly = await prisma.performanceInsight.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends PerformanceInsightFindManyArgs>(args?: SelectSubset<T, PerformanceInsightFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$PerformanceInsightPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a PerformanceInsight.
+     * @param {PerformanceInsightCreateArgs} args - Arguments to create a PerformanceInsight.
+     * @example
+     * // Create one PerformanceInsight
+     * const PerformanceInsight = await prisma.performanceInsight.create({
+     *   data: {
+     *     // ... data to create a PerformanceInsight
+     *   }
+     * })
+     * 
+     */
+    create<T extends PerformanceInsightCreateArgs>(args: SelectSubset<T, PerformanceInsightCreateArgs<ExtArgs>>): Prisma__PerformanceInsightClient<$Result.GetResult<Prisma.$PerformanceInsightPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many PerformanceInsights.
+     * @param {PerformanceInsightCreateManyArgs} args - Arguments to create many PerformanceInsights.
+     * @example
+     * // Create many PerformanceInsights
+     * const performanceInsight = await prisma.performanceInsight.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends PerformanceInsightCreateManyArgs>(args?: SelectSubset<T, PerformanceInsightCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many PerformanceInsights and returns the data saved in the database.
+     * @param {PerformanceInsightCreateManyAndReturnArgs} args - Arguments to create many PerformanceInsights.
+     * @example
+     * // Create many PerformanceInsights
+     * const performanceInsight = await prisma.performanceInsight.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many PerformanceInsights and only return the `id`
+     * const performanceInsightWithIdOnly = await prisma.performanceInsight.createManyAndReturn({
+     *   select: { id: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends PerformanceInsightCreateManyAndReturnArgs>(args?: SelectSubset<T, PerformanceInsightCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$PerformanceInsightPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a PerformanceInsight.
+     * @param {PerformanceInsightDeleteArgs} args - Arguments to delete one PerformanceInsight.
+     * @example
+     * // Delete one PerformanceInsight
+     * const PerformanceInsight = await prisma.performanceInsight.delete({
+     *   where: {
+     *     // ... filter to delete one PerformanceInsight
+     *   }
+     * })
+     * 
+     */
+    delete<T extends PerformanceInsightDeleteArgs>(args: SelectSubset<T, PerformanceInsightDeleteArgs<ExtArgs>>): Prisma__PerformanceInsightClient<$Result.GetResult<Prisma.$PerformanceInsightPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one PerformanceInsight.
+     * @param {PerformanceInsightUpdateArgs} args - Arguments to update one PerformanceInsight.
+     * @example
+     * // Update one PerformanceInsight
+     * const performanceInsight = await prisma.performanceInsight.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends PerformanceInsightUpdateArgs>(args: SelectSubset<T, PerformanceInsightUpdateArgs<ExtArgs>>): Prisma__PerformanceInsightClient<$Result.GetResult<Prisma.$PerformanceInsightPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more PerformanceInsights.
+     * @param {PerformanceInsightDeleteManyArgs} args - Arguments to filter PerformanceInsights to delete.
+     * @example
+     * // Delete a few PerformanceInsights
+     * const { count } = await prisma.performanceInsight.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends PerformanceInsightDeleteManyArgs>(args?: SelectSubset<T, PerformanceInsightDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more PerformanceInsights.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PerformanceInsightUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many PerformanceInsights
+     * const performanceInsight = await prisma.performanceInsight.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends PerformanceInsightUpdateManyArgs>(args: SelectSubset<T, PerformanceInsightUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create or update one PerformanceInsight.
+     * @param {PerformanceInsightUpsertArgs} args - Arguments to update or create a PerformanceInsight.
+     * @example
+     * // Update or create a PerformanceInsight
+     * const performanceInsight = await prisma.performanceInsight.upsert({
+     *   create: {
+     *     // ... data to create a PerformanceInsight
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the PerformanceInsight we want to update
+     *   }
+     * })
+     */
+    upsert<T extends PerformanceInsightUpsertArgs>(args: SelectSubset<T, PerformanceInsightUpsertArgs<ExtArgs>>): Prisma__PerformanceInsightClient<$Result.GetResult<Prisma.$PerformanceInsightPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of PerformanceInsights.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PerformanceInsightCountArgs} args - Arguments to filter PerformanceInsights to count.
+     * @example
+     * // Count the number of PerformanceInsights
+     * const count = await prisma.performanceInsight.count({
+     *   where: {
+     *     // ... the filter for the PerformanceInsights we want to count
+     *   }
+     * })
+    **/
+    count<T extends PerformanceInsightCountArgs>(
+      args?: Subset<T, PerformanceInsightCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], PerformanceInsightCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a PerformanceInsight.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PerformanceInsightAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends PerformanceInsightAggregateArgs>(args: Subset<T, PerformanceInsightAggregateArgs>): Prisma.PrismaPromise<GetPerformanceInsightAggregateType<T>>
+
+    /**
+     * Group by PerformanceInsight.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PerformanceInsightGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends PerformanceInsightGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: PerformanceInsightGroupByArgs['orderBy'] }
+        : { orderBy?: PerformanceInsightGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, PerformanceInsightGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetPerformanceInsightGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the PerformanceInsight model
+   */
+  readonly fields: PerformanceInsightFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for PerformanceInsight.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__PerformanceInsightClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    domain<T extends PerformanceInsight$domainArgs<ExtArgs> = {}>(args?: Subset<T, PerformanceInsight$domainArgs<ExtArgs>>): Prisma__DomainClient<$Result.GetResult<Prisma.$DomainPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the PerformanceInsight model
+   */
+  interface PerformanceInsightFieldRefs {
+    readonly id: FieldRef<"PerformanceInsight", 'Int'>
+    readonly domainId: FieldRef<"PerformanceInsight", 'Int'>
+    readonly insightType: FieldRef<"PerformanceInsight", 'String'>
+    readonly area: FieldRef<"PerformanceInsight", 'String'>
+    readonly score: FieldRef<"PerformanceInsight", 'Float'>
+    readonly description: FieldRef<"PerformanceInsight", 'String'>
+    readonly potential: FieldRef<"PerformanceInsight", 'String'>
+    readonly action: FieldRef<"PerformanceInsight", 'String'>
+    readonly risk: FieldRef<"PerformanceInsight", 'String'>
+    readonly mitigation: FieldRef<"PerformanceInsight", 'String'>
+    readonly createdAt: FieldRef<"PerformanceInsight", 'DateTime'>
+    readonly updatedAt: FieldRef<"PerformanceInsight", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * PerformanceInsight findUnique
+   */
+  export type PerformanceInsightFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PerformanceInsight
+     */
+    select?: PerformanceInsightSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PerformanceInsight
+     */
+    omit?: PerformanceInsightOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: PerformanceInsightInclude<ExtArgs> | null
+    /**
+     * Filter, which PerformanceInsight to fetch.
+     */
+    where: PerformanceInsightWhereUniqueInput
+  }
+
+  /**
+   * PerformanceInsight findUniqueOrThrow
+   */
+  export type PerformanceInsightFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PerformanceInsight
+     */
+    select?: PerformanceInsightSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PerformanceInsight
+     */
+    omit?: PerformanceInsightOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: PerformanceInsightInclude<ExtArgs> | null
+    /**
+     * Filter, which PerformanceInsight to fetch.
+     */
+    where: PerformanceInsightWhereUniqueInput
+  }
+
+  /**
+   * PerformanceInsight findFirst
+   */
+  export type PerformanceInsightFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PerformanceInsight
+     */
+    select?: PerformanceInsightSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PerformanceInsight
+     */
+    omit?: PerformanceInsightOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: PerformanceInsightInclude<ExtArgs> | null
+    /**
+     * Filter, which PerformanceInsight to fetch.
+     */
+    where?: PerformanceInsightWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of PerformanceInsights to fetch.
+     */
+    orderBy?: PerformanceInsightOrderByWithRelationInput | PerformanceInsightOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for PerformanceInsights.
+     */
+    cursor?: PerformanceInsightWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` PerformanceInsights from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` PerformanceInsights.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of PerformanceInsights.
+     */
+    distinct?: PerformanceInsightScalarFieldEnum | PerformanceInsightScalarFieldEnum[]
+  }
+
+  /**
+   * PerformanceInsight findFirstOrThrow
+   */
+  export type PerformanceInsightFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PerformanceInsight
+     */
+    select?: PerformanceInsightSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PerformanceInsight
+     */
+    omit?: PerformanceInsightOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: PerformanceInsightInclude<ExtArgs> | null
+    /**
+     * Filter, which PerformanceInsight to fetch.
+     */
+    where?: PerformanceInsightWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of PerformanceInsights to fetch.
+     */
+    orderBy?: PerformanceInsightOrderByWithRelationInput | PerformanceInsightOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for PerformanceInsights.
+     */
+    cursor?: PerformanceInsightWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` PerformanceInsights from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` PerformanceInsights.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of PerformanceInsights.
+     */
+    distinct?: PerformanceInsightScalarFieldEnum | PerformanceInsightScalarFieldEnum[]
+  }
+
+  /**
+   * PerformanceInsight findMany
+   */
+  export type PerformanceInsightFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PerformanceInsight
+     */
+    select?: PerformanceInsightSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PerformanceInsight
+     */
+    omit?: PerformanceInsightOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: PerformanceInsightInclude<ExtArgs> | null
+    /**
+     * Filter, which PerformanceInsights to fetch.
+     */
+    where?: PerformanceInsightWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of PerformanceInsights to fetch.
+     */
+    orderBy?: PerformanceInsightOrderByWithRelationInput | PerformanceInsightOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing PerformanceInsights.
+     */
+    cursor?: PerformanceInsightWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` PerformanceInsights from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` PerformanceInsights.
+     */
+    skip?: number
+    distinct?: PerformanceInsightScalarFieldEnum | PerformanceInsightScalarFieldEnum[]
+  }
+
+  /**
+   * PerformanceInsight create
+   */
+  export type PerformanceInsightCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PerformanceInsight
+     */
+    select?: PerformanceInsightSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PerformanceInsight
+     */
+    omit?: PerformanceInsightOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: PerformanceInsightInclude<ExtArgs> | null
+    /**
+     * The data needed to create a PerformanceInsight.
+     */
+    data: XOR<PerformanceInsightCreateInput, PerformanceInsightUncheckedCreateInput>
+  }
+
+  /**
+   * PerformanceInsight createMany
+   */
+  export type PerformanceInsightCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many PerformanceInsights.
+     */
+    data: PerformanceInsightCreateManyInput | PerformanceInsightCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * PerformanceInsight createManyAndReturn
+   */
+  export type PerformanceInsightCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PerformanceInsight
+     */
+    select?: PerformanceInsightSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the PerformanceInsight
+     */
+    omit?: PerformanceInsightOmit<ExtArgs> | null
+    /**
+     * The data used to create many PerformanceInsights.
+     */
+    data: PerformanceInsightCreateManyInput | PerformanceInsightCreateManyInput[]
+    skipDuplicates?: boolean
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: PerformanceInsightIncludeCreateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * PerformanceInsight update
+   */
+  export type PerformanceInsightUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PerformanceInsight
+     */
+    select?: PerformanceInsightSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PerformanceInsight
+     */
+    omit?: PerformanceInsightOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: PerformanceInsightInclude<ExtArgs> | null
+    /**
+     * The data needed to update a PerformanceInsight.
+     */
+    data: XOR<PerformanceInsightUpdateInput, PerformanceInsightUncheckedUpdateInput>
+    /**
+     * Choose, which PerformanceInsight to update.
+     */
+    where: PerformanceInsightWhereUniqueInput
+  }
+
+  /**
+   * PerformanceInsight updateMany
+   */
+  export type PerformanceInsightUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update PerformanceInsights.
+     */
+    data: XOR<PerformanceInsightUpdateManyMutationInput, PerformanceInsightUncheckedUpdateManyInput>
+    /**
+     * Filter which PerformanceInsights to update
+     */
+    where?: PerformanceInsightWhereInput
+  }
+
+  /**
+   * PerformanceInsight upsert
+   */
+  export type PerformanceInsightUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PerformanceInsight
+     */
+    select?: PerformanceInsightSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PerformanceInsight
+     */
+    omit?: PerformanceInsightOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: PerformanceInsightInclude<ExtArgs> | null
+    /**
+     * The filter to search for the PerformanceInsight to update in case it exists.
+     */
+    where: PerformanceInsightWhereUniqueInput
+    /**
+     * In case the PerformanceInsight found by the `where` argument doesn't exist, create a new PerformanceInsight with this data.
+     */
+    create: XOR<PerformanceInsightCreateInput, PerformanceInsightUncheckedCreateInput>
+    /**
+     * In case the PerformanceInsight was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<PerformanceInsightUpdateInput, PerformanceInsightUncheckedUpdateInput>
+  }
+
+  /**
+   * PerformanceInsight delete
+   */
+  export type PerformanceInsightDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PerformanceInsight
+     */
+    select?: PerformanceInsightSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PerformanceInsight
+     */
+    omit?: PerformanceInsightOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: PerformanceInsightInclude<ExtArgs> | null
+    /**
+     * Filter which PerformanceInsight to delete.
+     */
+    where: PerformanceInsightWhereUniqueInput
+  }
+
+  /**
+   * PerformanceInsight deleteMany
+   */
+  export type PerformanceInsightDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which PerformanceInsights to delete
+     */
+    where?: PerformanceInsightWhereInput
+  }
+
+  /**
+   * PerformanceInsight.domain
+   */
+  export type PerformanceInsight$domainArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Domain
+     */
+    select?: DomainSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Domain
+     */
+    omit?: DomainOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: DomainInclude<ExtArgs> | null
+    where?: DomainWhereInput
+  }
+
+  /**
+   * PerformanceInsight without action
+   */
+  export type PerformanceInsightDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PerformanceInsight
+     */
+    select?: PerformanceInsightSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PerformanceInsight
+     */
+    omit?: PerformanceInsightOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: PerformanceInsightInclude<ExtArgs> | null
   }
 
 
@@ -30302,10 +35370,87 @@ export namespace Prisma {
     accuracy: 'accuracy',
     sentiment: 'sentiment',
     overall: 'overall',
+    domainRank: 'domainRank',
+    foundDomains: 'foundDomains',
+    confidence: 'confidence',
+    sources: 'sources',
+    competitorUrls: 'competitorUrls',
+    competitorMatchScore: 'competitorMatchScore',
     createdAt: 'createdAt'
   };
 
   export type AIQueryResultScalarFieldEnum = (typeof AIQueryResultScalarFieldEnum)[keyof typeof AIQueryResultScalarFieldEnum]
+
+
+  export const AnalysisReportScalarFieldEnum: {
+    id: 'id',
+    domainId: 'domainId',
+    overallScore: 'overallScore',
+    scoreBreakdown: 'scoreBreakdown',
+    modelPerformance: 'modelPerformance',
+    competitorAnalysis: 'competitorAnalysis',
+    performanceInsights: 'performanceInsights',
+    recommendations: 'recommendations',
+    analysisMetadata: 'analysisMetadata',
+    createdAt: 'createdAt',
+    updatedAt: 'updatedAt'
+  };
+
+  export type AnalysisReportScalarFieldEnum = (typeof AnalysisReportScalarFieldEnum)[keyof typeof AnalysisReportScalarFieldEnum]
+
+
+  export const ModelPerformanceScalarFieldEnum: {
+    id: 'id',
+    domainId: 'domainId',
+    model: 'model',
+    totalQueries: 'totalQueries',
+    rankedQueries: 'rankedQueries',
+    avgScore: 'avgScore',
+    avgLatency: 'avgLatency',
+    avgCost: 'avgCost',
+    presenceRate: 'presenceRate',
+    relevanceScore: 'relevanceScore',
+    accuracyScore: 'accuracyScore',
+    sentimentScore: 'sentimentScore',
+    overallScore: 'overallScore',
+    createdAt: 'createdAt',
+    updatedAt: 'updatedAt'
+  };
+
+  export type ModelPerformanceScalarFieldEnum = (typeof ModelPerformanceScalarFieldEnum)[keyof typeof ModelPerformanceScalarFieldEnum]
+
+
+  export const CompetitorTrackingScalarFieldEnum: {
+    id: 'id',
+    domainId: 'domainId',
+    competitorDomain: 'competitorDomain',
+    frequency: 'frequency',
+    threatLevel: 'threatLevel',
+    marketShare: 'marketShare',
+    lastSeen: 'lastSeen',
+    createdAt: 'createdAt',
+    updatedAt: 'updatedAt'
+  };
+
+  export type CompetitorTrackingScalarFieldEnum = (typeof CompetitorTrackingScalarFieldEnum)[keyof typeof CompetitorTrackingScalarFieldEnum]
+
+
+  export const PerformanceInsightScalarFieldEnum: {
+    id: 'id',
+    domainId: 'domainId',
+    insightType: 'insightType',
+    area: 'area',
+    score: 'score',
+    description: 'description',
+    potential: 'potential',
+    action: 'action',
+    risk: 'risk',
+    mitigation: 'mitigation',
+    createdAt: 'createdAt',
+    updatedAt: 'updatedAt'
+  };
+
+  export type PerformanceInsightScalarFieldEnum = (typeof PerformanceInsightScalarFieldEnum)[keyof typeof PerformanceInsightScalarFieldEnum]
 
 
   export const DashboardAnalysisScalarFieldEnum: {
@@ -30798,6 +35943,10 @@ export namespace Prisma {
     intentClassificationResults?: IntentClassificationResultListRelationFilter
     generatedIntentPhrases?: GeneratedIntentPhraseListRelationFilter
     relevanceScoreResults?: RelevanceScoreResultListRelationFilter
+    analysisReports?: AnalysisReportListRelationFilter
+    modelPerformances?: ModelPerformanceListRelationFilter
+    competitorTrackings?: CompetitorTrackingListRelationFilter
+    performanceInsights?: PerformanceInsightListRelationFilter
   }
 
   export type DomainOrderByWithRelationInput = {
@@ -30832,6 +35981,10 @@ export namespace Prisma {
     intentClassificationResults?: IntentClassificationResultOrderByRelationAggregateInput
     generatedIntentPhrases?: GeneratedIntentPhraseOrderByRelationAggregateInput
     relevanceScoreResults?: RelevanceScoreResultOrderByRelationAggregateInput
+    analysisReports?: AnalysisReportOrderByRelationAggregateInput
+    modelPerformances?: ModelPerformanceOrderByRelationAggregateInput
+    competitorTrackings?: CompetitorTrackingOrderByRelationAggregateInput
+    performanceInsights?: PerformanceInsightOrderByRelationAggregateInput
   }
 
   export type DomainWhereUniqueInput = Prisma.AtLeast<{
@@ -30869,6 +36022,10 @@ export namespace Prisma {
     intentClassificationResults?: IntentClassificationResultListRelationFilter
     generatedIntentPhrases?: GeneratedIntentPhraseListRelationFilter
     relevanceScoreResults?: RelevanceScoreResultListRelationFilter
+    analysisReports?: AnalysisReportListRelationFilter
+    modelPerformances?: ModelPerformanceListRelationFilter
+    competitorTrackings?: CompetitorTrackingListRelationFilter
+    performanceInsights?: PerformanceInsightListRelationFilter
   }, "id" | "url">
 
   export type DomainOrderByWithAggregationInput = {
@@ -31188,6 +36345,12 @@ export namespace Prisma {
     accuracy?: IntFilter<"AIQueryResult"> | number
     sentiment?: IntFilter<"AIQueryResult"> | number
     overall?: FloatFilter<"AIQueryResult"> | number
+    domainRank?: IntNullableFilter<"AIQueryResult"> | number | null
+    foundDomains?: JsonNullableFilter<"AIQueryResult">
+    confidence?: FloatNullableFilter<"AIQueryResult"> | number | null
+    sources?: JsonNullableFilter<"AIQueryResult">
+    competitorUrls?: JsonNullableFilter<"AIQueryResult">
+    competitorMatchScore?: FloatNullableFilter<"AIQueryResult"> | number | null
     createdAt?: DateTimeFilter<"AIQueryResult"> | Date | string
     phrase?: XOR<GeneratedIntentPhraseRelationFilter, GeneratedIntentPhraseWhereInput>
   }
@@ -31204,6 +36367,12 @@ export namespace Prisma {
     accuracy?: SortOrder
     sentiment?: SortOrder
     overall?: SortOrder
+    domainRank?: SortOrderInput | SortOrder
+    foundDomains?: SortOrderInput | SortOrder
+    confidence?: SortOrderInput | SortOrder
+    sources?: SortOrderInput | SortOrder
+    competitorUrls?: SortOrderInput | SortOrder
+    competitorMatchScore?: SortOrderInput | SortOrder
     createdAt?: SortOrder
     phrase?: GeneratedIntentPhraseOrderByWithRelationInput
   }
@@ -31223,6 +36392,12 @@ export namespace Prisma {
     accuracy?: IntFilter<"AIQueryResult"> | number
     sentiment?: IntFilter<"AIQueryResult"> | number
     overall?: FloatFilter<"AIQueryResult"> | number
+    domainRank?: IntNullableFilter<"AIQueryResult"> | number | null
+    foundDomains?: JsonNullableFilter<"AIQueryResult">
+    confidence?: FloatNullableFilter<"AIQueryResult"> | number | null
+    sources?: JsonNullableFilter<"AIQueryResult">
+    competitorUrls?: JsonNullableFilter<"AIQueryResult">
+    competitorMatchScore?: FloatNullableFilter<"AIQueryResult"> | number | null
     createdAt?: DateTimeFilter<"AIQueryResult"> | Date | string
     phrase?: XOR<GeneratedIntentPhraseRelationFilter, GeneratedIntentPhraseWhereInput>
   }, "id">
@@ -31239,6 +36414,12 @@ export namespace Prisma {
     accuracy?: SortOrder
     sentiment?: SortOrder
     overall?: SortOrder
+    domainRank?: SortOrderInput | SortOrder
+    foundDomains?: SortOrderInput | SortOrder
+    confidence?: SortOrderInput | SortOrder
+    sources?: SortOrderInput | SortOrder
+    competitorUrls?: SortOrderInput | SortOrder
+    competitorMatchScore?: SortOrderInput | SortOrder
     createdAt?: SortOrder
     _count?: AIQueryResultCountOrderByAggregateInput
     _avg?: AIQueryResultAvgOrderByAggregateInput
@@ -31262,7 +36443,378 @@ export namespace Prisma {
     accuracy?: IntWithAggregatesFilter<"AIQueryResult"> | number
     sentiment?: IntWithAggregatesFilter<"AIQueryResult"> | number
     overall?: FloatWithAggregatesFilter<"AIQueryResult"> | number
+    domainRank?: IntNullableWithAggregatesFilter<"AIQueryResult"> | number | null
+    foundDomains?: JsonNullableWithAggregatesFilter<"AIQueryResult">
+    confidence?: FloatNullableWithAggregatesFilter<"AIQueryResult"> | number | null
+    sources?: JsonNullableWithAggregatesFilter<"AIQueryResult">
+    competitorUrls?: JsonNullableWithAggregatesFilter<"AIQueryResult">
+    competitorMatchScore?: FloatNullableWithAggregatesFilter<"AIQueryResult"> | number | null
     createdAt?: DateTimeWithAggregatesFilter<"AIQueryResult"> | Date | string
+  }
+
+  export type AnalysisReportWhereInput = {
+    AND?: AnalysisReportWhereInput | AnalysisReportWhereInput[]
+    OR?: AnalysisReportWhereInput[]
+    NOT?: AnalysisReportWhereInput | AnalysisReportWhereInput[]
+    id?: IntFilter<"AnalysisReport"> | number
+    domainId?: IntNullableFilter<"AnalysisReport"> | number | null
+    overallScore?: FloatFilter<"AnalysisReport"> | number
+    scoreBreakdown?: JsonFilter<"AnalysisReport">
+    modelPerformance?: JsonFilter<"AnalysisReport">
+    competitorAnalysis?: JsonFilter<"AnalysisReport">
+    performanceInsights?: JsonFilter<"AnalysisReport">
+    recommendations?: JsonFilter<"AnalysisReport">
+    analysisMetadata?: JsonFilter<"AnalysisReport">
+    createdAt?: DateTimeFilter<"AnalysisReport"> | Date | string
+    updatedAt?: DateTimeFilter<"AnalysisReport"> | Date | string
+    domain?: XOR<DomainNullableRelationFilter, DomainWhereInput> | null
+  }
+
+  export type AnalysisReportOrderByWithRelationInput = {
+    id?: SortOrder
+    domainId?: SortOrderInput | SortOrder
+    overallScore?: SortOrder
+    scoreBreakdown?: SortOrder
+    modelPerformance?: SortOrder
+    competitorAnalysis?: SortOrder
+    performanceInsights?: SortOrder
+    recommendations?: SortOrder
+    analysisMetadata?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    domain?: DomainOrderByWithRelationInput
+  }
+
+  export type AnalysisReportWhereUniqueInput = Prisma.AtLeast<{
+    id?: number
+    AND?: AnalysisReportWhereInput | AnalysisReportWhereInput[]
+    OR?: AnalysisReportWhereInput[]
+    NOT?: AnalysisReportWhereInput | AnalysisReportWhereInput[]
+    domainId?: IntNullableFilter<"AnalysisReport"> | number | null
+    overallScore?: FloatFilter<"AnalysisReport"> | number
+    scoreBreakdown?: JsonFilter<"AnalysisReport">
+    modelPerformance?: JsonFilter<"AnalysisReport">
+    competitorAnalysis?: JsonFilter<"AnalysisReport">
+    performanceInsights?: JsonFilter<"AnalysisReport">
+    recommendations?: JsonFilter<"AnalysisReport">
+    analysisMetadata?: JsonFilter<"AnalysisReport">
+    createdAt?: DateTimeFilter<"AnalysisReport"> | Date | string
+    updatedAt?: DateTimeFilter<"AnalysisReport"> | Date | string
+    domain?: XOR<DomainNullableRelationFilter, DomainWhereInput> | null
+  }, "id">
+
+  export type AnalysisReportOrderByWithAggregationInput = {
+    id?: SortOrder
+    domainId?: SortOrderInput | SortOrder
+    overallScore?: SortOrder
+    scoreBreakdown?: SortOrder
+    modelPerformance?: SortOrder
+    competitorAnalysis?: SortOrder
+    performanceInsights?: SortOrder
+    recommendations?: SortOrder
+    analysisMetadata?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    _count?: AnalysisReportCountOrderByAggregateInput
+    _avg?: AnalysisReportAvgOrderByAggregateInput
+    _max?: AnalysisReportMaxOrderByAggregateInput
+    _min?: AnalysisReportMinOrderByAggregateInput
+    _sum?: AnalysisReportSumOrderByAggregateInput
+  }
+
+  export type AnalysisReportScalarWhereWithAggregatesInput = {
+    AND?: AnalysisReportScalarWhereWithAggregatesInput | AnalysisReportScalarWhereWithAggregatesInput[]
+    OR?: AnalysisReportScalarWhereWithAggregatesInput[]
+    NOT?: AnalysisReportScalarWhereWithAggregatesInput | AnalysisReportScalarWhereWithAggregatesInput[]
+    id?: IntWithAggregatesFilter<"AnalysisReport"> | number
+    domainId?: IntNullableWithAggregatesFilter<"AnalysisReport"> | number | null
+    overallScore?: FloatWithAggregatesFilter<"AnalysisReport"> | number
+    scoreBreakdown?: JsonWithAggregatesFilter<"AnalysisReport">
+    modelPerformance?: JsonWithAggregatesFilter<"AnalysisReport">
+    competitorAnalysis?: JsonWithAggregatesFilter<"AnalysisReport">
+    performanceInsights?: JsonWithAggregatesFilter<"AnalysisReport">
+    recommendations?: JsonWithAggregatesFilter<"AnalysisReport">
+    analysisMetadata?: JsonWithAggregatesFilter<"AnalysisReport">
+    createdAt?: DateTimeWithAggregatesFilter<"AnalysisReport"> | Date | string
+    updatedAt?: DateTimeWithAggregatesFilter<"AnalysisReport"> | Date | string
+  }
+
+  export type ModelPerformanceWhereInput = {
+    AND?: ModelPerformanceWhereInput | ModelPerformanceWhereInput[]
+    OR?: ModelPerformanceWhereInput[]
+    NOT?: ModelPerformanceWhereInput | ModelPerformanceWhereInput[]
+    id?: IntFilter<"ModelPerformance"> | number
+    domainId?: IntNullableFilter<"ModelPerformance"> | number | null
+    model?: StringFilter<"ModelPerformance"> | string
+    totalQueries?: IntFilter<"ModelPerformance"> | number
+    rankedQueries?: IntFilter<"ModelPerformance"> | number
+    avgScore?: FloatFilter<"ModelPerformance"> | number
+    avgLatency?: FloatFilter<"ModelPerformance"> | number
+    avgCost?: FloatFilter<"ModelPerformance"> | number
+    presenceRate?: FloatFilter<"ModelPerformance"> | number
+    relevanceScore?: FloatFilter<"ModelPerformance"> | number
+    accuracyScore?: FloatFilter<"ModelPerformance"> | number
+    sentimentScore?: FloatFilter<"ModelPerformance"> | number
+    overallScore?: FloatFilter<"ModelPerformance"> | number
+    createdAt?: DateTimeFilter<"ModelPerformance"> | Date | string
+    updatedAt?: DateTimeFilter<"ModelPerformance"> | Date | string
+    domain?: XOR<DomainNullableRelationFilter, DomainWhereInput> | null
+  }
+
+  export type ModelPerformanceOrderByWithRelationInput = {
+    id?: SortOrder
+    domainId?: SortOrderInput | SortOrder
+    model?: SortOrder
+    totalQueries?: SortOrder
+    rankedQueries?: SortOrder
+    avgScore?: SortOrder
+    avgLatency?: SortOrder
+    avgCost?: SortOrder
+    presenceRate?: SortOrder
+    relevanceScore?: SortOrder
+    accuracyScore?: SortOrder
+    sentimentScore?: SortOrder
+    overallScore?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    domain?: DomainOrderByWithRelationInput
+  }
+
+  export type ModelPerformanceWhereUniqueInput = Prisma.AtLeast<{
+    id?: number
+    domainId_model?: ModelPerformanceDomainIdModelCompoundUniqueInput
+    AND?: ModelPerformanceWhereInput | ModelPerformanceWhereInput[]
+    OR?: ModelPerformanceWhereInput[]
+    NOT?: ModelPerformanceWhereInput | ModelPerformanceWhereInput[]
+    domainId?: IntNullableFilter<"ModelPerformance"> | number | null
+    model?: StringFilter<"ModelPerformance"> | string
+    totalQueries?: IntFilter<"ModelPerformance"> | number
+    rankedQueries?: IntFilter<"ModelPerformance"> | number
+    avgScore?: FloatFilter<"ModelPerformance"> | number
+    avgLatency?: FloatFilter<"ModelPerformance"> | number
+    avgCost?: FloatFilter<"ModelPerformance"> | number
+    presenceRate?: FloatFilter<"ModelPerformance"> | number
+    relevanceScore?: FloatFilter<"ModelPerformance"> | number
+    accuracyScore?: FloatFilter<"ModelPerformance"> | number
+    sentimentScore?: FloatFilter<"ModelPerformance"> | number
+    overallScore?: FloatFilter<"ModelPerformance"> | number
+    createdAt?: DateTimeFilter<"ModelPerformance"> | Date | string
+    updatedAt?: DateTimeFilter<"ModelPerformance"> | Date | string
+    domain?: XOR<DomainNullableRelationFilter, DomainWhereInput> | null
+  }, "id" | "domainId_model">
+
+  export type ModelPerformanceOrderByWithAggregationInput = {
+    id?: SortOrder
+    domainId?: SortOrderInput | SortOrder
+    model?: SortOrder
+    totalQueries?: SortOrder
+    rankedQueries?: SortOrder
+    avgScore?: SortOrder
+    avgLatency?: SortOrder
+    avgCost?: SortOrder
+    presenceRate?: SortOrder
+    relevanceScore?: SortOrder
+    accuracyScore?: SortOrder
+    sentimentScore?: SortOrder
+    overallScore?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    _count?: ModelPerformanceCountOrderByAggregateInput
+    _avg?: ModelPerformanceAvgOrderByAggregateInput
+    _max?: ModelPerformanceMaxOrderByAggregateInput
+    _min?: ModelPerformanceMinOrderByAggregateInput
+    _sum?: ModelPerformanceSumOrderByAggregateInput
+  }
+
+  export type ModelPerformanceScalarWhereWithAggregatesInput = {
+    AND?: ModelPerformanceScalarWhereWithAggregatesInput | ModelPerformanceScalarWhereWithAggregatesInput[]
+    OR?: ModelPerformanceScalarWhereWithAggregatesInput[]
+    NOT?: ModelPerformanceScalarWhereWithAggregatesInput | ModelPerformanceScalarWhereWithAggregatesInput[]
+    id?: IntWithAggregatesFilter<"ModelPerformance"> | number
+    domainId?: IntNullableWithAggregatesFilter<"ModelPerformance"> | number | null
+    model?: StringWithAggregatesFilter<"ModelPerformance"> | string
+    totalQueries?: IntWithAggregatesFilter<"ModelPerformance"> | number
+    rankedQueries?: IntWithAggregatesFilter<"ModelPerformance"> | number
+    avgScore?: FloatWithAggregatesFilter<"ModelPerformance"> | number
+    avgLatency?: FloatWithAggregatesFilter<"ModelPerformance"> | number
+    avgCost?: FloatWithAggregatesFilter<"ModelPerformance"> | number
+    presenceRate?: FloatWithAggregatesFilter<"ModelPerformance"> | number
+    relevanceScore?: FloatWithAggregatesFilter<"ModelPerformance"> | number
+    accuracyScore?: FloatWithAggregatesFilter<"ModelPerformance"> | number
+    sentimentScore?: FloatWithAggregatesFilter<"ModelPerformance"> | number
+    overallScore?: FloatWithAggregatesFilter<"ModelPerformance"> | number
+    createdAt?: DateTimeWithAggregatesFilter<"ModelPerformance"> | Date | string
+    updatedAt?: DateTimeWithAggregatesFilter<"ModelPerformance"> | Date | string
+  }
+
+  export type CompetitorTrackingWhereInput = {
+    AND?: CompetitorTrackingWhereInput | CompetitorTrackingWhereInput[]
+    OR?: CompetitorTrackingWhereInput[]
+    NOT?: CompetitorTrackingWhereInput | CompetitorTrackingWhereInput[]
+    id?: IntFilter<"CompetitorTracking"> | number
+    domainId?: IntNullableFilter<"CompetitorTracking"> | number | null
+    competitorDomain?: StringFilter<"CompetitorTracking"> | string
+    frequency?: IntFilter<"CompetitorTracking"> | number
+    threatLevel?: StringFilter<"CompetitorTracking"> | string
+    marketShare?: FloatFilter<"CompetitorTracking"> | number
+    lastSeen?: DateTimeFilter<"CompetitorTracking"> | Date | string
+    createdAt?: DateTimeFilter<"CompetitorTracking"> | Date | string
+    updatedAt?: DateTimeFilter<"CompetitorTracking"> | Date | string
+    domain?: XOR<DomainNullableRelationFilter, DomainWhereInput> | null
+  }
+
+  export type CompetitorTrackingOrderByWithRelationInput = {
+    id?: SortOrder
+    domainId?: SortOrderInput | SortOrder
+    competitorDomain?: SortOrder
+    frequency?: SortOrder
+    threatLevel?: SortOrder
+    marketShare?: SortOrder
+    lastSeen?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    domain?: DomainOrderByWithRelationInput
+  }
+
+  export type CompetitorTrackingWhereUniqueInput = Prisma.AtLeast<{
+    id?: number
+    domainId_competitorDomain?: CompetitorTrackingDomainIdCompetitorDomainCompoundUniqueInput
+    AND?: CompetitorTrackingWhereInput | CompetitorTrackingWhereInput[]
+    OR?: CompetitorTrackingWhereInput[]
+    NOT?: CompetitorTrackingWhereInput | CompetitorTrackingWhereInput[]
+    domainId?: IntNullableFilter<"CompetitorTracking"> | number | null
+    competitorDomain?: StringFilter<"CompetitorTracking"> | string
+    frequency?: IntFilter<"CompetitorTracking"> | number
+    threatLevel?: StringFilter<"CompetitorTracking"> | string
+    marketShare?: FloatFilter<"CompetitorTracking"> | number
+    lastSeen?: DateTimeFilter<"CompetitorTracking"> | Date | string
+    createdAt?: DateTimeFilter<"CompetitorTracking"> | Date | string
+    updatedAt?: DateTimeFilter<"CompetitorTracking"> | Date | string
+    domain?: XOR<DomainNullableRelationFilter, DomainWhereInput> | null
+  }, "id" | "domainId_competitorDomain">
+
+  export type CompetitorTrackingOrderByWithAggregationInput = {
+    id?: SortOrder
+    domainId?: SortOrderInput | SortOrder
+    competitorDomain?: SortOrder
+    frequency?: SortOrder
+    threatLevel?: SortOrder
+    marketShare?: SortOrder
+    lastSeen?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    _count?: CompetitorTrackingCountOrderByAggregateInput
+    _avg?: CompetitorTrackingAvgOrderByAggregateInput
+    _max?: CompetitorTrackingMaxOrderByAggregateInput
+    _min?: CompetitorTrackingMinOrderByAggregateInput
+    _sum?: CompetitorTrackingSumOrderByAggregateInput
+  }
+
+  export type CompetitorTrackingScalarWhereWithAggregatesInput = {
+    AND?: CompetitorTrackingScalarWhereWithAggregatesInput | CompetitorTrackingScalarWhereWithAggregatesInput[]
+    OR?: CompetitorTrackingScalarWhereWithAggregatesInput[]
+    NOT?: CompetitorTrackingScalarWhereWithAggregatesInput | CompetitorTrackingScalarWhereWithAggregatesInput[]
+    id?: IntWithAggregatesFilter<"CompetitorTracking"> | number
+    domainId?: IntNullableWithAggregatesFilter<"CompetitorTracking"> | number | null
+    competitorDomain?: StringWithAggregatesFilter<"CompetitorTracking"> | string
+    frequency?: IntWithAggregatesFilter<"CompetitorTracking"> | number
+    threatLevel?: StringWithAggregatesFilter<"CompetitorTracking"> | string
+    marketShare?: FloatWithAggregatesFilter<"CompetitorTracking"> | number
+    lastSeen?: DateTimeWithAggregatesFilter<"CompetitorTracking"> | Date | string
+    createdAt?: DateTimeWithAggregatesFilter<"CompetitorTracking"> | Date | string
+    updatedAt?: DateTimeWithAggregatesFilter<"CompetitorTracking"> | Date | string
+  }
+
+  export type PerformanceInsightWhereInput = {
+    AND?: PerformanceInsightWhereInput | PerformanceInsightWhereInput[]
+    OR?: PerformanceInsightWhereInput[]
+    NOT?: PerformanceInsightWhereInput | PerformanceInsightWhereInput[]
+    id?: IntFilter<"PerformanceInsight"> | number
+    domainId?: IntNullableFilter<"PerformanceInsight"> | number | null
+    insightType?: StringFilter<"PerformanceInsight"> | string
+    area?: StringFilter<"PerformanceInsight"> | string
+    score?: FloatNullableFilter<"PerformanceInsight"> | number | null
+    description?: StringFilter<"PerformanceInsight"> | string
+    potential?: StringNullableFilter<"PerformanceInsight"> | string | null
+    action?: StringNullableFilter<"PerformanceInsight"> | string | null
+    risk?: StringNullableFilter<"PerformanceInsight"> | string | null
+    mitigation?: StringNullableFilter<"PerformanceInsight"> | string | null
+    createdAt?: DateTimeFilter<"PerformanceInsight"> | Date | string
+    updatedAt?: DateTimeFilter<"PerformanceInsight"> | Date | string
+    domain?: XOR<DomainNullableRelationFilter, DomainWhereInput> | null
+  }
+
+  export type PerformanceInsightOrderByWithRelationInput = {
+    id?: SortOrder
+    domainId?: SortOrderInput | SortOrder
+    insightType?: SortOrder
+    area?: SortOrder
+    score?: SortOrderInput | SortOrder
+    description?: SortOrder
+    potential?: SortOrderInput | SortOrder
+    action?: SortOrderInput | SortOrder
+    risk?: SortOrderInput | SortOrder
+    mitigation?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    domain?: DomainOrderByWithRelationInput
+  }
+
+  export type PerformanceInsightWhereUniqueInput = Prisma.AtLeast<{
+    id?: number
+    AND?: PerformanceInsightWhereInput | PerformanceInsightWhereInput[]
+    OR?: PerformanceInsightWhereInput[]
+    NOT?: PerformanceInsightWhereInput | PerformanceInsightWhereInput[]
+    domainId?: IntNullableFilter<"PerformanceInsight"> | number | null
+    insightType?: StringFilter<"PerformanceInsight"> | string
+    area?: StringFilter<"PerformanceInsight"> | string
+    score?: FloatNullableFilter<"PerformanceInsight"> | number | null
+    description?: StringFilter<"PerformanceInsight"> | string
+    potential?: StringNullableFilter<"PerformanceInsight"> | string | null
+    action?: StringNullableFilter<"PerformanceInsight"> | string | null
+    risk?: StringNullableFilter<"PerformanceInsight"> | string | null
+    mitigation?: StringNullableFilter<"PerformanceInsight"> | string | null
+    createdAt?: DateTimeFilter<"PerformanceInsight"> | Date | string
+    updatedAt?: DateTimeFilter<"PerformanceInsight"> | Date | string
+    domain?: XOR<DomainNullableRelationFilter, DomainWhereInput> | null
+  }, "id">
+
+  export type PerformanceInsightOrderByWithAggregationInput = {
+    id?: SortOrder
+    domainId?: SortOrderInput | SortOrder
+    insightType?: SortOrder
+    area?: SortOrder
+    score?: SortOrderInput | SortOrder
+    description?: SortOrder
+    potential?: SortOrderInput | SortOrder
+    action?: SortOrderInput | SortOrder
+    risk?: SortOrderInput | SortOrder
+    mitigation?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    _count?: PerformanceInsightCountOrderByAggregateInput
+    _avg?: PerformanceInsightAvgOrderByAggregateInput
+    _max?: PerformanceInsightMaxOrderByAggregateInput
+    _min?: PerformanceInsightMinOrderByAggregateInput
+    _sum?: PerformanceInsightSumOrderByAggregateInput
+  }
+
+  export type PerformanceInsightScalarWhereWithAggregatesInput = {
+    AND?: PerformanceInsightScalarWhereWithAggregatesInput | PerformanceInsightScalarWhereWithAggregatesInput[]
+    OR?: PerformanceInsightScalarWhereWithAggregatesInput[]
+    NOT?: PerformanceInsightScalarWhereWithAggregatesInput | PerformanceInsightScalarWhereWithAggregatesInput[]
+    id?: IntWithAggregatesFilter<"PerformanceInsight"> | number
+    domainId?: IntNullableWithAggregatesFilter<"PerformanceInsight"> | number | null
+    insightType?: StringWithAggregatesFilter<"PerformanceInsight"> | string
+    area?: StringWithAggregatesFilter<"PerformanceInsight"> | string
+    score?: FloatNullableWithAggregatesFilter<"PerformanceInsight"> | number | null
+    description?: StringWithAggregatesFilter<"PerformanceInsight"> | string
+    potential?: StringNullableWithAggregatesFilter<"PerformanceInsight"> | string | null
+    action?: StringNullableWithAggregatesFilter<"PerformanceInsight"> | string | null
+    risk?: StringNullableWithAggregatesFilter<"PerformanceInsight"> | string | null
+    mitigation?: StringNullableWithAggregatesFilter<"PerformanceInsight"> | string | null
+    createdAt?: DateTimeWithAggregatesFilter<"PerformanceInsight"> | Date | string
+    updatedAt?: DateTimeWithAggregatesFilter<"PerformanceInsight"> | Date | string
   }
 
   export type DashboardAnalysisWhereInput = {
@@ -32758,6 +38310,10 @@ export namespace Prisma {
     intentClassificationResults?: IntentClassificationResultCreateNestedManyWithoutDomainInput
     generatedIntentPhrases?: GeneratedIntentPhraseCreateNestedManyWithoutDomainInput
     relevanceScoreResults?: RelevanceScoreResultCreateNestedManyWithoutDomainInput
+    analysisReports?: AnalysisReportCreateNestedManyWithoutDomainInput
+    modelPerformances?: ModelPerformanceCreateNestedManyWithoutDomainInput
+    competitorTrackings?: CompetitorTrackingCreateNestedManyWithoutDomainInput
+    performanceInsights?: PerformanceInsightCreateNestedManyWithoutDomainInput
   }
 
   export type DomainUncheckedCreateInput = {
@@ -32791,6 +38347,10 @@ export namespace Prisma {
     intentClassificationResults?: IntentClassificationResultUncheckedCreateNestedManyWithoutDomainInput
     generatedIntentPhrases?: GeneratedIntentPhraseUncheckedCreateNestedManyWithoutDomainInput
     relevanceScoreResults?: RelevanceScoreResultUncheckedCreateNestedManyWithoutDomainInput
+    analysisReports?: AnalysisReportUncheckedCreateNestedManyWithoutDomainInput
+    modelPerformances?: ModelPerformanceUncheckedCreateNestedManyWithoutDomainInput
+    competitorTrackings?: CompetitorTrackingUncheckedCreateNestedManyWithoutDomainInput
+    performanceInsights?: PerformanceInsightUncheckedCreateNestedManyWithoutDomainInput
   }
 
   export type DomainUpdateInput = {
@@ -32823,6 +38383,10 @@ export namespace Prisma {
     intentClassificationResults?: IntentClassificationResultUpdateManyWithoutDomainNestedInput
     generatedIntentPhrases?: GeneratedIntentPhraseUpdateManyWithoutDomainNestedInput
     relevanceScoreResults?: RelevanceScoreResultUpdateManyWithoutDomainNestedInput
+    analysisReports?: AnalysisReportUpdateManyWithoutDomainNestedInput
+    modelPerformances?: ModelPerformanceUpdateManyWithoutDomainNestedInput
+    competitorTrackings?: CompetitorTrackingUpdateManyWithoutDomainNestedInput
+    performanceInsights?: PerformanceInsightUpdateManyWithoutDomainNestedInput
   }
 
   export type DomainUncheckedUpdateInput = {
@@ -32856,6 +38420,10 @@ export namespace Prisma {
     intentClassificationResults?: IntentClassificationResultUncheckedUpdateManyWithoutDomainNestedInput
     generatedIntentPhrases?: GeneratedIntentPhraseUncheckedUpdateManyWithoutDomainNestedInput
     relevanceScoreResults?: RelevanceScoreResultUncheckedUpdateManyWithoutDomainNestedInput
+    analysisReports?: AnalysisReportUncheckedUpdateManyWithoutDomainNestedInput
+    modelPerformances?: ModelPerformanceUncheckedUpdateManyWithoutDomainNestedInput
+    competitorTrackings?: CompetitorTrackingUncheckedUpdateManyWithoutDomainNestedInput
+    performanceInsights?: PerformanceInsightUncheckedUpdateManyWithoutDomainNestedInput
   }
 
   export type DomainCreateManyInput = {
@@ -33194,6 +38762,12 @@ export namespace Prisma {
     accuracy: number
     sentiment: number
     overall: number
+    domainRank?: number | null
+    foundDomains?: NullableJsonNullValueInput | InputJsonValue
+    confidence?: number | null
+    sources?: NullableJsonNullValueInput | InputJsonValue
+    competitorUrls?: NullableJsonNullValueInput | InputJsonValue
+    competitorMatchScore?: number | null
     createdAt?: Date | string
     phrase: GeneratedIntentPhraseCreateNestedOneWithoutAiQueryResultsInput
   }
@@ -33210,6 +38784,12 @@ export namespace Prisma {
     accuracy: number
     sentiment: number
     overall: number
+    domainRank?: number | null
+    foundDomains?: NullableJsonNullValueInput | InputJsonValue
+    confidence?: number | null
+    sources?: NullableJsonNullValueInput | InputJsonValue
+    competitorUrls?: NullableJsonNullValueInput | InputJsonValue
+    competitorMatchScore?: number | null
     createdAt?: Date | string
   }
 
@@ -33223,6 +38803,12 @@ export namespace Prisma {
     accuracy?: IntFieldUpdateOperationsInput | number
     sentiment?: IntFieldUpdateOperationsInput | number
     overall?: FloatFieldUpdateOperationsInput | number
+    domainRank?: NullableIntFieldUpdateOperationsInput | number | null
+    foundDomains?: NullableJsonNullValueInput | InputJsonValue
+    confidence?: NullableFloatFieldUpdateOperationsInput | number | null
+    sources?: NullableJsonNullValueInput | InputJsonValue
+    competitorUrls?: NullableJsonNullValueInput | InputJsonValue
+    competitorMatchScore?: NullableFloatFieldUpdateOperationsInput | number | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     phrase?: GeneratedIntentPhraseUpdateOneRequiredWithoutAiQueryResultsNestedInput
   }
@@ -33239,6 +38825,12 @@ export namespace Prisma {
     accuracy?: IntFieldUpdateOperationsInput | number
     sentiment?: IntFieldUpdateOperationsInput | number
     overall?: FloatFieldUpdateOperationsInput | number
+    domainRank?: NullableIntFieldUpdateOperationsInput | number | null
+    foundDomains?: NullableJsonNullValueInput | InputJsonValue
+    confidence?: NullableFloatFieldUpdateOperationsInput | number | null
+    sources?: NullableJsonNullValueInput | InputJsonValue
+    competitorUrls?: NullableJsonNullValueInput | InputJsonValue
+    competitorMatchScore?: NullableFloatFieldUpdateOperationsInput | number | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
@@ -33254,6 +38846,12 @@ export namespace Prisma {
     accuracy: number
     sentiment: number
     overall: number
+    domainRank?: number | null
+    foundDomains?: NullableJsonNullValueInput | InputJsonValue
+    confidence?: number | null
+    sources?: NullableJsonNullValueInput | InputJsonValue
+    competitorUrls?: NullableJsonNullValueInput | InputJsonValue
+    competitorMatchScore?: number | null
     createdAt?: Date | string
   }
 
@@ -33267,6 +38865,12 @@ export namespace Prisma {
     accuracy?: IntFieldUpdateOperationsInput | number
     sentiment?: IntFieldUpdateOperationsInput | number
     overall?: FloatFieldUpdateOperationsInput | number
+    domainRank?: NullableIntFieldUpdateOperationsInput | number | null
+    foundDomains?: NullableJsonNullValueInput | InputJsonValue
+    confidence?: NullableFloatFieldUpdateOperationsInput | number | null
+    sources?: NullableJsonNullValueInput | InputJsonValue
+    competitorUrls?: NullableJsonNullValueInput | InputJsonValue
+    competitorMatchScore?: NullableFloatFieldUpdateOperationsInput | number | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
@@ -33282,7 +38886,410 @@ export namespace Prisma {
     accuracy?: IntFieldUpdateOperationsInput | number
     sentiment?: IntFieldUpdateOperationsInput | number
     overall?: FloatFieldUpdateOperationsInput | number
+    domainRank?: NullableIntFieldUpdateOperationsInput | number | null
+    foundDomains?: NullableJsonNullValueInput | InputJsonValue
+    confidence?: NullableFloatFieldUpdateOperationsInput | number | null
+    sources?: NullableJsonNullValueInput | InputJsonValue
+    competitorUrls?: NullableJsonNullValueInput | InputJsonValue
+    competitorMatchScore?: NullableFloatFieldUpdateOperationsInput | number | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type AnalysisReportCreateInput = {
+    overallScore: number
+    scoreBreakdown: JsonNullValueInput | InputJsonValue
+    modelPerformance: JsonNullValueInput | InputJsonValue
+    competitorAnalysis: JsonNullValueInput | InputJsonValue
+    performanceInsights: JsonNullValueInput | InputJsonValue
+    recommendations: JsonNullValueInput | InputJsonValue
+    analysisMetadata: JsonNullValueInput | InputJsonValue
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    domain?: DomainCreateNestedOneWithoutAnalysisReportsInput
+  }
+
+  export type AnalysisReportUncheckedCreateInput = {
+    id?: number
+    domainId?: number | null
+    overallScore: number
+    scoreBreakdown: JsonNullValueInput | InputJsonValue
+    modelPerformance: JsonNullValueInput | InputJsonValue
+    competitorAnalysis: JsonNullValueInput | InputJsonValue
+    performanceInsights: JsonNullValueInput | InputJsonValue
+    recommendations: JsonNullValueInput | InputJsonValue
+    analysisMetadata: JsonNullValueInput | InputJsonValue
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type AnalysisReportUpdateInput = {
+    overallScore?: FloatFieldUpdateOperationsInput | number
+    scoreBreakdown?: JsonNullValueInput | InputJsonValue
+    modelPerformance?: JsonNullValueInput | InputJsonValue
+    competitorAnalysis?: JsonNullValueInput | InputJsonValue
+    performanceInsights?: JsonNullValueInput | InputJsonValue
+    recommendations?: JsonNullValueInput | InputJsonValue
+    analysisMetadata?: JsonNullValueInput | InputJsonValue
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    domain?: DomainUpdateOneWithoutAnalysisReportsNestedInput
+  }
+
+  export type AnalysisReportUncheckedUpdateInput = {
+    id?: IntFieldUpdateOperationsInput | number
+    domainId?: NullableIntFieldUpdateOperationsInput | number | null
+    overallScore?: FloatFieldUpdateOperationsInput | number
+    scoreBreakdown?: JsonNullValueInput | InputJsonValue
+    modelPerformance?: JsonNullValueInput | InputJsonValue
+    competitorAnalysis?: JsonNullValueInput | InputJsonValue
+    performanceInsights?: JsonNullValueInput | InputJsonValue
+    recommendations?: JsonNullValueInput | InputJsonValue
+    analysisMetadata?: JsonNullValueInput | InputJsonValue
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type AnalysisReportCreateManyInput = {
+    id?: number
+    domainId?: number | null
+    overallScore: number
+    scoreBreakdown: JsonNullValueInput | InputJsonValue
+    modelPerformance: JsonNullValueInput | InputJsonValue
+    competitorAnalysis: JsonNullValueInput | InputJsonValue
+    performanceInsights: JsonNullValueInput | InputJsonValue
+    recommendations: JsonNullValueInput | InputJsonValue
+    analysisMetadata: JsonNullValueInput | InputJsonValue
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type AnalysisReportUpdateManyMutationInput = {
+    overallScore?: FloatFieldUpdateOperationsInput | number
+    scoreBreakdown?: JsonNullValueInput | InputJsonValue
+    modelPerformance?: JsonNullValueInput | InputJsonValue
+    competitorAnalysis?: JsonNullValueInput | InputJsonValue
+    performanceInsights?: JsonNullValueInput | InputJsonValue
+    recommendations?: JsonNullValueInput | InputJsonValue
+    analysisMetadata?: JsonNullValueInput | InputJsonValue
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type AnalysisReportUncheckedUpdateManyInput = {
+    id?: IntFieldUpdateOperationsInput | number
+    domainId?: NullableIntFieldUpdateOperationsInput | number | null
+    overallScore?: FloatFieldUpdateOperationsInput | number
+    scoreBreakdown?: JsonNullValueInput | InputJsonValue
+    modelPerformance?: JsonNullValueInput | InputJsonValue
+    competitorAnalysis?: JsonNullValueInput | InputJsonValue
+    performanceInsights?: JsonNullValueInput | InputJsonValue
+    recommendations?: JsonNullValueInput | InputJsonValue
+    analysisMetadata?: JsonNullValueInput | InputJsonValue
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type ModelPerformanceCreateInput = {
+    model: string
+    totalQueries: number
+    rankedQueries: number
+    avgScore: number
+    avgLatency: number
+    avgCost: number
+    presenceRate: number
+    relevanceScore: number
+    accuracyScore: number
+    sentimentScore: number
+    overallScore: number
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    domain?: DomainCreateNestedOneWithoutModelPerformancesInput
+  }
+
+  export type ModelPerformanceUncheckedCreateInput = {
+    id?: number
+    domainId?: number | null
+    model: string
+    totalQueries: number
+    rankedQueries: number
+    avgScore: number
+    avgLatency: number
+    avgCost: number
+    presenceRate: number
+    relevanceScore: number
+    accuracyScore: number
+    sentimentScore: number
+    overallScore: number
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type ModelPerformanceUpdateInput = {
+    model?: StringFieldUpdateOperationsInput | string
+    totalQueries?: IntFieldUpdateOperationsInput | number
+    rankedQueries?: IntFieldUpdateOperationsInput | number
+    avgScore?: FloatFieldUpdateOperationsInput | number
+    avgLatency?: FloatFieldUpdateOperationsInput | number
+    avgCost?: FloatFieldUpdateOperationsInput | number
+    presenceRate?: FloatFieldUpdateOperationsInput | number
+    relevanceScore?: FloatFieldUpdateOperationsInput | number
+    accuracyScore?: FloatFieldUpdateOperationsInput | number
+    sentimentScore?: FloatFieldUpdateOperationsInput | number
+    overallScore?: FloatFieldUpdateOperationsInput | number
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    domain?: DomainUpdateOneWithoutModelPerformancesNestedInput
+  }
+
+  export type ModelPerformanceUncheckedUpdateInput = {
+    id?: IntFieldUpdateOperationsInput | number
+    domainId?: NullableIntFieldUpdateOperationsInput | number | null
+    model?: StringFieldUpdateOperationsInput | string
+    totalQueries?: IntFieldUpdateOperationsInput | number
+    rankedQueries?: IntFieldUpdateOperationsInput | number
+    avgScore?: FloatFieldUpdateOperationsInput | number
+    avgLatency?: FloatFieldUpdateOperationsInput | number
+    avgCost?: FloatFieldUpdateOperationsInput | number
+    presenceRate?: FloatFieldUpdateOperationsInput | number
+    relevanceScore?: FloatFieldUpdateOperationsInput | number
+    accuracyScore?: FloatFieldUpdateOperationsInput | number
+    sentimentScore?: FloatFieldUpdateOperationsInput | number
+    overallScore?: FloatFieldUpdateOperationsInput | number
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type ModelPerformanceCreateManyInput = {
+    id?: number
+    domainId?: number | null
+    model: string
+    totalQueries: number
+    rankedQueries: number
+    avgScore: number
+    avgLatency: number
+    avgCost: number
+    presenceRate: number
+    relevanceScore: number
+    accuracyScore: number
+    sentimentScore: number
+    overallScore: number
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type ModelPerformanceUpdateManyMutationInput = {
+    model?: StringFieldUpdateOperationsInput | string
+    totalQueries?: IntFieldUpdateOperationsInput | number
+    rankedQueries?: IntFieldUpdateOperationsInput | number
+    avgScore?: FloatFieldUpdateOperationsInput | number
+    avgLatency?: FloatFieldUpdateOperationsInput | number
+    avgCost?: FloatFieldUpdateOperationsInput | number
+    presenceRate?: FloatFieldUpdateOperationsInput | number
+    relevanceScore?: FloatFieldUpdateOperationsInput | number
+    accuracyScore?: FloatFieldUpdateOperationsInput | number
+    sentimentScore?: FloatFieldUpdateOperationsInput | number
+    overallScore?: FloatFieldUpdateOperationsInput | number
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type ModelPerformanceUncheckedUpdateManyInput = {
+    id?: IntFieldUpdateOperationsInput | number
+    domainId?: NullableIntFieldUpdateOperationsInput | number | null
+    model?: StringFieldUpdateOperationsInput | string
+    totalQueries?: IntFieldUpdateOperationsInput | number
+    rankedQueries?: IntFieldUpdateOperationsInput | number
+    avgScore?: FloatFieldUpdateOperationsInput | number
+    avgLatency?: FloatFieldUpdateOperationsInput | number
+    avgCost?: FloatFieldUpdateOperationsInput | number
+    presenceRate?: FloatFieldUpdateOperationsInput | number
+    relevanceScore?: FloatFieldUpdateOperationsInput | number
+    accuracyScore?: FloatFieldUpdateOperationsInput | number
+    sentimentScore?: FloatFieldUpdateOperationsInput | number
+    overallScore?: FloatFieldUpdateOperationsInput | number
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type CompetitorTrackingCreateInput = {
+    competitorDomain: string
+    frequency: number
+    threatLevel: string
+    marketShare: number
+    lastSeen: Date | string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    domain?: DomainCreateNestedOneWithoutCompetitorTrackingsInput
+  }
+
+  export type CompetitorTrackingUncheckedCreateInput = {
+    id?: number
+    domainId?: number | null
+    competitorDomain: string
+    frequency: number
+    threatLevel: string
+    marketShare: number
+    lastSeen: Date | string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type CompetitorTrackingUpdateInput = {
+    competitorDomain?: StringFieldUpdateOperationsInput | string
+    frequency?: IntFieldUpdateOperationsInput | number
+    threatLevel?: StringFieldUpdateOperationsInput | string
+    marketShare?: FloatFieldUpdateOperationsInput | number
+    lastSeen?: DateTimeFieldUpdateOperationsInput | Date | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    domain?: DomainUpdateOneWithoutCompetitorTrackingsNestedInput
+  }
+
+  export type CompetitorTrackingUncheckedUpdateInput = {
+    id?: IntFieldUpdateOperationsInput | number
+    domainId?: NullableIntFieldUpdateOperationsInput | number | null
+    competitorDomain?: StringFieldUpdateOperationsInput | string
+    frequency?: IntFieldUpdateOperationsInput | number
+    threatLevel?: StringFieldUpdateOperationsInput | string
+    marketShare?: FloatFieldUpdateOperationsInput | number
+    lastSeen?: DateTimeFieldUpdateOperationsInput | Date | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type CompetitorTrackingCreateManyInput = {
+    id?: number
+    domainId?: number | null
+    competitorDomain: string
+    frequency: number
+    threatLevel: string
+    marketShare: number
+    lastSeen: Date | string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type CompetitorTrackingUpdateManyMutationInput = {
+    competitorDomain?: StringFieldUpdateOperationsInput | string
+    frequency?: IntFieldUpdateOperationsInput | number
+    threatLevel?: StringFieldUpdateOperationsInput | string
+    marketShare?: FloatFieldUpdateOperationsInput | number
+    lastSeen?: DateTimeFieldUpdateOperationsInput | Date | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type CompetitorTrackingUncheckedUpdateManyInput = {
+    id?: IntFieldUpdateOperationsInput | number
+    domainId?: NullableIntFieldUpdateOperationsInput | number | null
+    competitorDomain?: StringFieldUpdateOperationsInput | string
+    frequency?: IntFieldUpdateOperationsInput | number
+    threatLevel?: StringFieldUpdateOperationsInput | string
+    marketShare?: FloatFieldUpdateOperationsInput | number
+    lastSeen?: DateTimeFieldUpdateOperationsInput | Date | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type PerformanceInsightCreateInput = {
+    insightType: string
+    area: string
+    score?: number | null
+    description: string
+    potential?: string | null
+    action?: string | null
+    risk?: string | null
+    mitigation?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    domain?: DomainCreateNestedOneWithoutPerformanceInsightsInput
+  }
+
+  export type PerformanceInsightUncheckedCreateInput = {
+    id?: number
+    domainId?: number | null
+    insightType: string
+    area: string
+    score?: number | null
+    description: string
+    potential?: string | null
+    action?: string | null
+    risk?: string | null
+    mitigation?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type PerformanceInsightUpdateInput = {
+    insightType?: StringFieldUpdateOperationsInput | string
+    area?: StringFieldUpdateOperationsInput | string
+    score?: NullableFloatFieldUpdateOperationsInput | number | null
+    description?: StringFieldUpdateOperationsInput | string
+    potential?: NullableStringFieldUpdateOperationsInput | string | null
+    action?: NullableStringFieldUpdateOperationsInput | string | null
+    risk?: NullableStringFieldUpdateOperationsInput | string | null
+    mitigation?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    domain?: DomainUpdateOneWithoutPerformanceInsightsNestedInput
+  }
+
+  export type PerformanceInsightUncheckedUpdateInput = {
+    id?: IntFieldUpdateOperationsInput | number
+    domainId?: NullableIntFieldUpdateOperationsInput | number | null
+    insightType?: StringFieldUpdateOperationsInput | string
+    area?: StringFieldUpdateOperationsInput | string
+    score?: NullableFloatFieldUpdateOperationsInput | number | null
+    description?: StringFieldUpdateOperationsInput | string
+    potential?: NullableStringFieldUpdateOperationsInput | string | null
+    action?: NullableStringFieldUpdateOperationsInput | string | null
+    risk?: NullableStringFieldUpdateOperationsInput | string | null
+    mitigation?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type PerformanceInsightCreateManyInput = {
+    id?: number
+    domainId?: number | null
+    insightType: string
+    area: string
+    score?: number | null
+    description: string
+    potential?: string | null
+    action?: string | null
+    risk?: string | null
+    mitigation?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type PerformanceInsightUpdateManyMutationInput = {
+    insightType?: StringFieldUpdateOperationsInput | string
+    area?: StringFieldUpdateOperationsInput | string
+    score?: NullableFloatFieldUpdateOperationsInput | number | null
+    description?: StringFieldUpdateOperationsInput | string
+    potential?: NullableStringFieldUpdateOperationsInput | string | null
+    action?: NullableStringFieldUpdateOperationsInput | string | null
+    risk?: NullableStringFieldUpdateOperationsInput | string | null
+    mitigation?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type PerformanceInsightUncheckedUpdateManyInput = {
+    id?: IntFieldUpdateOperationsInput | number
+    domainId?: NullableIntFieldUpdateOperationsInput | number | null
+    insightType?: StringFieldUpdateOperationsInput | string
+    area?: StringFieldUpdateOperationsInput | string
+    score?: NullableFloatFieldUpdateOperationsInput | number | null
+    description?: StringFieldUpdateOperationsInput | string
+    potential?: NullableStringFieldUpdateOperationsInput | string | null
+    action?: NullableStringFieldUpdateOperationsInput | string | null
+    risk?: NullableStringFieldUpdateOperationsInput | string | null
+    mitigation?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
   export type DashboardAnalysisCreateInput = {
@@ -35002,6 +41009,30 @@ export namespace Prisma {
     none?: RelevanceScoreResultWhereInput
   }
 
+  export type AnalysisReportListRelationFilter = {
+    every?: AnalysisReportWhereInput
+    some?: AnalysisReportWhereInput
+    none?: AnalysisReportWhereInput
+  }
+
+  export type ModelPerformanceListRelationFilter = {
+    every?: ModelPerformanceWhereInput
+    some?: ModelPerformanceWhereInput
+    none?: ModelPerformanceWhereInput
+  }
+
+  export type CompetitorTrackingListRelationFilter = {
+    every?: CompetitorTrackingWhereInput
+    some?: CompetitorTrackingWhereInput
+    none?: CompetitorTrackingWhereInput
+  }
+
+  export type PerformanceInsightListRelationFilter = {
+    every?: PerformanceInsightWhereInput
+    some?: PerformanceInsightWhereInput
+    none?: PerformanceInsightWhereInput
+  }
+
   export type CrawlResultOrderByRelationAggregateInput = {
     _count?: SortOrder
   }
@@ -35071,6 +41102,22 @@ export namespace Prisma {
   }
 
   export type RelevanceScoreResultOrderByRelationAggregateInput = {
+    _count?: SortOrder
+  }
+
+  export type AnalysisReportOrderByRelationAggregateInput = {
+    _count?: SortOrder
+  }
+
+  export type ModelPerformanceOrderByRelationAggregateInput = {
+    _count?: SortOrder
+  }
+
+  export type CompetitorTrackingOrderByRelationAggregateInput = {
+    _count?: SortOrder
+  }
+
+  export type PerformanceInsightOrderByRelationAggregateInput = {
     _count?: SortOrder
   }
 
@@ -35423,6 +41470,17 @@ export namespace Prisma {
     _max?: NestedJsonNullableFilter<$PrismaModel>
   }
 
+  export type FloatNullableFilter<$PrismaModel = never> = {
+    equals?: number | FloatFieldRefInput<$PrismaModel> | null
+    in?: number[] | ListFloatFieldRefInput<$PrismaModel> | null
+    notIn?: number[] | ListFloatFieldRefInput<$PrismaModel> | null
+    lt?: number | FloatFieldRefInput<$PrismaModel>
+    lte?: number | FloatFieldRefInput<$PrismaModel>
+    gt?: number | FloatFieldRefInput<$PrismaModel>
+    gte?: number | FloatFieldRefInput<$PrismaModel>
+    not?: NestedFloatNullableFilter<$PrismaModel> | number | null
+  }
+
   export type GeneratedIntentPhraseRelationFilter = {
     is?: GeneratedIntentPhraseWhereInput
     isNot?: GeneratedIntentPhraseWhereInput
@@ -35440,6 +41498,12 @@ export namespace Prisma {
     accuracy?: SortOrder
     sentiment?: SortOrder
     overall?: SortOrder
+    domainRank?: SortOrder
+    foundDomains?: SortOrder
+    confidence?: SortOrder
+    sources?: SortOrder
+    competitorUrls?: SortOrder
+    competitorMatchScore?: SortOrder
     createdAt?: SortOrder
   }
 
@@ -35453,6 +41517,9 @@ export namespace Prisma {
     accuracy?: SortOrder
     sentiment?: SortOrder
     overall?: SortOrder
+    domainRank?: SortOrder
+    confidence?: SortOrder
+    competitorMatchScore?: SortOrder
   }
 
   export type AIQueryResultMaxOrderByAggregateInput = {
@@ -35467,6 +41534,9 @@ export namespace Prisma {
     accuracy?: SortOrder
     sentiment?: SortOrder
     overall?: SortOrder
+    domainRank?: SortOrder
+    confidence?: SortOrder
+    competitorMatchScore?: SortOrder
     createdAt?: SortOrder
   }
 
@@ -35482,6 +41552,9 @@ export namespace Prisma {
     accuracy?: SortOrder
     sentiment?: SortOrder
     overall?: SortOrder
+    domainRank?: SortOrder
+    confidence?: SortOrder
+    competitorMatchScore?: SortOrder
     createdAt?: SortOrder
   }
 
@@ -35495,6 +41568,25 @@ export namespace Prisma {
     accuracy?: SortOrder
     sentiment?: SortOrder
     overall?: SortOrder
+    domainRank?: SortOrder
+    confidence?: SortOrder
+    competitorMatchScore?: SortOrder
+  }
+
+  export type FloatNullableWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: number | FloatFieldRefInput<$PrismaModel> | null
+    in?: number[] | ListFloatFieldRefInput<$PrismaModel> | null
+    notIn?: number[] | ListFloatFieldRefInput<$PrismaModel> | null
+    lt?: number | FloatFieldRefInput<$PrismaModel>
+    lte?: number | FloatFieldRefInput<$PrismaModel>
+    gt?: number | FloatFieldRefInput<$PrismaModel>
+    gte?: number | FloatFieldRefInput<$PrismaModel>
+    not?: NestedFloatNullableWithAggregatesFilter<$PrismaModel> | number | null
+    _count?: NestedIntNullableFilter<$PrismaModel>
+    _avg?: NestedFloatNullableFilter<$PrismaModel>
+    _sum?: NestedFloatNullableFilter<$PrismaModel>
+    _min?: NestedFloatNullableFilter<$PrismaModel>
+    _max?: NestedFloatNullableFilter<$PrismaModel>
   }
   export type JsonFilter<$PrismaModel = never> =
     | PatchUndefined<
@@ -35517,6 +41609,274 @@ export namespace Prisma {
     gt?: InputJsonValue | JsonFieldRefInput<$PrismaModel>
     gte?: InputJsonValue | JsonFieldRefInput<$PrismaModel>
     not?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | JsonNullValueFilter
+  }
+
+  export type AnalysisReportCountOrderByAggregateInput = {
+    id?: SortOrder
+    domainId?: SortOrder
+    overallScore?: SortOrder
+    scoreBreakdown?: SortOrder
+    modelPerformance?: SortOrder
+    competitorAnalysis?: SortOrder
+    performanceInsights?: SortOrder
+    recommendations?: SortOrder
+    analysisMetadata?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type AnalysisReportAvgOrderByAggregateInput = {
+    id?: SortOrder
+    domainId?: SortOrder
+    overallScore?: SortOrder
+  }
+
+  export type AnalysisReportMaxOrderByAggregateInput = {
+    id?: SortOrder
+    domainId?: SortOrder
+    overallScore?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type AnalysisReportMinOrderByAggregateInput = {
+    id?: SortOrder
+    domainId?: SortOrder
+    overallScore?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type AnalysisReportSumOrderByAggregateInput = {
+    id?: SortOrder
+    domainId?: SortOrder
+    overallScore?: SortOrder
+  }
+  export type JsonWithAggregatesFilter<$PrismaModel = never> =
+    | PatchUndefined<
+        Either<Required<JsonWithAggregatesFilterBase<$PrismaModel>>, Exclude<keyof Required<JsonWithAggregatesFilterBase<$PrismaModel>>, 'path'>>,
+        Required<JsonWithAggregatesFilterBase<$PrismaModel>>
+      >
+    | OptionalFlat<Omit<Required<JsonWithAggregatesFilterBase<$PrismaModel>>, 'path'>>
+
+  export type JsonWithAggregatesFilterBase<$PrismaModel = never> = {
+    equals?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | JsonNullValueFilter
+    path?: string[]
+    string_contains?: string | StringFieldRefInput<$PrismaModel>
+    string_starts_with?: string | StringFieldRefInput<$PrismaModel>
+    string_ends_with?: string | StringFieldRefInput<$PrismaModel>
+    array_contains?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | null
+    array_starts_with?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | null
+    array_ends_with?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | null
+    lt?: InputJsonValue | JsonFieldRefInput<$PrismaModel>
+    lte?: InputJsonValue | JsonFieldRefInput<$PrismaModel>
+    gt?: InputJsonValue | JsonFieldRefInput<$PrismaModel>
+    gte?: InputJsonValue | JsonFieldRefInput<$PrismaModel>
+    not?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | JsonNullValueFilter
+    _count?: NestedIntFilter<$PrismaModel>
+    _min?: NestedJsonFilter<$PrismaModel>
+    _max?: NestedJsonFilter<$PrismaModel>
+  }
+
+  export type ModelPerformanceDomainIdModelCompoundUniqueInput = {
+    domainId: number
+    model: string
+  }
+
+  export type ModelPerformanceCountOrderByAggregateInput = {
+    id?: SortOrder
+    domainId?: SortOrder
+    model?: SortOrder
+    totalQueries?: SortOrder
+    rankedQueries?: SortOrder
+    avgScore?: SortOrder
+    avgLatency?: SortOrder
+    avgCost?: SortOrder
+    presenceRate?: SortOrder
+    relevanceScore?: SortOrder
+    accuracyScore?: SortOrder
+    sentimentScore?: SortOrder
+    overallScore?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type ModelPerformanceAvgOrderByAggregateInput = {
+    id?: SortOrder
+    domainId?: SortOrder
+    totalQueries?: SortOrder
+    rankedQueries?: SortOrder
+    avgScore?: SortOrder
+    avgLatency?: SortOrder
+    avgCost?: SortOrder
+    presenceRate?: SortOrder
+    relevanceScore?: SortOrder
+    accuracyScore?: SortOrder
+    sentimentScore?: SortOrder
+    overallScore?: SortOrder
+  }
+
+  export type ModelPerformanceMaxOrderByAggregateInput = {
+    id?: SortOrder
+    domainId?: SortOrder
+    model?: SortOrder
+    totalQueries?: SortOrder
+    rankedQueries?: SortOrder
+    avgScore?: SortOrder
+    avgLatency?: SortOrder
+    avgCost?: SortOrder
+    presenceRate?: SortOrder
+    relevanceScore?: SortOrder
+    accuracyScore?: SortOrder
+    sentimentScore?: SortOrder
+    overallScore?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type ModelPerformanceMinOrderByAggregateInput = {
+    id?: SortOrder
+    domainId?: SortOrder
+    model?: SortOrder
+    totalQueries?: SortOrder
+    rankedQueries?: SortOrder
+    avgScore?: SortOrder
+    avgLatency?: SortOrder
+    avgCost?: SortOrder
+    presenceRate?: SortOrder
+    relevanceScore?: SortOrder
+    accuracyScore?: SortOrder
+    sentimentScore?: SortOrder
+    overallScore?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type ModelPerformanceSumOrderByAggregateInput = {
+    id?: SortOrder
+    domainId?: SortOrder
+    totalQueries?: SortOrder
+    rankedQueries?: SortOrder
+    avgScore?: SortOrder
+    avgLatency?: SortOrder
+    avgCost?: SortOrder
+    presenceRate?: SortOrder
+    relevanceScore?: SortOrder
+    accuracyScore?: SortOrder
+    sentimentScore?: SortOrder
+    overallScore?: SortOrder
+  }
+
+  export type CompetitorTrackingDomainIdCompetitorDomainCompoundUniqueInput = {
+    domainId: number
+    competitorDomain: string
+  }
+
+  export type CompetitorTrackingCountOrderByAggregateInput = {
+    id?: SortOrder
+    domainId?: SortOrder
+    competitorDomain?: SortOrder
+    frequency?: SortOrder
+    threatLevel?: SortOrder
+    marketShare?: SortOrder
+    lastSeen?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type CompetitorTrackingAvgOrderByAggregateInput = {
+    id?: SortOrder
+    domainId?: SortOrder
+    frequency?: SortOrder
+    marketShare?: SortOrder
+  }
+
+  export type CompetitorTrackingMaxOrderByAggregateInput = {
+    id?: SortOrder
+    domainId?: SortOrder
+    competitorDomain?: SortOrder
+    frequency?: SortOrder
+    threatLevel?: SortOrder
+    marketShare?: SortOrder
+    lastSeen?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type CompetitorTrackingMinOrderByAggregateInput = {
+    id?: SortOrder
+    domainId?: SortOrder
+    competitorDomain?: SortOrder
+    frequency?: SortOrder
+    threatLevel?: SortOrder
+    marketShare?: SortOrder
+    lastSeen?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type CompetitorTrackingSumOrderByAggregateInput = {
+    id?: SortOrder
+    domainId?: SortOrder
+    frequency?: SortOrder
+    marketShare?: SortOrder
+  }
+
+  export type PerformanceInsightCountOrderByAggregateInput = {
+    id?: SortOrder
+    domainId?: SortOrder
+    insightType?: SortOrder
+    area?: SortOrder
+    score?: SortOrder
+    description?: SortOrder
+    potential?: SortOrder
+    action?: SortOrder
+    risk?: SortOrder
+    mitigation?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type PerformanceInsightAvgOrderByAggregateInput = {
+    id?: SortOrder
+    domainId?: SortOrder
+    score?: SortOrder
+  }
+
+  export type PerformanceInsightMaxOrderByAggregateInput = {
+    id?: SortOrder
+    domainId?: SortOrder
+    insightType?: SortOrder
+    area?: SortOrder
+    score?: SortOrder
+    description?: SortOrder
+    potential?: SortOrder
+    action?: SortOrder
+    risk?: SortOrder
+    mitigation?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type PerformanceInsightMinOrderByAggregateInput = {
+    id?: SortOrder
+    domainId?: SortOrder
+    insightType?: SortOrder
+    area?: SortOrder
+    score?: SortOrder
+    description?: SortOrder
+    potential?: SortOrder
+    action?: SortOrder
+    risk?: SortOrder
+    mitigation?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type PerformanceInsightSumOrderByAggregateInput = {
+    id?: SortOrder
+    domainId?: SortOrder
+    score?: SortOrder
   }
 
   export type DashboardAnalysisCountOrderByAggregateInput = {
@@ -35551,31 +41911,6 @@ export namespace Prisma {
   export type DashboardAnalysisSumOrderByAggregateInput = {
     id?: SortOrder
     domainId?: SortOrder
-  }
-  export type JsonWithAggregatesFilter<$PrismaModel = never> =
-    | PatchUndefined<
-        Either<Required<JsonWithAggregatesFilterBase<$PrismaModel>>, Exclude<keyof Required<JsonWithAggregatesFilterBase<$PrismaModel>>, 'path'>>,
-        Required<JsonWithAggregatesFilterBase<$PrismaModel>>
-      >
-    | OptionalFlat<Omit<Required<JsonWithAggregatesFilterBase<$PrismaModel>>, 'path'>>
-
-  export type JsonWithAggregatesFilterBase<$PrismaModel = never> = {
-    equals?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | JsonNullValueFilter
-    path?: string[]
-    string_contains?: string | StringFieldRefInput<$PrismaModel>
-    string_starts_with?: string | StringFieldRefInput<$PrismaModel>
-    string_ends_with?: string | StringFieldRefInput<$PrismaModel>
-    array_contains?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | null
-    array_starts_with?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | null
-    array_ends_with?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | null
-    lt?: InputJsonValue | JsonFieldRefInput<$PrismaModel>
-    lte?: InputJsonValue | JsonFieldRefInput<$PrismaModel>
-    gt?: InputJsonValue | JsonFieldRefInput<$PrismaModel>
-    gte?: InputJsonValue | JsonFieldRefInput<$PrismaModel>
-    not?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | JsonNullValueFilter
-    _count?: NestedIntFilter<$PrismaModel>
-    _min?: NestedJsonFilter<$PrismaModel>
-    _max?: NestedJsonFilter<$PrismaModel>
   }
 
   export type CompetitorAnalysisCountOrderByAggregateInput = {
@@ -36594,6 +42929,34 @@ export namespace Prisma {
     connect?: RelevanceScoreResultWhereUniqueInput | RelevanceScoreResultWhereUniqueInput[]
   }
 
+  export type AnalysisReportCreateNestedManyWithoutDomainInput = {
+    create?: XOR<AnalysisReportCreateWithoutDomainInput, AnalysisReportUncheckedCreateWithoutDomainInput> | AnalysisReportCreateWithoutDomainInput[] | AnalysisReportUncheckedCreateWithoutDomainInput[]
+    connectOrCreate?: AnalysisReportCreateOrConnectWithoutDomainInput | AnalysisReportCreateOrConnectWithoutDomainInput[]
+    createMany?: AnalysisReportCreateManyDomainInputEnvelope
+    connect?: AnalysisReportWhereUniqueInput | AnalysisReportWhereUniqueInput[]
+  }
+
+  export type ModelPerformanceCreateNestedManyWithoutDomainInput = {
+    create?: XOR<ModelPerformanceCreateWithoutDomainInput, ModelPerformanceUncheckedCreateWithoutDomainInput> | ModelPerformanceCreateWithoutDomainInput[] | ModelPerformanceUncheckedCreateWithoutDomainInput[]
+    connectOrCreate?: ModelPerformanceCreateOrConnectWithoutDomainInput | ModelPerformanceCreateOrConnectWithoutDomainInput[]
+    createMany?: ModelPerformanceCreateManyDomainInputEnvelope
+    connect?: ModelPerformanceWhereUniqueInput | ModelPerformanceWhereUniqueInput[]
+  }
+
+  export type CompetitorTrackingCreateNestedManyWithoutDomainInput = {
+    create?: XOR<CompetitorTrackingCreateWithoutDomainInput, CompetitorTrackingUncheckedCreateWithoutDomainInput> | CompetitorTrackingCreateWithoutDomainInput[] | CompetitorTrackingUncheckedCreateWithoutDomainInput[]
+    connectOrCreate?: CompetitorTrackingCreateOrConnectWithoutDomainInput | CompetitorTrackingCreateOrConnectWithoutDomainInput[]
+    createMany?: CompetitorTrackingCreateManyDomainInputEnvelope
+    connect?: CompetitorTrackingWhereUniqueInput | CompetitorTrackingWhereUniqueInput[]
+  }
+
+  export type PerformanceInsightCreateNestedManyWithoutDomainInput = {
+    create?: XOR<PerformanceInsightCreateWithoutDomainInput, PerformanceInsightUncheckedCreateWithoutDomainInput> | PerformanceInsightCreateWithoutDomainInput[] | PerformanceInsightUncheckedCreateWithoutDomainInput[]
+    connectOrCreate?: PerformanceInsightCreateOrConnectWithoutDomainInput | PerformanceInsightCreateOrConnectWithoutDomainInput[]
+    createMany?: PerformanceInsightCreateManyDomainInputEnvelope
+    connect?: PerformanceInsightWhereUniqueInput | PerformanceInsightWhereUniqueInput[]
+  }
+
   export type CrawlResultUncheckedCreateNestedManyWithoutDomainInput = {
     create?: XOR<CrawlResultCreateWithoutDomainInput, CrawlResultUncheckedCreateWithoutDomainInput> | CrawlResultCreateWithoutDomainInput[] | CrawlResultUncheckedCreateWithoutDomainInput[]
     connectOrCreate?: CrawlResultCreateOrConnectWithoutDomainInput | CrawlResultCreateOrConnectWithoutDomainInput[]
@@ -36718,6 +43081,34 @@ export namespace Prisma {
     connectOrCreate?: RelevanceScoreResultCreateOrConnectWithoutDomainInput | RelevanceScoreResultCreateOrConnectWithoutDomainInput[]
     createMany?: RelevanceScoreResultCreateManyDomainInputEnvelope
     connect?: RelevanceScoreResultWhereUniqueInput | RelevanceScoreResultWhereUniqueInput[]
+  }
+
+  export type AnalysisReportUncheckedCreateNestedManyWithoutDomainInput = {
+    create?: XOR<AnalysisReportCreateWithoutDomainInput, AnalysisReportUncheckedCreateWithoutDomainInput> | AnalysisReportCreateWithoutDomainInput[] | AnalysisReportUncheckedCreateWithoutDomainInput[]
+    connectOrCreate?: AnalysisReportCreateOrConnectWithoutDomainInput | AnalysisReportCreateOrConnectWithoutDomainInput[]
+    createMany?: AnalysisReportCreateManyDomainInputEnvelope
+    connect?: AnalysisReportWhereUniqueInput | AnalysisReportWhereUniqueInput[]
+  }
+
+  export type ModelPerformanceUncheckedCreateNestedManyWithoutDomainInput = {
+    create?: XOR<ModelPerformanceCreateWithoutDomainInput, ModelPerformanceUncheckedCreateWithoutDomainInput> | ModelPerformanceCreateWithoutDomainInput[] | ModelPerformanceUncheckedCreateWithoutDomainInput[]
+    connectOrCreate?: ModelPerformanceCreateOrConnectWithoutDomainInput | ModelPerformanceCreateOrConnectWithoutDomainInput[]
+    createMany?: ModelPerformanceCreateManyDomainInputEnvelope
+    connect?: ModelPerformanceWhereUniqueInput | ModelPerformanceWhereUniqueInput[]
+  }
+
+  export type CompetitorTrackingUncheckedCreateNestedManyWithoutDomainInput = {
+    create?: XOR<CompetitorTrackingCreateWithoutDomainInput, CompetitorTrackingUncheckedCreateWithoutDomainInput> | CompetitorTrackingCreateWithoutDomainInput[] | CompetitorTrackingUncheckedCreateWithoutDomainInput[]
+    connectOrCreate?: CompetitorTrackingCreateOrConnectWithoutDomainInput | CompetitorTrackingCreateOrConnectWithoutDomainInput[]
+    createMany?: CompetitorTrackingCreateManyDomainInputEnvelope
+    connect?: CompetitorTrackingWhereUniqueInput | CompetitorTrackingWhereUniqueInput[]
+  }
+
+  export type PerformanceInsightUncheckedCreateNestedManyWithoutDomainInput = {
+    create?: XOR<PerformanceInsightCreateWithoutDomainInput, PerformanceInsightUncheckedCreateWithoutDomainInput> | PerformanceInsightCreateWithoutDomainInput[] | PerformanceInsightUncheckedCreateWithoutDomainInput[]
+    connectOrCreate?: PerformanceInsightCreateOrConnectWithoutDomainInput | PerformanceInsightCreateOrConnectWithoutDomainInput[]
+    createMany?: PerformanceInsightCreateManyDomainInputEnvelope
+    connect?: PerformanceInsightWhereUniqueInput | PerformanceInsightWhereUniqueInput[]
   }
 
   export type BoolFieldUpdateOperationsInput = {
@@ -36986,6 +43377,62 @@ export namespace Prisma {
     deleteMany?: RelevanceScoreResultScalarWhereInput | RelevanceScoreResultScalarWhereInput[]
   }
 
+  export type AnalysisReportUpdateManyWithoutDomainNestedInput = {
+    create?: XOR<AnalysisReportCreateWithoutDomainInput, AnalysisReportUncheckedCreateWithoutDomainInput> | AnalysisReportCreateWithoutDomainInput[] | AnalysisReportUncheckedCreateWithoutDomainInput[]
+    connectOrCreate?: AnalysisReportCreateOrConnectWithoutDomainInput | AnalysisReportCreateOrConnectWithoutDomainInput[]
+    upsert?: AnalysisReportUpsertWithWhereUniqueWithoutDomainInput | AnalysisReportUpsertWithWhereUniqueWithoutDomainInput[]
+    createMany?: AnalysisReportCreateManyDomainInputEnvelope
+    set?: AnalysisReportWhereUniqueInput | AnalysisReportWhereUniqueInput[]
+    disconnect?: AnalysisReportWhereUniqueInput | AnalysisReportWhereUniqueInput[]
+    delete?: AnalysisReportWhereUniqueInput | AnalysisReportWhereUniqueInput[]
+    connect?: AnalysisReportWhereUniqueInput | AnalysisReportWhereUniqueInput[]
+    update?: AnalysisReportUpdateWithWhereUniqueWithoutDomainInput | AnalysisReportUpdateWithWhereUniqueWithoutDomainInput[]
+    updateMany?: AnalysisReportUpdateManyWithWhereWithoutDomainInput | AnalysisReportUpdateManyWithWhereWithoutDomainInput[]
+    deleteMany?: AnalysisReportScalarWhereInput | AnalysisReportScalarWhereInput[]
+  }
+
+  export type ModelPerformanceUpdateManyWithoutDomainNestedInput = {
+    create?: XOR<ModelPerformanceCreateWithoutDomainInput, ModelPerformanceUncheckedCreateWithoutDomainInput> | ModelPerformanceCreateWithoutDomainInput[] | ModelPerformanceUncheckedCreateWithoutDomainInput[]
+    connectOrCreate?: ModelPerformanceCreateOrConnectWithoutDomainInput | ModelPerformanceCreateOrConnectWithoutDomainInput[]
+    upsert?: ModelPerformanceUpsertWithWhereUniqueWithoutDomainInput | ModelPerformanceUpsertWithWhereUniqueWithoutDomainInput[]
+    createMany?: ModelPerformanceCreateManyDomainInputEnvelope
+    set?: ModelPerformanceWhereUniqueInput | ModelPerformanceWhereUniqueInput[]
+    disconnect?: ModelPerformanceWhereUniqueInput | ModelPerformanceWhereUniqueInput[]
+    delete?: ModelPerformanceWhereUniqueInput | ModelPerformanceWhereUniqueInput[]
+    connect?: ModelPerformanceWhereUniqueInput | ModelPerformanceWhereUniqueInput[]
+    update?: ModelPerformanceUpdateWithWhereUniqueWithoutDomainInput | ModelPerformanceUpdateWithWhereUniqueWithoutDomainInput[]
+    updateMany?: ModelPerformanceUpdateManyWithWhereWithoutDomainInput | ModelPerformanceUpdateManyWithWhereWithoutDomainInput[]
+    deleteMany?: ModelPerformanceScalarWhereInput | ModelPerformanceScalarWhereInput[]
+  }
+
+  export type CompetitorTrackingUpdateManyWithoutDomainNestedInput = {
+    create?: XOR<CompetitorTrackingCreateWithoutDomainInput, CompetitorTrackingUncheckedCreateWithoutDomainInput> | CompetitorTrackingCreateWithoutDomainInput[] | CompetitorTrackingUncheckedCreateWithoutDomainInput[]
+    connectOrCreate?: CompetitorTrackingCreateOrConnectWithoutDomainInput | CompetitorTrackingCreateOrConnectWithoutDomainInput[]
+    upsert?: CompetitorTrackingUpsertWithWhereUniqueWithoutDomainInput | CompetitorTrackingUpsertWithWhereUniqueWithoutDomainInput[]
+    createMany?: CompetitorTrackingCreateManyDomainInputEnvelope
+    set?: CompetitorTrackingWhereUniqueInput | CompetitorTrackingWhereUniqueInput[]
+    disconnect?: CompetitorTrackingWhereUniqueInput | CompetitorTrackingWhereUniqueInput[]
+    delete?: CompetitorTrackingWhereUniqueInput | CompetitorTrackingWhereUniqueInput[]
+    connect?: CompetitorTrackingWhereUniqueInput | CompetitorTrackingWhereUniqueInput[]
+    update?: CompetitorTrackingUpdateWithWhereUniqueWithoutDomainInput | CompetitorTrackingUpdateWithWhereUniqueWithoutDomainInput[]
+    updateMany?: CompetitorTrackingUpdateManyWithWhereWithoutDomainInput | CompetitorTrackingUpdateManyWithWhereWithoutDomainInput[]
+    deleteMany?: CompetitorTrackingScalarWhereInput | CompetitorTrackingScalarWhereInput[]
+  }
+
+  export type PerformanceInsightUpdateManyWithoutDomainNestedInput = {
+    create?: XOR<PerformanceInsightCreateWithoutDomainInput, PerformanceInsightUncheckedCreateWithoutDomainInput> | PerformanceInsightCreateWithoutDomainInput[] | PerformanceInsightUncheckedCreateWithoutDomainInput[]
+    connectOrCreate?: PerformanceInsightCreateOrConnectWithoutDomainInput | PerformanceInsightCreateOrConnectWithoutDomainInput[]
+    upsert?: PerformanceInsightUpsertWithWhereUniqueWithoutDomainInput | PerformanceInsightUpsertWithWhereUniqueWithoutDomainInput[]
+    createMany?: PerformanceInsightCreateManyDomainInputEnvelope
+    set?: PerformanceInsightWhereUniqueInput | PerformanceInsightWhereUniqueInput[]
+    disconnect?: PerformanceInsightWhereUniqueInput | PerformanceInsightWhereUniqueInput[]
+    delete?: PerformanceInsightWhereUniqueInput | PerformanceInsightWhereUniqueInput[]
+    connect?: PerformanceInsightWhereUniqueInput | PerformanceInsightWhereUniqueInput[]
+    update?: PerformanceInsightUpdateWithWhereUniqueWithoutDomainInput | PerformanceInsightUpdateWithWhereUniqueWithoutDomainInput[]
+    updateMany?: PerformanceInsightUpdateManyWithWhereWithoutDomainInput | PerformanceInsightUpdateManyWithWhereWithoutDomainInput[]
+    deleteMany?: PerformanceInsightScalarWhereInput | PerformanceInsightScalarWhereInput[]
+  }
+
   export type NullableIntFieldUpdateOperationsInput = {
     set?: number | null
     increment?: number
@@ -37244,6 +43691,62 @@ export namespace Prisma {
     update?: RelevanceScoreResultUpdateWithWhereUniqueWithoutDomainInput | RelevanceScoreResultUpdateWithWhereUniqueWithoutDomainInput[]
     updateMany?: RelevanceScoreResultUpdateManyWithWhereWithoutDomainInput | RelevanceScoreResultUpdateManyWithWhereWithoutDomainInput[]
     deleteMany?: RelevanceScoreResultScalarWhereInput | RelevanceScoreResultScalarWhereInput[]
+  }
+
+  export type AnalysisReportUncheckedUpdateManyWithoutDomainNestedInput = {
+    create?: XOR<AnalysisReportCreateWithoutDomainInput, AnalysisReportUncheckedCreateWithoutDomainInput> | AnalysisReportCreateWithoutDomainInput[] | AnalysisReportUncheckedCreateWithoutDomainInput[]
+    connectOrCreate?: AnalysisReportCreateOrConnectWithoutDomainInput | AnalysisReportCreateOrConnectWithoutDomainInput[]
+    upsert?: AnalysisReportUpsertWithWhereUniqueWithoutDomainInput | AnalysisReportUpsertWithWhereUniqueWithoutDomainInput[]
+    createMany?: AnalysisReportCreateManyDomainInputEnvelope
+    set?: AnalysisReportWhereUniqueInput | AnalysisReportWhereUniqueInput[]
+    disconnect?: AnalysisReportWhereUniqueInput | AnalysisReportWhereUniqueInput[]
+    delete?: AnalysisReportWhereUniqueInput | AnalysisReportWhereUniqueInput[]
+    connect?: AnalysisReportWhereUniqueInput | AnalysisReportWhereUniqueInput[]
+    update?: AnalysisReportUpdateWithWhereUniqueWithoutDomainInput | AnalysisReportUpdateWithWhereUniqueWithoutDomainInput[]
+    updateMany?: AnalysisReportUpdateManyWithWhereWithoutDomainInput | AnalysisReportUpdateManyWithWhereWithoutDomainInput[]
+    deleteMany?: AnalysisReportScalarWhereInput | AnalysisReportScalarWhereInput[]
+  }
+
+  export type ModelPerformanceUncheckedUpdateManyWithoutDomainNestedInput = {
+    create?: XOR<ModelPerformanceCreateWithoutDomainInput, ModelPerformanceUncheckedCreateWithoutDomainInput> | ModelPerformanceCreateWithoutDomainInput[] | ModelPerformanceUncheckedCreateWithoutDomainInput[]
+    connectOrCreate?: ModelPerformanceCreateOrConnectWithoutDomainInput | ModelPerformanceCreateOrConnectWithoutDomainInput[]
+    upsert?: ModelPerformanceUpsertWithWhereUniqueWithoutDomainInput | ModelPerformanceUpsertWithWhereUniqueWithoutDomainInput[]
+    createMany?: ModelPerformanceCreateManyDomainInputEnvelope
+    set?: ModelPerformanceWhereUniqueInput | ModelPerformanceWhereUniqueInput[]
+    disconnect?: ModelPerformanceWhereUniqueInput | ModelPerformanceWhereUniqueInput[]
+    delete?: ModelPerformanceWhereUniqueInput | ModelPerformanceWhereUniqueInput[]
+    connect?: ModelPerformanceWhereUniqueInput | ModelPerformanceWhereUniqueInput[]
+    update?: ModelPerformanceUpdateWithWhereUniqueWithoutDomainInput | ModelPerformanceUpdateWithWhereUniqueWithoutDomainInput[]
+    updateMany?: ModelPerformanceUpdateManyWithWhereWithoutDomainInput | ModelPerformanceUpdateManyWithWhereWithoutDomainInput[]
+    deleteMany?: ModelPerformanceScalarWhereInput | ModelPerformanceScalarWhereInput[]
+  }
+
+  export type CompetitorTrackingUncheckedUpdateManyWithoutDomainNestedInput = {
+    create?: XOR<CompetitorTrackingCreateWithoutDomainInput, CompetitorTrackingUncheckedCreateWithoutDomainInput> | CompetitorTrackingCreateWithoutDomainInput[] | CompetitorTrackingUncheckedCreateWithoutDomainInput[]
+    connectOrCreate?: CompetitorTrackingCreateOrConnectWithoutDomainInput | CompetitorTrackingCreateOrConnectWithoutDomainInput[]
+    upsert?: CompetitorTrackingUpsertWithWhereUniqueWithoutDomainInput | CompetitorTrackingUpsertWithWhereUniqueWithoutDomainInput[]
+    createMany?: CompetitorTrackingCreateManyDomainInputEnvelope
+    set?: CompetitorTrackingWhereUniqueInput | CompetitorTrackingWhereUniqueInput[]
+    disconnect?: CompetitorTrackingWhereUniqueInput | CompetitorTrackingWhereUniqueInput[]
+    delete?: CompetitorTrackingWhereUniqueInput | CompetitorTrackingWhereUniqueInput[]
+    connect?: CompetitorTrackingWhereUniqueInput | CompetitorTrackingWhereUniqueInput[]
+    update?: CompetitorTrackingUpdateWithWhereUniqueWithoutDomainInput | CompetitorTrackingUpdateWithWhereUniqueWithoutDomainInput[]
+    updateMany?: CompetitorTrackingUpdateManyWithWhereWithoutDomainInput | CompetitorTrackingUpdateManyWithWhereWithoutDomainInput[]
+    deleteMany?: CompetitorTrackingScalarWhereInput | CompetitorTrackingScalarWhereInput[]
+  }
+
+  export type PerformanceInsightUncheckedUpdateManyWithoutDomainNestedInput = {
+    create?: XOR<PerformanceInsightCreateWithoutDomainInput, PerformanceInsightUncheckedCreateWithoutDomainInput> | PerformanceInsightCreateWithoutDomainInput[] | PerformanceInsightUncheckedCreateWithoutDomainInput[]
+    connectOrCreate?: PerformanceInsightCreateOrConnectWithoutDomainInput | PerformanceInsightCreateOrConnectWithoutDomainInput[]
+    upsert?: PerformanceInsightUpsertWithWhereUniqueWithoutDomainInput | PerformanceInsightUpsertWithWhereUniqueWithoutDomainInput[]
+    createMany?: PerformanceInsightCreateManyDomainInputEnvelope
+    set?: PerformanceInsightWhereUniqueInput | PerformanceInsightWhereUniqueInput[]
+    disconnect?: PerformanceInsightWhereUniqueInput | PerformanceInsightWhereUniqueInput[]
+    delete?: PerformanceInsightWhereUniqueInput | PerformanceInsightWhereUniqueInput[]
+    connect?: PerformanceInsightWhereUniqueInput | PerformanceInsightWhereUniqueInput[]
+    update?: PerformanceInsightUpdateWithWhereUniqueWithoutDomainInput | PerformanceInsightUpdateWithWhereUniqueWithoutDomainInput[]
+    updateMany?: PerformanceInsightUpdateManyWithWhereWithoutDomainInput | PerformanceInsightUpdateManyWithWhereWithoutDomainInput[]
+    deleteMany?: PerformanceInsightScalarWhereInput | PerformanceInsightScalarWhereInput[]
   }
 
   export type DomainCreateNestedOneWithoutCrawlResultsInput = {
@@ -37684,12 +44187,84 @@ export namespace Prisma {
     connect?: GeneratedIntentPhraseWhereUniqueInput
   }
 
+  export type NullableFloatFieldUpdateOperationsInput = {
+    set?: number | null
+    increment?: number
+    decrement?: number
+    multiply?: number
+    divide?: number
+  }
+
   export type GeneratedIntentPhraseUpdateOneRequiredWithoutAiQueryResultsNestedInput = {
     create?: XOR<GeneratedIntentPhraseCreateWithoutAiQueryResultsInput, GeneratedIntentPhraseUncheckedCreateWithoutAiQueryResultsInput>
     connectOrCreate?: GeneratedIntentPhraseCreateOrConnectWithoutAiQueryResultsInput
     upsert?: GeneratedIntentPhraseUpsertWithoutAiQueryResultsInput
     connect?: GeneratedIntentPhraseWhereUniqueInput
     update?: XOR<XOR<GeneratedIntentPhraseUpdateToOneWithWhereWithoutAiQueryResultsInput, GeneratedIntentPhraseUpdateWithoutAiQueryResultsInput>, GeneratedIntentPhraseUncheckedUpdateWithoutAiQueryResultsInput>
+  }
+
+  export type DomainCreateNestedOneWithoutAnalysisReportsInput = {
+    create?: XOR<DomainCreateWithoutAnalysisReportsInput, DomainUncheckedCreateWithoutAnalysisReportsInput>
+    connectOrCreate?: DomainCreateOrConnectWithoutAnalysisReportsInput
+    connect?: DomainWhereUniqueInput
+  }
+
+  export type DomainUpdateOneWithoutAnalysisReportsNestedInput = {
+    create?: XOR<DomainCreateWithoutAnalysisReportsInput, DomainUncheckedCreateWithoutAnalysisReportsInput>
+    connectOrCreate?: DomainCreateOrConnectWithoutAnalysisReportsInput
+    upsert?: DomainUpsertWithoutAnalysisReportsInput
+    disconnect?: DomainWhereInput | boolean
+    delete?: DomainWhereInput | boolean
+    connect?: DomainWhereUniqueInput
+    update?: XOR<XOR<DomainUpdateToOneWithWhereWithoutAnalysisReportsInput, DomainUpdateWithoutAnalysisReportsInput>, DomainUncheckedUpdateWithoutAnalysisReportsInput>
+  }
+
+  export type DomainCreateNestedOneWithoutModelPerformancesInput = {
+    create?: XOR<DomainCreateWithoutModelPerformancesInput, DomainUncheckedCreateWithoutModelPerformancesInput>
+    connectOrCreate?: DomainCreateOrConnectWithoutModelPerformancesInput
+    connect?: DomainWhereUniqueInput
+  }
+
+  export type DomainUpdateOneWithoutModelPerformancesNestedInput = {
+    create?: XOR<DomainCreateWithoutModelPerformancesInput, DomainUncheckedCreateWithoutModelPerformancesInput>
+    connectOrCreate?: DomainCreateOrConnectWithoutModelPerformancesInput
+    upsert?: DomainUpsertWithoutModelPerformancesInput
+    disconnect?: DomainWhereInput | boolean
+    delete?: DomainWhereInput | boolean
+    connect?: DomainWhereUniqueInput
+    update?: XOR<XOR<DomainUpdateToOneWithWhereWithoutModelPerformancesInput, DomainUpdateWithoutModelPerformancesInput>, DomainUncheckedUpdateWithoutModelPerformancesInput>
+  }
+
+  export type DomainCreateNestedOneWithoutCompetitorTrackingsInput = {
+    create?: XOR<DomainCreateWithoutCompetitorTrackingsInput, DomainUncheckedCreateWithoutCompetitorTrackingsInput>
+    connectOrCreate?: DomainCreateOrConnectWithoutCompetitorTrackingsInput
+    connect?: DomainWhereUniqueInput
+  }
+
+  export type DomainUpdateOneWithoutCompetitorTrackingsNestedInput = {
+    create?: XOR<DomainCreateWithoutCompetitorTrackingsInput, DomainUncheckedCreateWithoutCompetitorTrackingsInput>
+    connectOrCreate?: DomainCreateOrConnectWithoutCompetitorTrackingsInput
+    upsert?: DomainUpsertWithoutCompetitorTrackingsInput
+    disconnect?: DomainWhereInput | boolean
+    delete?: DomainWhereInput | boolean
+    connect?: DomainWhereUniqueInput
+    update?: XOR<XOR<DomainUpdateToOneWithWhereWithoutCompetitorTrackingsInput, DomainUpdateWithoutCompetitorTrackingsInput>, DomainUncheckedUpdateWithoutCompetitorTrackingsInput>
+  }
+
+  export type DomainCreateNestedOneWithoutPerformanceInsightsInput = {
+    create?: XOR<DomainCreateWithoutPerformanceInsightsInput, DomainUncheckedCreateWithoutPerformanceInsightsInput>
+    connectOrCreate?: DomainCreateOrConnectWithoutPerformanceInsightsInput
+    connect?: DomainWhereUniqueInput
+  }
+
+  export type DomainUpdateOneWithoutPerformanceInsightsNestedInput = {
+    create?: XOR<DomainCreateWithoutPerformanceInsightsInput, DomainUncheckedCreateWithoutPerformanceInsightsInput>
+    connectOrCreate?: DomainCreateOrConnectWithoutPerformanceInsightsInput
+    upsert?: DomainUpsertWithoutPerformanceInsightsInput
+    disconnect?: DomainWhereInput | boolean
+    delete?: DomainWhereInput | boolean
+    connect?: DomainWhereUniqueInput
+    update?: XOR<XOR<DomainUpdateToOneWithWhereWithoutPerformanceInsightsInput, DomainUpdateWithoutPerformanceInsightsInput>, DomainUncheckedUpdateWithoutPerformanceInsightsInput>
   }
 
   export type DomainCreateNestedOneWithoutDashboardAnalysesInput = {
@@ -38389,6 +44964,22 @@ export namespace Prisma {
     gte?: InputJsonValue | JsonFieldRefInput<$PrismaModel>
     not?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | JsonNullValueFilter
   }
+
+  export type NestedFloatNullableWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: number | FloatFieldRefInput<$PrismaModel> | null
+    in?: number[] | ListFloatFieldRefInput<$PrismaModel> | null
+    notIn?: number[] | ListFloatFieldRefInput<$PrismaModel> | null
+    lt?: number | FloatFieldRefInput<$PrismaModel>
+    lte?: number | FloatFieldRefInput<$PrismaModel>
+    gt?: number | FloatFieldRefInput<$PrismaModel>
+    gte?: number | FloatFieldRefInput<$PrismaModel>
+    not?: NestedFloatNullableWithAggregatesFilter<$PrismaModel> | number | null
+    _count?: NestedIntNullableFilter<$PrismaModel>
+    _avg?: NestedFloatNullableFilter<$PrismaModel>
+    _sum?: NestedFloatNullableFilter<$PrismaModel>
+    _min?: NestedFloatNullableFilter<$PrismaModel>
+    _max?: NestedFloatNullableFilter<$PrismaModel>
+  }
   export type NestedJsonFilter<$PrismaModel = never> =
     | PatchUndefined<
         Either<Required<NestedJsonFilterBase<$PrismaModel>>, Exclude<keyof Required<NestedJsonFilterBase<$PrismaModel>>, 'path'>>,
@@ -38466,6 +45057,10 @@ export namespace Prisma {
     intentClassificationResults?: IntentClassificationResultCreateNestedManyWithoutDomainInput
     generatedIntentPhrases?: GeneratedIntentPhraseCreateNestedManyWithoutDomainInput
     relevanceScoreResults?: RelevanceScoreResultCreateNestedManyWithoutDomainInput
+    analysisReports?: AnalysisReportCreateNestedManyWithoutDomainInput
+    modelPerformances?: ModelPerformanceCreateNestedManyWithoutDomainInput
+    competitorTrackings?: CompetitorTrackingCreateNestedManyWithoutDomainInput
+    performanceInsights?: PerformanceInsightCreateNestedManyWithoutDomainInput
   }
 
   export type DomainUncheckedCreateWithoutUserInput = {
@@ -38498,6 +45093,10 @@ export namespace Prisma {
     intentClassificationResults?: IntentClassificationResultUncheckedCreateNestedManyWithoutDomainInput
     generatedIntentPhrases?: GeneratedIntentPhraseUncheckedCreateNestedManyWithoutDomainInput
     relevanceScoreResults?: RelevanceScoreResultUncheckedCreateNestedManyWithoutDomainInput
+    analysisReports?: AnalysisReportUncheckedCreateNestedManyWithoutDomainInput
+    modelPerformances?: ModelPerformanceUncheckedCreateNestedManyWithoutDomainInput
+    competitorTrackings?: CompetitorTrackingUncheckedCreateNestedManyWithoutDomainInput
+    performanceInsights?: PerformanceInsightUncheckedCreateNestedManyWithoutDomainInput
   }
 
   export type DomainCreateOrConnectWithoutUserInput = {
@@ -39150,6 +45749,152 @@ export namespace Prisma {
     skipDuplicates?: boolean
   }
 
+  export type AnalysisReportCreateWithoutDomainInput = {
+    overallScore: number
+    scoreBreakdown: JsonNullValueInput | InputJsonValue
+    modelPerformance: JsonNullValueInput | InputJsonValue
+    competitorAnalysis: JsonNullValueInput | InputJsonValue
+    performanceInsights: JsonNullValueInput | InputJsonValue
+    recommendations: JsonNullValueInput | InputJsonValue
+    analysisMetadata: JsonNullValueInput | InputJsonValue
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type AnalysisReportUncheckedCreateWithoutDomainInput = {
+    id?: number
+    overallScore: number
+    scoreBreakdown: JsonNullValueInput | InputJsonValue
+    modelPerformance: JsonNullValueInput | InputJsonValue
+    competitorAnalysis: JsonNullValueInput | InputJsonValue
+    performanceInsights: JsonNullValueInput | InputJsonValue
+    recommendations: JsonNullValueInput | InputJsonValue
+    analysisMetadata: JsonNullValueInput | InputJsonValue
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type AnalysisReportCreateOrConnectWithoutDomainInput = {
+    where: AnalysisReportWhereUniqueInput
+    create: XOR<AnalysisReportCreateWithoutDomainInput, AnalysisReportUncheckedCreateWithoutDomainInput>
+  }
+
+  export type AnalysisReportCreateManyDomainInputEnvelope = {
+    data: AnalysisReportCreateManyDomainInput | AnalysisReportCreateManyDomainInput[]
+    skipDuplicates?: boolean
+  }
+
+  export type ModelPerformanceCreateWithoutDomainInput = {
+    model: string
+    totalQueries: number
+    rankedQueries: number
+    avgScore: number
+    avgLatency: number
+    avgCost: number
+    presenceRate: number
+    relevanceScore: number
+    accuracyScore: number
+    sentimentScore: number
+    overallScore: number
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type ModelPerformanceUncheckedCreateWithoutDomainInput = {
+    id?: number
+    model: string
+    totalQueries: number
+    rankedQueries: number
+    avgScore: number
+    avgLatency: number
+    avgCost: number
+    presenceRate: number
+    relevanceScore: number
+    accuracyScore: number
+    sentimentScore: number
+    overallScore: number
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type ModelPerformanceCreateOrConnectWithoutDomainInput = {
+    where: ModelPerformanceWhereUniqueInput
+    create: XOR<ModelPerformanceCreateWithoutDomainInput, ModelPerformanceUncheckedCreateWithoutDomainInput>
+  }
+
+  export type ModelPerformanceCreateManyDomainInputEnvelope = {
+    data: ModelPerformanceCreateManyDomainInput | ModelPerformanceCreateManyDomainInput[]
+    skipDuplicates?: boolean
+  }
+
+  export type CompetitorTrackingCreateWithoutDomainInput = {
+    competitorDomain: string
+    frequency: number
+    threatLevel: string
+    marketShare: number
+    lastSeen: Date | string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type CompetitorTrackingUncheckedCreateWithoutDomainInput = {
+    id?: number
+    competitorDomain: string
+    frequency: number
+    threatLevel: string
+    marketShare: number
+    lastSeen: Date | string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type CompetitorTrackingCreateOrConnectWithoutDomainInput = {
+    where: CompetitorTrackingWhereUniqueInput
+    create: XOR<CompetitorTrackingCreateWithoutDomainInput, CompetitorTrackingUncheckedCreateWithoutDomainInput>
+  }
+
+  export type CompetitorTrackingCreateManyDomainInputEnvelope = {
+    data: CompetitorTrackingCreateManyDomainInput | CompetitorTrackingCreateManyDomainInput[]
+    skipDuplicates?: boolean
+  }
+
+  export type PerformanceInsightCreateWithoutDomainInput = {
+    insightType: string
+    area: string
+    score?: number | null
+    description: string
+    potential?: string | null
+    action?: string | null
+    risk?: string | null
+    mitigation?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type PerformanceInsightUncheckedCreateWithoutDomainInput = {
+    id?: number
+    insightType: string
+    area: string
+    score?: number | null
+    description: string
+    potential?: string | null
+    action?: string | null
+    risk?: string | null
+    mitigation?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type PerformanceInsightCreateOrConnectWithoutDomainInput = {
+    where: PerformanceInsightWhereUniqueInput
+    create: XOR<PerformanceInsightCreateWithoutDomainInput, PerformanceInsightUncheckedCreateWithoutDomainInput>
+  }
+
+  export type PerformanceInsightCreateManyDomainInputEnvelope = {
+    data: PerformanceInsightCreateManyDomainInput | PerformanceInsightCreateManyDomainInput[]
+    skipDuplicates?: boolean
+  }
+
   export type UserUpsertWithoutDomainsInput = {
     update: XOR<UserUpdateWithoutDomainsInput, UserUncheckedUpdateWithoutDomainsInput>
     create: XOR<UserCreateWithoutDomainsInput, UserUncheckedCreateWithoutDomainsInput>
@@ -39740,6 +46485,141 @@ export namespace Prisma {
     createdAt?: DateTimeFilter<"RelevanceScoreResult"> | Date | string
   }
 
+  export type AnalysisReportUpsertWithWhereUniqueWithoutDomainInput = {
+    where: AnalysisReportWhereUniqueInput
+    update: XOR<AnalysisReportUpdateWithoutDomainInput, AnalysisReportUncheckedUpdateWithoutDomainInput>
+    create: XOR<AnalysisReportCreateWithoutDomainInput, AnalysisReportUncheckedCreateWithoutDomainInput>
+  }
+
+  export type AnalysisReportUpdateWithWhereUniqueWithoutDomainInput = {
+    where: AnalysisReportWhereUniqueInput
+    data: XOR<AnalysisReportUpdateWithoutDomainInput, AnalysisReportUncheckedUpdateWithoutDomainInput>
+  }
+
+  export type AnalysisReportUpdateManyWithWhereWithoutDomainInput = {
+    where: AnalysisReportScalarWhereInput
+    data: XOR<AnalysisReportUpdateManyMutationInput, AnalysisReportUncheckedUpdateManyWithoutDomainInput>
+  }
+
+  export type AnalysisReportScalarWhereInput = {
+    AND?: AnalysisReportScalarWhereInput | AnalysisReportScalarWhereInput[]
+    OR?: AnalysisReportScalarWhereInput[]
+    NOT?: AnalysisReportScalarWhereInput | AnalysisReportScalarWhereInput[]
+    id?: IntFilter<"AnalysisReport"> | number
+    domainId?: IntNullableFilter<"AnalysisReport"> | number | null
+    overallScore?: FloatFilter<"AnalysisReport"> | number
+    scoreBreakdown?: JsonFilter<"AnalysisReport">
+    modelPerformance?: JsonFilter<"AnalysisReport">
+    competitorAnalysis?: JsonFilter<"AnalysisReport">
+    performanceInsights?: JsonFilter<"AnalysisReport">
+    recommendations?: JsonFilter<"AnalysisReport">
+    analysisMetadata?: JsonFilter<"AnalysisReport">
+    createdAt?: DateTimeFilter<"AnalysisReport"> | Date | string
+    updatedAt?: DateTimeFilter<"AnalysisReport"> | Date | string
+  }
+
+  export type ModelPerformanceUpsertWithWhereUniqueWithoutDomainInput = {
+    where: ModelPerformanceWhereUniqueInput
+    update: XOR<ModelPerformanceUpdateWithoutDomainInput, ModelPerformanceUncheckedUpdateWithoutDomainInput>
+    create: XOR<ModelPerformanceCreateWithoutDomainInput, ModelPerformanceUncheckedCreateWithoutDomainInput>
+  }
+
+  export type ModelPerformanceUpdateWithWhereUniqueWithoutDomainInput = {
+    where: ModelPerformanceWhereUniqueInput
+    data: XOR<ModelPerformanceUpdateWithoutDomainInput, ModelPerformanceUncheckedUpdateWithoutDomainInput>
+  }
+
+  export type ModelPerformanceUpdateManyWithWhereWithoutDomainInput = {
+    where: ModelPerformanceScalarWhereInput
+    data: XOR<ModelPerformanceUpdateManyMutationInput, ModelPerformanceUncheckedUpdateManyWithoutDomainInput>
+  }
+
+  export type ModelPerformanceScalarWhereInput = {
+    AND?: ModelPerformanceScalarWhereInput | ModelPerformanceScalarWhereInput[]
+    OR?: ModelPerformanceScalarWhereInput[]
+    NOT?: ModelPerformanceScalarWhereInput | ModelPerformanceScalarWhereInput[]
+    id?: IntFilter<"ModelPerformance"> | number
+    domainId?: IntNullableFilter<"ModelPerformance"> | number | null
+    model?: StringFilter<"ModelPerformance"> | string
+    totalQueries?: IntFilter<"ModelPerformance"> | number
+    rankedQueries?: IntFilter<"ModelPerformance"> | number
+    avgScore?: FloatFilter<"ModelPerformance"> | number
+    avgLatency?: FloatFilter<"ModelPerformance"> | number
+    avgCost?: FloatFilter<"ModelPerformance"> | number
+    presenceRate?: FloatFilter<"ModelPerformance"> | number
+    relevanceScore?: FloatFilter<"ModelPerformance"> | number
+    accuracyScore?: FloatFilter<"ModelPerformance"> | number
+    sentimentScore?: FloatFilter<"ModelPerformance"> | number
+    overallScore?: FloatFilter<"ModelPerformance"> | number
+    createdAt?: DateTimeFilter<"ModelPerformance"> | Date | string
+    updatedAt?: DateTimeFilter<"ModelPerformance"> | Date | string
+  }
+
+  export type CompetitorTrackingUpsertWithWhereUniqueWithoutDomainInput = {
+    where: CompetitorTrackingWhereUniqueInput
+    update: XOR<CompetitorTrackingUpdateWithoutDomainInput, CompetitorTrackingUncheckedUpdateWithoutDomainInput>
+    create: XOR<CompetitorTrackingCreateWithoutDomainInput, CompetitorTrackingUncheckedCreateWithoutDomainInput>
+  }
+
+  export type CompetitorTrackingUpdateWithWhereUniqueWithoutDomainInput = {
+    where: CompetitorTrackingWhereUniqueInput
+    data: XOR<CompetitorTrackingUpdateWithoutDomainInput, CompetitorTrackingUncheckedUpdateWithoutDomainInput>
+  }
+
+  export type CompetitorTrackingUpdateManyWithWhereWithoutDomainInput = {
+    where: CompetitorTrackingScalarWhereInput
+    data: XOR<CompetitorTrackingUpdateManyMutationInput, CompetitorTrackingUncheckedUpdateManyWithoutDomainInput>
+  }
+
+  export type CompetitorTrackingScalarWhereInput = {
+    AND?: CompetitorTrackingScalarWhereInput | CompetitorTrackingScalarWhereInput[]
+    OR?: CompetitorTrackingScalarWhereInput[]
+    NOT?: CompetitorTrackingScalarWhereInput | CompetitorTrackingScalarWhereInput[]
+    id?: IntFilter<"CompetitorTracking"> | number
+    domainId?: IntNullableFilter<"CompetitorTracking"> | number | null
+    competitorDomain?: StringFilter<"CompetitorTracking"> | string
+    frequency?: IntFilter<"CompetitorTracking"> | number
+    threatLevel?: StringFilter<"CompetitorTracking"> | string
+    marketShare?: FloatFilter<"CompetitorTracking"> | number
+    lastSeen?: DateTimeFilter<"CompetitorTracking"> | Date | string
+    createdAt?: DateTimeFilter<"CompetitorTracking"> | Date | string
+    updatedAt?: DateTimeFilter<"CompetitorTracking"> | Date | string
+  }
+
+  export type PerformanceInsightUpsertWithWhereUniqueWithoutDomainInput = {
+    where: PerformanceInsightWhereUniqueInput
+    update: XOR<PerformanceInsightUpdateWithoutDomainInput, PerformanceInsightUncheckedUpdateWithoutDomainInput>
+    create: XOR<PerformanceInsightCreateWithoutDomainInput, PerformanceInsightUncheckedCreateWithoutDomainInput>
+  }
+
+  export type PerformanceInsightUpdateWithWhereUniqueWithoutDomainInput = {
+    where: PerformanceInsightWhereUniqueInput
+    data: XOR<PerformanceInsightUpdateWithoutDomainInput, PerformanceInsightUncheckedUpdateWithoutDomainInput>
+  }
+
+  export type PerformanceInsightUpdateManyWithWhereWithoutDomainInput = {
+    where: PerformanceInsightScalarWhereInput
+    data: XOR<PerformanceInsightUpdateManyMutationInput, PerformanceInsightUncheckedUpdateManyWithoutDomainInput>
+  }
+
+  export type PerformanceInsightScalarWhereInput = {
+    AND?: PerformanceInsightScalarWhereInput | PerformanceInsightScalarWhereInput[]
+    OR?: PerformanceInsightScalarWhereInput[]
+    NOT?: PerformanceInsightScalarWhereInput | PerformanceInsightScalarWhereInput[]
+    id?: IntFilter<"PerformanceInsight"> | number
+    domainId?: IntNullableFilter<"PerformanceInsight"> | number | null
+    insightType?: StringFilter<"PerformanceInsight"> | string
+    area?: StringFilter<"PerformanceInsight"> | string
+    score?: FloatNullableFilter<"PerformanceInsight"> | number | null
+    description?: StringFilter<"PerformanceInsight"> | string
+    potential?: StringNullableFilter<"PerformanceInsight"> | string | null
+    action?: StringNullableFilter<"PerformanceInsight"> | string | null
+    risk?: StringNullableFilter<"PerformanceInsight"> | string | null
+    mitigation?: StringNullableFilter<"PerformanceInsight"> | string | null
+    createdAt?: DateTimeFilter<"PerformanceInsight"> | Date | string
+    updatedAt?: DateTimeFilter<"PerformanceInsight"> | Date | string
+  }
+
   export type DomainCreateWithoutCrawlResultsInput = {
     url: string
     context?: string | null
@@ -39769,6 +46649,10 @@ export namespace Prisma {
     intentClassificationResults?: IntentClassificationResultCreateNestedManyWithoutDomainInput
     generatedIntentPhrases?: GeneratedIntentPhraseCreateNestedManyWithoutDomainInput
     relevanceScoreResults?: RelevanceScoreResultCreateNestedManyWithoutDomainInput
+    analysisReports?: AnalysisReportCreateNestedManyWithoutDomainInput
+    modelPerformances?: ModelPerformanceCreateNestedManyWithoutDomainInput
+    competitorTrackings?: CompetitorTrackingCreateNestedManyWithoutDomainInput
+    performanceInsights?: PerformanceInsightCreateNestedManyWithoutDomainInput
   }
 
   export type DomainUncheckedCreateWithoutCrawlResultsInput = {
@@ -39801,6 +46685,10 @@ export namespace Prisma {
     intentClassificationResults?: IntentClassificationResultUncheckedCreateNestedManyWithoutDomainInput
     generatedIntentPhrases?: GeneratedIntentPhraseUncheckedCreateNestedManyWithoutDomainInput
     relevanceScoreResults?: RelevanceScoreResultUncheckedCreateNestedManyWithoutDomainInput
+    analysisReports?: AnalysisReportUncheckedCreateNestedManyWithoutDomainInput
+    modelPerformances?: ModelPerformanceUncheckedCreateNestedManyWithoutDomainInput
+    competitorTrackings?: CompetitorTrackingUncheckedCreateNestedManyWithoutDomainInput
+    performanceInsights?: PerformanceInsightUncheckedCreateNestedManyWithoutDomainInput
   }
 
   export type DomainCreateOrConnectWithoutCrawlResultsInput = {
@@ -39848,6 +46736,10 @@ export namespace Prisma {
     intentClassificationResults?: IntentClassificationResultUpdateManyWithoutDomainNestedInput
     generatedIntentPhrases?: GeneratedIntentPhraseUpdateManyWithoutDomainNestedInput
     relevanceScoreResults?: RelevanceScoreResultUpdateManyWithoutDomainNestedInput
+    analysisReports?: AnalysisReportUpdateManyWithoutDomainNestedInput
+    modelPerformances?: ModelPerformanceUpdateManyWithoutDomainNestedInput
+    competitorTrackings?: CompetitorTrackingUpdateManyWithoutDomainNestedInput
+    performanceInsights?: PerformanceInsightUpdateManyWithoutDomainNestedInput
   }
 
   export type DomainUncheckedUpdateWithoutCrawlResultsInput = {
@@ -39880,6 +46772,10 @@ export namespace Prisma {
     intentClassificationResults?: IntentClassificationResultUncheckedUpdateManyWithoutDomainNestedInput
     generatedIntentPhrases?: GeneratedIntentPhraseUncheckedUpdateManyWithoutDomainNestedInput
     relevanceScoreResults?: RelevanceScoreResultUncheckedUpdateManyWithoutDomainNestedInput
+    analysisReports?: AnalysisReportUncheckedUpdateManyWithoutDomainNestedInput
+    modelPerformances?: ModelPerformanceUncheckedUpdateManyWithoutDomainNestedInput
+    competitorTrackings?: CompetitorTrackingUncheckedUpdateManyWithoutDomainNestedInput
+    performanceInsights?: PerformanceInsightUncheckedUpdateManyWithoutDomainNestedInput
   }
 
   export type DomainCreateWithoutKeywordsInput = {
@@ -39911,6 +46807,10 @@ export namespace Prisma {
     intentClassificationResults?: IntentClassificationResultCreateNestedManyWithoutDomainInput
     generatedIntentPhrases?: GeneratedIntentPhraseCreateNestedManyWithoutDomainInput
     relevanceScoreResults?: RelevanceScoreResultCreateNestedManyWithoutDomainInput
+    analysisReports?: AnalysisReportCreateNestedManyWithoutDomainInput
+    modelPerformances?: ModelPerformanceCreateNestedManyWithoutDomainInput
+    competitorTrackings?: CompetitorTrackingCreateNestedManyWithoutDomainInput
+    performanceInsights?: PerformanceInsightCreateNestedManyWithoutDomainInput
   }
 
   export type DomainUncheckedCreateWithoutKeywordsInput = {
@@ -39943,6 +46843,10 @@ export namespace Prisma {
     intentClassificationResults?: IntentClassificationResultUncheckedCreateNestedManyWithoutDomainInput
     generatedIntentPhrases?: GeneratedIntentPhraseUncheckedCreateNestedManyWithoutDomainInput
     relevanceScoreResults?: RelevanceScoreResultUncheckedCreateNestedManyWithoutDomainInput
+    analysisReports?: AnalysisReportUncheckedCreateNestedManyWithoutDomainInput
+    modelPerformances?: ModelPerformanceUncheckedCreateNestedManyWithoutDomainInput
+    competitorTrackings?: CompetitorTrackingUncheckedCreateNestedManyWithoutDomainInput
+    performanceInsights?: PerformanceInsightUncheckedCreateNestedManyWithoutDomainInput
   }
 
   export type DomainCreateOrConnectWithoutKeywordsInput = {
@@ -40221,6 +47125,10 @@ export namespace Prisma {
     intentClassificationResults?: IntentClassificationResultUpdateManyWithoutDomainNestedInput
     generatedIntentPhrases?: GeneratedIntentPhraseUpdateManyWithoutDomainNestedInput
     relevanceScoreResults?: RelevanceScoreResultUpdateManyWithoutDomainNestedInput
+    analysisReports?: AnalysisReportUpdateManyWithoutDomainNestedInput
+    modelPerformances?: ModelPerformanceUpdateManyWithoutDomainNestedInput
+    competitorTrackings?: CompetitorTrackingUpdateManyWithoutDomainNestedInput
+    performanceInsights?: PerformanceInsightUpdateManyWithoutDomainNestedInput
   }
 
   export type DomainUncheckedUpdateWithoutKeywordsInput = {
@@ -40253,6 +47161,10 @@ export namespace Prisma {
     intentClassificationResults?: IntentClassificationResultUncheckedUpdateManyWithoutDomainNestedInput
     generatedIntentPhrases?: GeneratedIntentPhraseUncheckedUpdateManyWithoutDomainNestedInput
     relevanceScoreResults?: RelevanceScoreResultUncheckedUpdateManyWithoutDomainNestedInput
+    analysisReports?: AnalysisReportUncheckedUpdateManyWithoutDomainNestedInput
+    modelPerformances?: ModelPerformanceUncheckedUpdateManyWithoutDomainNestedInput
+    competitorTrackings?: CompetitorTrackingUncheckedUpdateManyWithoutDomainNestedInput
+    performanceInsights?: PerformanceInsightUncheckedUpdateManyWithoutDomainNestedInput
   }
 
   export type PhraseUpsertWithWhereUniqueWithoutKeywordInput = {
@@ -40664,6 +47576,638 @@ export namespace Prisma {
     relevanceScoreResults?: RelevanceScoreResultUncheckedUpdateManyWithoutPhraseNestedInput
   }
 
+  export type DomainCreateWithoutAnalysisReportsInput = {
+    url: string
+    context?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    location?: string | null
+    customKeywords?: string | null
+    intentPhrases?: string | null
+    chatModel?: string | null
+    runAllModels?: boolean
+    locationContext?: string | null
+    user?: UserCreateNestedOneWithoutDomainsInput
+    crawlResults?: CrawlResultCreateNestedManyWithoutDomainInput
+    keywords?: KeywordCreateNestedManyWithoutDomainInput
+    dashboardAnalyses?: DashboardAnalysisCreateNestedManyWithoutDomainInput
+    competitorAnalyses?: CompetitorAnalysisCreateNestedManyWithoutDomainInput
+    suggestedCompetitors?: SuggestedCompetitorCreateNestedManyWithoutDomainInput
+    analysisPhases?: AnalysisPhaseCreateNestedManyWithoutDomainInput
+    semanticAnalyses?: SemanticAnalysisCreateNestedManyWithoutDomainInput
+    keywordAnalyses?: KeywordAnalysisCreateNestedManyWithoutDomainInput
+    searchVolumeClassifications?: SearchVolumeClassificationCreateNestedManyWithoutDomainInput
+    intentClassifications?: IntentClassificationCreateNestedManyWithoutDomainInput
+    communityInsights?: CommunityInsightCreateNestedManyWithoutDomainInput
+    searchPatterns?: SearchPatternCreateNestedManyWithoutDomainInput
+    intentPhraseGenerations?: IntentPhraseGenerationCreateNestedManyWithoutDomainInput
+    communityMiningResults?: CommunityMiningResultCreateNestedManyWithoutDomainInput
+    searchPatternResults?: SearchPatternResultCreateNestedManyWithoutDomainInput
+    intentClassificationResults?: IntentClassificationResultCreateNestedManyWithoutDomainInput
+    generatedIntentPhrases?: GeneratedIntentPhraseCreateNestedManyWithoutDomainInput
+    relevanceScoreResults?: RelevanceScoreResultCreateNestedManyWithoutDomainInput
+    modelPerformances?: ModelPerformanceCreateNestedManyWithoutDomainInput
+    competitorTrackings?: CompetitorTrackingCreateNestedManyWithoutDomainInput
+    performanceInsights?: PerformanceInsightCreateNestedManyWithoutDomainInput
+  }
+
+  export type DomainUncheckedCreateWithoutAnalysisReportsInput = {
+    id?: number
+    url: string
+    context?: string | null
+    userId?: number | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    location?: string | null
+    customKeywords?: string | null
+    intentPhrases?: string | null
+    chatModel?: string | null
+    runAllModels?: boolean
+    locationContext?: string | null
+    crawlResults?: CrawlResultUncheckedCreateNestedManyWithoutDomainInput
+    keywords?: KeywordUncheckedCreateNestedManyWithoutDomainInput
+    dashboardAnalyses?: DashboardAnalysisUncheckedCreateNestedManyWithoutDomainInput
+    competitorAnalyses?: CompetitorAnalysisUncheckedCreateNestedManyWithoutDomainInput
+    suggestedCompetitors?: SuggestedCompetitorUncheckedCreateNestedManyWithoutDomainInput
+    analysisPhases?: AnalysisPhaseUncheckedCreateNestedManyWithoutDomainInput
+    semanticAnalyses?: SemanticAnalysisUncheckedCreateNestedManyWithoutDomainInput
+    keywordAnalyses?: KeywordAnalysisUncheckedCreateNestedManyWithoutDomainInput
+    searchVolumeClassifications?: SearchVolumeClassificationUncheckedCreateNestedManyWithoutDomainInput
+    intentClassifications?: IntentClassificationUncheckedCreateNestedManyWithoutDomainInput
+    communityInsights?: CommunityInsightUncheckedCreateNestedManyWithoutDomainInput
+    searchPatterns?: SearchPatternUncheckedCreateNestedManyWithoutDomainInput
+    intentPhraseGenerations?: IntentPhraseGenerationUncheckedCreateNestedManyWithoutDomainInput
+    communityMiningResults?: CommunityMiningResultUncheckedCreateNestedManyWithoutDomainInput
+    searchPatternResults?: SearchPatternResultUncheckedCreateNestedManyWithoutDomainInput
+    intentClassificationResults?: IntentClassificationResultUncheckedCreateNestedManyWithoutDomainInput
+    generatedIntentPhrases?: GeneratedIntentPhraseUncheckedCreateNestedManyWithoutDomainInput
+    relevanceScoreResults?: RelevanceScoreResultUncheckedCreateNestedManyWithoutDomainInput
+    modelPerformances?: ModelPerformanceUncheckedCreateNestedManyWithoutDomainInput
+    competitorTrackings?: CompetitorTrackingUncheckedCreateNestedManyWithoutDomainInput
+    performanceInsights?: PerformanceInsightUncheckedCreateNestedManyWithoutDomainInput
+  }
+
+  export type DomainCreateOrConnectWithoutAnalysisReportsInput = {
+    where: DomainWhereUniqueInput
+    create: XOR<DomainCreateWithoutAnalysisReportsInput, DomainUncheckedCreateWithoutAnalysisReportsInput>
+  }
+
+  export type DomainUpsertWithoutAnalysisReportsInput = {
+    update: XOR<DomainUpdateWithoutAnalysisReportsInput, DomainUncheckedUpdateWithoutAnalysisReportsInput>
+    create: XOR<DomainCreateWithoutAnalysisReportsInput, DomainUncheckedCreateWithoutAnalysisReportsInput>
+    where?: DomainWhereInput
+  }
+
+  export type DomainUpdateToOneWithWhereWithoutAnalysisReportsInput = {
+    where?: DomainWhereInput
+    data: XOR<DomainUpdateWithoutAnalysisReportsInput, DomainUncheckedUpdateWithoutAnalysisReportsInput>
+  }
+
+  export type DomainUpdateWithoutAnalysisReportsInput = {
+    url?: StringFieldUpdateOperationsInput | string
+    context?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    location?: NullableStringFieldUpdateOperationsInput | string | null
+    customKeywords?: NullableStringFieldUpdateOperationsInput | string | null
+    intentPhrases?: NullableStringFieldUpdateOperationsInput | string | null
+    chatModel?: NullableStringFieldUpdateOperationsInput | string | null
+    runAllModels?: BoolFieldUpdateOperationsInput | boolean
+    locationContext?: NullableStringFieldUpdateOperationsInput | string | null
+    user?: UserUpdateOneWithoutDomainsNestedInput
+    crawlResults?: CrawlResultUpdateManyWithoutDomainNestedInput
+    keywords?: KeywordUpdateManyWithoutDomainNestedInput
+    dashboardAnalyses?: DashboardAnalysisUpdateManyWithoutDomainNestedInput
+    competitorAnalyses?: CompetitorAnalysisUpdateManyWithoutDomainNestedInput
+    suggestedCompetitors?: SuggestedCompetitorUpdateManyWithoutDomainNestedInput
+    analysisPhases?: AnalysisPhaseUpdateManyWithoutDomainNestedInput
+    semanticAnalyses?: SemanticAnalysisUpdateManyWithoutDomainNestedInput
+    keywordAnalyses?: KeywordAnalysisUpdateManyWithoutDomainNestedInput
+    searchVolumeClassifications?: SearchVolumeClassificationUpdateManyWithoutDomainNestedInput
+    intentClassifications?: IntentClassificationUpdateManyWithoutDomainNestedInput
+    communityInsights?: CommunityInsightUpdateManyWithoutDomainNestedInput
+    searchPatterns?: SearchPatternUpdateManyWithoutDomainNestedInput
+    intentPhraseGenerations?: IntentPhraseGenerationUpdateManyWithoutDomainNestedInput
+    communityMiningResults?: CommunityMiningResultUpdateManyWithoutDomainNestedInput
+    searchPatternResults?: SearchPatternResultUpdateManyWithoutDomainNestedInput
+    intentClassificationResults?: IntentClassificationResultUpdateManyWithoutDomainNestedInput
+    generatedIntentPhrases?: GeneratedIntentPhraseUpdateManyWithoutDomainNestedInput
+    relevanceScoreResults?: RelevanceScoreResultUpdateManyWithoutDomainNestedInput
+    modelPerformances?: ModelPerformanceUpdateManyWithoutDomainNestedInput
+    competitorTrackings?: CompetitorTrackingUpdateManyWithoutDomainNestedInput
+    performanceInsights?: PerformanceInsightUpdateManyWithoutDomainNestedInput
+  }
+
+  export type DomainUncheckedUpdateWithoutAnalysisReportsInput = {
+    id?: IntFieldUpdateOperationsInput | number
+    url?: StringFieldUpdateOperationsInput | string
+    context?: NullableStringFieldUpdateOperationsInput | string | null
+    userId?: NullableIntFieldUpdateOperationsInput | number | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    location?: NullableStringFieldUpdateOperationsInput | string | null
+    customKeywords?: NullableStringFieldUpdateOperationsInput | string | null
+    intentPhrases?: NullableStringFieldUpdateOperationsInput | string | null
+    chatModel?: NullableStringFieldUpdateOperationsInput | string | null
+    runAllModels?: BoolFieldUpdateOperationsInput | boolean
+    locationContext?: NullableStringFieldUpdateOperationsInput | string | null
+    crawlResults?: CrawlResultUncheckedUpdateManyWithoutDomainNestedInput
+    keywords?: KeywordUncheckedUpdateManyWithoutDomainNestedInput
+    dashboardAnalyses?: DashboardAnalysisUncheckedUpdateManyWithoutDomainNestedInput
+    competitorAnalyses?: CompetitorAnalysisUncheckedUpdateManyWithoutDomainNestedInput
+    suggestedCompetitors?: SuggestedCompetitorUncheckedUpdateManyWithoutDomainNestedInput
+    analysisPhases?: AnalysisPhaseUncheckedUpdateManyWithoutDomainNestedInput
+    semanticAnalyses?: SemanticAnalysisUncheckedUpdateManyWithoutDomainNestedInput
+    keywordAnalyses?: KeywordAnalysisUncheckedUpdateManyWithoutDomainNestedInput
+    searchVolumeClassifications?: SearchVolumeClassificationUncheckedUpdateManyWithoutDomainNestedInput
+    intentClassifications?: IntentClassificationUncheckedUpdateManyWithoutDomainNestedInput
+    communityInsights?: CommunityInsightUncheckedUpdateManyWithoutDomainNestedInput
+    searchPatterns?: SearchPatternUncheckedUpdateManyWithoutDomainNestedInput
+    intentPhraseGenerations?: IntentPhraseGenerationUncheckedUpdateManyWithoutDomainNestedInput
+    communityMiningResults?: CommunityMiningResultUncheckedUpdateManyWithoutDomainNestedInput
+    searchPatternResults?: SearchPatternResultUncheckedUpdateManyWithoutDomainNestedInput
+    intentClassificationResults?: IntentClassificationResultUncheckedUpdateManyWithoutDomainNestedInput
+    generatedIntentPhrases?: GeneratedIntentPhraseUncheckedUpdateManyWithoutDomainNestedInput
+    relevanceScoreResults?: RelevanceScoreResultUncheckedUpdateManyWithoutDomainNestedInput
+    modelPerformances?: ModelPerformanceUncheckedUpdateManyWithoutDomainNestedInput
+    competitorTrackings?: CompetitorTrackingUncheckedUpdateManyWithoutDomainNestedInput
+    performanceInsights?: PerformanceInsightUncheckedUpdateManyWithoutDomainNestedInput
+  }
+
+  export type DomainCreateWithoutModelPerformancesInput = {
+    url: string
+    context?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    location?: string | null
+    customKeywords?: string | null
+    intentPhrases?: string | null
+    chatModel?: string | null
+    runAllModels?: boolean
+    locationContext?: string | null
+    user?: UserCreateNestedOneWithoutDomainsInput
+    crawlResults?: CrawlResultCreateNestedManyWithoutDomainInput
+    keywords?: KeywordCreateNestedManyWithoutDomainInput
+    dashboardAnalyses?: DashboardAnalysisCreateNestedManyWithoutDomainInput
+    competitorAnalyses?: CompetitorAnalysisCreateNestedManyWithoutDomainInput
+    suggestedCompetitors?: SuggestedCompetitorCreateNestedManyWithoutDomainInput
+    analysisPhases?: AnalysisPhaseCreateNestedManyWithoutDomainInput
+    semanticAnalyses?: SemanticAnalysisCreateNestedManyWithoutDomainInput
+    keywordAnalyses?: KeywordAnalysisCreateNestedManyWithoutDomainInput
+    searchVolumeClassifications?: SearchVolumeClassificationCreateNestedManyWithoutDomainInput
+    intentClassifications?: IntentClassificationCreateNestedManyWithoutDomainInput
+    communityInsights?: CommunityInsightCreateNestedManyWithoutDomainInput
+    searchPatterns?: SearchPatternCreateNestedManyWithoutDomainInput
+    intentPhraseGenerations?: IntentPhraseGenerationCreateNestedManyWithoutDomainInput
+    communityMiningResults?: CommunityMiningResultCreateNestedManyWithoutDomainInput
+    searchPatternResults?: SearchPatternResultCreateNestedManyWithoutDomainInput
+    intentClassificationResults?: IntentClassificationResultCreateNestedManyWithoutDomainInput
+    generatedIntentPhrases?: GeneratedIntentPhraseCreateNestedManyWithoutDomainInput
+    relevanceScoreResults?: RelevanceScoreResultCreateNestedManyWithoutDomainInput
+    analysisReports?: AnalysisReportCreateNestedManyWithoutDomainInput
+    competitorTrackings?: CompetitorTrackingCreateNestedManyWithoutDomainInput
+    performanceInsights?: PerformanceInsightCreateNestedManyWithoutDomainInput
+  }
+
+  export type DomainUncheckedCreateWithoutModelPerformancesInput = {
+    id?: number
+    url: string
+    context?: string | null
+    userId?: number | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    location?: string | null
+    customKeywords?: string | null
+    intentPhrases?: string | null
+    chatModel?: string | null
+    runAllModels?: boolean
+    locationContext?: string | null
+    crawlResults?: CrawlResultUncheckedCreateNestedManyWithoutDomainInput
+    keywords?: KeywordUncheckedCreateNestedManyWithoutDomainInput
+    dashboardAnalyses?: DashboardAnalysisUncheckedCreateNestedManyWithoutDomainInput
+    competitorAnalyses?: CompetitorAnalysisUncheckedCreateNestedManyWithoutDomainInput
+    suggestedCompetitors?: SuggestedCompetitorUncheckedCreateNestedManyWithoutDomainInput
+    analysisPhases?: AnalysisPhaseUncheckedCreateNestedManyWithoutDomainInput
+    semanticAnalyses?: SemanticAnalysisUncheckedCreateNestedManyWithoutDomainInput
+    keywordAnalyses?: KeywordAnalysisUncheckedCreateNestedManyWithoutDomainInput
+    searchVolumeClassifications?: SearchVolumeClassificationUncheckedCreateNestedManyWithoutDomainInput
+    intentClassifications?: IntentClassificationUncheckedCreateNestedManyWithoutDomainInput
+    communityInsights?: CommunityInsightUncheckedCreateNestedManyWithoutDomainInput
+    searchPatterns?: SearchPatternUncheckedCreateNestedManyWithoutDomainInput
+    intentPhraseGenerations?: IntentPhraseGenerationUncheckedCreateNestedManyWithoutDomainInput
+    communityMiningResults?: CommunityMiningResultUncheckedCreateNestedManyWithoutDomainInput
+    searchPatternResults?: SearchPatternResultUncheckedCreateNestedManyWithoutDomainInput
+    intentClassificationResults?: IntentClassificationResultUncheckedCreateNestedManyWithoutDomainInput
+    generatedIntentPhrases?: GeneratedIntentPhraseUncheckedCreateNestedManyWithoutDomainInput
+    relevanceScoreResults?: RelevanceScoreResultUncheckedCreateNestedManyWithoutDomainInput
+    analysisReports?: AnalysisReportUncheckedCreateNestedManyWithoutDomainInput
+    competitorTrackings?: CompetitorTrackingUncheckedCreateNestedManyWithoutDomainInput
+    performanceInsights?: PerformanceInsightUncheckedCreateNestedManyWithoutDomainInput
+  }
+
+  export type DomainCreateOrConnectWithoutModelPerformancesInput = {
+    where: DomainWhereUniqueInput
+    create: XOR<DomainCreateWithoutModelPerformancesInput, DomainUncheckedCreateWithoutModelPerformancesInput>
+  }
+
+  export type DomainUpsertWithoutModelPerformancesInput = {
+    update: XOR<DomainUpdateWithoutModelPerformancesInput, DomainUncheckedUpdateWithoutModelPerformancesInput>
+    create: XOR<DomainCreateWithoutModelPerformancesInput, DomainUncheckedCreateWithoutModelPerformancesInput>
+    where?: DomainWhereInput
+  }
+
+  export type DomainUpdateToOneWithWhereWithoutModelPerformancesInput = {
+    where?: DomainWhereInput
+    data: XOR<DomainUpdateWithoutModelPerformancesInput, DomainUncheckedUpdateWithoutModelPerformancesInput>
+  }
+
+  export type DomainUpdateWithoutModelPerformancesInput = {
+    url?: StringFieldUpdateOperationsInput | string
+    context?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    location?: NullableStringFieldUpdateOperationsInput | string | null
+    customKeywords?: NullableStringFieldUpdateOperationsInput | string | null
+    intentPhrases?: NullableStringFieldUpdateOperationsInput | string | null
+    chatModel?: NullableStringFieldUpdateOperationsInput | string | null
+    runAllModels?: BoolFieldUpdateOperationsInput | boolean
+    locationContext?: NullableStringFieldUpdateOperationsInput | string | null
+    user?: UserUpdateOneWithoutDomainsNestedInput
+    crawlResults?: CrawlResultUpdateManyWithoutDomainNestedInput
+    keywords?: KeywordUpdateManyWithoutDomainNestedInput
+    dashboardAnalyses?: DashboardAnalysisUpdateManyWithoutDomainNestedInput
+    competitorAnalyses?: CompetitorAnalysisUpdateManyWithoutDomainNestedInput
+    suggestedCompetitors?: SuggestedCompetitorUpdateManyWithoutDomainNestedInput
+    analysisPhases?: AnalysisPhaseUpdateManyWithoutDomainNestedInput
+    semanticAnalyses?: SemanticAnalysisUpdateManyWithoutDomainNestedInput
+    keywordAnalyses?: KeywordAnalysisUpdateManyWithoutDomainNestedInput
+    searchVolumeClassifications?: SearchVolumeClassificationUpdateManyWithoutDomainNestedInput
+    intentClassifications?: IntentClassificationUpdateManyWithoutDomainNestedInput
+    communityInsights?: CommunityInsightUpdateManyWithoutDomainNestedInput
+    searchPatterns?: SearchPatternUpdateManyWithoutDomainNestedInput
+    intentPhraseGenerations?: IntentPhraseGenerationUpdateManyWithoutDomainNestedInput
+    communityMiningResults?: CommunityMiningResultUpdateManyWithoutDomainNestedInput
+    searchPatternResults?: SearchPatternResultUpdateManyWithoutDomainNestedInput
+    intentClassificationResults?: IntentClassificationResultUpdateManyWithoutDomainNestedInput
+    generatedIntentPhrases?: GeneratedIntentPhraseUpdateManyWithoutDomainNestedInput
+    relevanceScoreResults?: RelevanceScoreResultUpdateManyWithoutDomainNestedInput
+    analysisReports?: AnalysisReportUpdateManyWithoutDomainNestedInput
+    competitorTrackings?: CompetitorTrackingUpdateManyWithoutDomainNestedInput
+    performanceInsights?: PerformanceInsightUpdateManyWithoutDomainNestedInput
+  }
+
+  export type DomainUncheckedUpdateWithoutModelPerformancesInput = {
+    id?: IntFieldUpdateOperationsInput | number
+    url?: StringFieldUpdateOperationsInput | string
+    context?: NullableStringFieldUpdateOperationsInput | string | null
+    userId?: NullableIntFieldUpdateOperationsInput | number | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    location?: NullableStringFieldUpdateOperationsInput | string | null
+    customKeywords?: NullableStringFieldUpdateOperationsInput | string | null
+    intentPhrases?: NullableStringFieldUpdateOperationsInput | string | null
+    chatModel?: NullableStringFieldUpdateOperationsInput | string | null
+    runAllModels?: BoolFieldUpdateOperationsInput | boolean
+    locationContext?: NullableStringFieldUpdateOperationsInput | string | null
+    crawlResults?: CrawlResultUncheckedUpdateManyWithoutDomainNestedInput
+    keywords?: KeywordUncheckedUpdateManyWithoutDomainNestedInput
+    dashboardAnalyses?: DashboardAnalysisUncheckedUpdateManyWithoutDomainNestedInput
+    competitorAnalyses?: CompetitorAnalysisUncheckedUpdateManyWithoutDomainNestedInput
+    suggestedCompetitors?: SuggestedCompetitorUncheckedUpdateManyWithoutDomainNestedInput
+    analysisPhases?: AnalysisPhaseUncheckedUpdateManyWithoutDomainNestedInput
+    semanticAnalyses?: SemanticAnalysisUncheckedUpdateManyWithoutDomainNestedInput
+    keywordAnalyses?: KeywordAnalysisUncheckedUpdateManyWithoutDomainNestedInput
+    searchVolumeClassifications?: SearchVolumeClassificationUncheckedUpdateManyWithoutDomainNestedInput
+    intentClassifications?: IntentClassificationUncheckedUpdateManyWithoutDomainNestedInput
+    communityInsights?: CommunityInsightUncheckedUpdateManyWithoutDomainNestedInput
+    searchPatterns?: SearchPatternUncheckedUpdateManyWithoutDomainNestedInput
+    intentPhraseGenerations?: IntentPhraseGenerationUncheckedUpdateManyWithoutDomainNestedInput
+    communityMiningResults?: CommunityMiningResultUncheckedUpdateManyWithoutDomainNestedInput
+    searchPatternResults?: SearchPatternResultUncheckedUpdateManyWithoutDomainNestedInput
+    intentClassificationResults?: IntentClassificationResultUncheckedUpdateManyWithoutDomainNestedInput
+    generatedIntentPhrases?: GeneratedIntentPhraseUncheckedUpdateManyWithoutDomainNestedInput
+    relevanceScoreResults?: RelevanceScoreResultUncheckedUpdateManyWithoutDomainNestedInput
+    analysisReports?: AnalysisReportUncheckedUpdateManyWithoutDomainNestedInput
+    competitorTrackings?: CompetitorTrackingUncheckedUpdateManyWithoutDomainNestedInput
+    performanceInsights?: PerformanceInsightUncheckedUpdateManyWithoutDomainNestedInput
+  }
+
+  export type DomainCreateWithoutCompetitorTrackingsInput = {
+    url: string
+    context?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    location?: string | null
+    customKeywords?: string | null
+    intentPhrases?: string | null
+    chatModel?: string | null
+    runAllModels?: boolean
+    locationContext?: string | null
+    user?: UserCreateNestedOneWithoutDomainsInput
+    crawlResults?: CrawlResultCreateNestedManyWithoutDomainInput
+    keywords?: KeywordCreateNestedManyWithoutDomainInput
+    dashboardAnalyses?: DashboardAnalysisCreateNestedManyWithoutDomainInput
+    competitorAnalyses?: CompetitorAnalysisCreateNestedManyWithoutDomainInput
+    suggestedCompetitors?: SuggestedCompetitorCreateNestedManyWithoutDomainInput
+    analysisPhases?: AnalysisPhaseCreateNestedManyWithoutDomainInput
+    semanticAnalyses?: SemanticAnalysisCreateNestedManyWithoutDomainInput
+    keywordAnalyses?: KeywordAnalysisCreateNestedManyWithoutDomainInput
+    searchVolumeClassifications?: SearchVolumeClassificationCreateNestedManyWithoutDomainInput
+    intentClassifications?: IntentClassificationCreateNestedManyWithoutDomainInput
+    communityInsights?: CommunityInsightCreateNestedManyWithoutDomainInput
+    searchPatterns?: SearchPatternCreateNestedManyWithoutDomainInput
+    intentPhraseGenerations?: IntentPhraseGenerationCreateNestedManyWithoutDomainInput
+    communityMiningResults?: CommunityMiningResultCreateNestedManyWithoutDomainInput
+    searchPatternResults?: SearchPatternResultCreateNestedManyWithoutDomainInput
+    intentClassificationResults?: IntentClassificationResultCreateNestedManyWithoutDomainInput
+    generatedIntentPhrases?: GeneratedIntentPhraseCreateNestedManyWithoutDomainInput
+    relevanceScoreResults?: RelevanceScoreResultCreateNestedManyWithoutDomainInput
+    analysisReports?: AnalysisReportCreateNestedManyWithoutDomainInput
+    modelPerformances?: ModelPerformanceCreateNestedManyWithoutDomainInput
+    performanceInsights?: PerformanceInsightCreateNestedManyWithoutDomainInput
+  }
+
+  export type DomainUncheckedCreateWithoutCompetitorTrackingsInput = {
+    id?: number
+    url: string
+    context?: string | null
+    userId?: number | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    location?: string | null
+    customKeywords?: string | null
+    intentPhrases?: string | null
+    chatModel?: string | null
+    runAllModels?: boolean
+    locationContext?: string | null
+    crawlResults?: CrawlResultUncheckedCreateNestedManyWithoutDomainInput
+    keywords?: KeywordUncheckedCreateNestedManyWithoutDomainInput
+    dashboardAnalyses?: DashboardAnalysisUncheckedCreateNestedManyWithoutDomainInput
+    competitorAnalyses?: CompetitorAnalysisUncheckedCreateNestedManyWithoutDomainInput
+    suggestedCompetitors?: SuggestedCompetitorUncheckedCreateNestedManyWithoutDomainInput
+    analysisPhases?: AnalysisPhaseUncheckedCreateNestedManyWithoutDomainInput
+    semanticAnalyses?: SemanticAnalysisUncheckedCreateNestedManyWithoutDomainInput
+    keywordAnalyses?: KeywordAnalysisUncheckedCreateNestedManyWithoutDomainInput
+    searchVolumeClassifications?: SearchVolumeClassificationUncheckedCreateNestedManyWithoutDomainInput
+    intentClassifications?: IntentClassificationUncheckedCreateNestedManyWithoutDomainInput
+    communityInsights?: CommunityInsightUncheckedCreateNestedManyWithoutDomainInput
+    searchPatterns?: SearchPatternUncheckedCreateNestedManyWithoutDomainInput
+    intentPhraseGenerations?: IntentPhraseGenerationUncheckedCreateNestedManyWithoutDomainInput
+    communityMiningResults?: CommunityMiningResultUncheckedCreateNestedManyWithoutDomainInput
+    searchPatternResults?: SearchPatternResultUncheckedCreateNestedManyWithoutDomainInput
+    intentClassificationResults?: IntentClassificationResultUncheckedCreateNestedManyWithoutDomainInput
+    generatedIntentPhrases?: GeneratedIntentPhraseUncheckedCreateNestedManyWithoutDomainInput
+    relevanceScoreResults?: RelevanceScoreResultUncheckedCreateNestedManyWithoutDomainInput
+    analysisReports?: AnalysisReportUncheckedCreateNestedManyWithoutDomainInput
+    modelPerformances?: ModelPerformanceUncheckedCreateNestedManyWithoutDomainInput
+    performanceInsights?: PerformanceInsightUncheckedCreateNestedManyWithoutDomainInput
+  }
+
+  export type DomainCreateOrConnectWithoutCompetitorTrackingsInput = {
+    where: DomainWhereUniqueInput
+    create: XOR<DomainCreateWithoutCompetitorTrackingsInput, DomainUncheckedCreateWithoutCompetitorTrackingsInput>
+  }
+
+  export type DomainUpsertWithoutCompetitorTrackingsInput = {
+    update: XOR<DomainUpdateWithoutCompetitorTrackingsInput, DomainUncheckedUpdateWithoutCompetitorTrackingsInput>
+    create: XOR<DomainCreateWithoutCompetitorTrackingsInput, DomainUncheckedCreateWithoutCompetitorTrackingsInput>
+    where?: DomainWhereInput
+  }
+
+  export type DomainUpdateToOneWithWhereWithoutCompetitorTrackingsInput = {
+    where?: DomainWhereInput
+    data: XOR<DomainUpdateWithoutCompetitorTrackingsInput, DomainUncheckedUpdateWithoutCompetitorTrackingsInput>
+  }
+
+  export type DomainUpdateWithoutCompetitorTrackingsInput = {
+    url?: StringFieldUpdateOperationsInput | string
+    context?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    location?: NullableStringFieldUpdateOperationsInput | string | null
+    customKeywords?: NullableStringFieldUpdateOperationsInput | string | null
+    intentPhrases?: NullableStringFieldUpdateOperationsInput | string | null
+    chatModel?: NullableStringFieldUpdateOperationsInput | string | null
+    runAllModels?: BoolFieldUpdateOperationsInput | boolean
+    locationContext?: NullableStringFieldUpdateOperationsInput | string | null
+    user?: UserUpdateOneWithoutDomainsNestedInput
+    crawlResults?: CrawlResultUpdateManyWithoutDomainNestedInput
+    keywords?: KeywordUpdateManyWithoutDomainNestedInput
+    dashboardAnalyses?: DashboardAnalysisUpdateManyWithoutDomainNestedInput
+    competitorAnalyses?: CompetitorAnalysisUpdateManyWithoutDomainNestedInput
+    suggestedCompetitors?: SuggestedCompetitorUpdateManyWithoutDomainNestedInput
+    analysisPhases?: AnalysisPhaseUpdateManyWithoutDomainNestedInput
+    semanticAnalyses?: SemanticAnalysisUpdateManyWithoutDomainNestedInput
+    keywordAnalyses?: KeywordAnalysisUpdateManyWithoutDomainNestedInput
+    searchVolumeClassifications?: SearchVolumeClassificationUpdateManyWithoutDomainNestedInput
+    intentClassifications?: IntentClassificationUpdateManyWithoutDomainNestedInput
+    communityInsights?: CommunityInsightUpdateManyWithoutDomainNestedInput
+    searchPatterns?: SearchPatternUpdateManyWithoutDomainNestedInput
+    intentPhraseGenerations?: IntentPhraseGenerationUpdateManyWithoutDomainNestedInput
+    communityMiningResults?: CommunityMiningResultUpdateManyWithoutDomainNestedInput
+    searchPatternResults?: SearchPatternResultUpdateManyWithoutDomainNestedInput
+    intentClassificationResults?: IntentClassificationResultUpdateManyWithoutDomainNestedInput
+    generatedIntentPhrases?: GeneratedIntentPhraseUpdateManyWithoutDomainNestedInput
+    relevanceScoreResults?: RelevanceScoreResultUpdateManyWithoutDomainNestedInput
+    analysisReports?: AnalysisReportUpdateManyWithoutDomainNestedInput
+    modelPerformances?: ModelPerformanceUpdateManyWithoutDomainNestedInput
+    performanceInsights?: PerformanceInsightUpdateManyWithoutDomainNestedInput
+  }
+
+  export type DomainUncheckedUpdateWithoutCompetitorTrackingsInput = {
+    id?: IntFieldUpdateOperationsInput | number
+    url?: StringFieldUpdateOperationsInput | string
+    context?: NullableStringFieldUpdateOperationsInput | string | null
+    userId?: NullableIntFieldUpdateOperationsInput | number | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    location?: NullableStringFieldUpdateOperationsInput | string | null
+    customKeywords?: NullableStringFieldUpdateOperationsInput | string | null
+    intentPhrases?: NullableStringFieldUpdateOperationsInput | string | null
+    chatModel?: NullableStringFieldUpdateOperationsInput | string | null
+    runAllModels?: BoolFieldUpdateOperationsInput | boolean
+    locationContext?: NullableStringFieldUpdateOperationsInput | string | null
+    crawlResults?: CrawlResultUncheckedUpdateManyWithoutDomainNestedInput
+    keywords?: KeywordUncheckedUpdateManyWithoutDomainNestedInput
+    dashboardAnalyses?: DashboardAnalysisUncheckedUpdateManyWithoutDomainNestedInput
+    competitorAnalyses?: CompetitorAnalysisUncheckedUpdateManyWithoutDomainNestedInput
+    suggestedCompetitors?: SuggestedCompetitorUncheckedUpdateManyWithoutDomainNestedInput
+    analysisPhases?: AnalysisPhaseUncheckedUpdateManyWithoutDomainNestedInput
+    semanticAnalyses?: SemanticAnalysisUncheckedUpdateManyWithoutDomainNestedInput
+    keywordAnalyses?: KeywordAnalysisUncheckedUpdateManyWithoutDomainNestedInput
+    searchVolumeClassifications?: SearchVolumeClassificationUncheckedUpdateManyWithoutDomainNestedInput
+    intentClassifications?: IntentClassificationUncheckedUpdateManyWithoutDomainNestedInput
+    communityInsights?: CommunityInsightUncheckedUpdateManyWithoutDomainNestedInput
+    searchPatterns?: SearchPatternUncheckedUpdateManyWithoutDomainNestedInput
+    intentPhraseGenerations?: IntentPhraseGenerationUncheckedUpdateManyWithoutDomainNestedInput
+    communityMiningResults?: CommunityMiningResultUncheckedUpdateManyWithoutDomainNestedInput
+    searchPatternResults?: SearchPatternResultUncheckedUpdateManyWithoutDomainNestedInput
+    intentClassificationResults?: IntentClassificationResultUncheckedUpdateManyWithoutDomainNestedInput
+    generatedIntentPhrases?: GeneratedIntentPhraseUncheckedUpdateManyWithoutDomainNestedInput
+    relevanceScoreResults?: RelevanceScoreResultUncheckedUpdateManyWithoutDomainNestedInput
+    analysisReports?: AnalysisReportUncheckedUpdateManyWithoutDomainNestedInput
+    modelPerformances?: ModelPerformanceUncheckedUpdateManyWithoutDomainNestedInput
+    performanceInsights?: PerformanceInsightUncheckedUpdateManyWithoutDomainNestedInput
+  }
+
+  export type DomainCreateWithoutPerformanceInsightsInput = {
+    url: string
+    context?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    location?: string | null
+    customKeywords?: string | null
+    intentPhrases?: string | null
+    chatModel?: string | null
+    runAllModels?: boolean
+    locationContext?: string | null
+    user?: UserCreateNestedOneWithoutDomainsInput
+    crawlResults?: CrawlResultCreateNestedManyWithoutDomainInput
+    keywords?: KeywordCreateNestedManyWithoutDomainInput
+    dashboardAnalyses?: DashboardAnalysisCreateNestedManyWithoutDomainInput
+    competitorAnalyses?: CompetitorAnalysisCreateNestedManyWithoutDomainInput
+    suggestedCompetitors?: SuggestedCompetitorCreateNestedManyWithoutDomainInput
+    analysisPhases?: AnalysisPhaseCreateNestedManyWithoutDomainInput
+    semanticAnalyses?: SemanticAnalysisCreateNestedManyWithoutDomainInput
+    keywordAnalyses?: KeywordAnalysisCreateNestedManyWithoutDomainInput
+    searchVolumeClassifications?: SearchVolumeClassificationCreateNestedManyWithoutDomainInput
+    intentClassifications?: IntentClassificationCreateNestedManyWithoutDomainInput
+    communityInsights?: CommunityInsightCreateNestedManyWithoutDomainInput
+    searchPatterns?: SearchPatternCreateNestedManyWithoutDomainInput
+    intentPhraseGenerations?: IntentPhraseGenerationCreateNestedManyWithoutDomainInput
+    communityMiningResults?: CommunityMiningResultCreateNestedManyWithoutDomainInput
+    searchPatternResults?: SearchPatternResultCreateNestedManyWithoutDomainInput
+    intentClassificationResults?: IntentClassificationResultCreateNestedManyWithoutDomainInput
+    generatedIntentPhrases?: GeneratedIntentPhraseCreateNestedManyWithoutDomainInput
+    relevanceScoreResults?: RelevanceScoreResultCreateNestedManyWithoutDomainInput
+    analysisReports?: AnalysisReportCreateNestedManyWithoutDomainInput
+    modelPerformances?: ModelPerformanceCreateNestedManyWithoutDomainInput
+    competitorTrackings?: CompetitorTrackingCreateNestedManyWithoutDomainInput
+  }
+
+  export type DomainUncheckedCreateWithoutPerformanceInsightsInput = {
+    id?: number
+    url: string
+    context?: string | null
+    userId?: number | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    location?: string | null
+    customKeywords?: string | null
+    intentPhrases?: string | null
+    chatModel?: string | null
+    runAllModels?: boolean
+    locationContext?: string | null
+    crawlResults?: CrawlResultUncheckedCreateNestedManyWithoutDomainInput
+    keywords?: KeywordUncheckedCreateNestedManyWithoutDomainInput
+    dashboardAnalyses?: DashboardAnalysisUncheckedCreateNestedManyWithoutDomainInput
+    competitorAnalyses?: CompetitorAnalysisUncheckedCreateNestedManyWithoutDomainInput
+    suggestedCompetitors?: SuggestedCompetitorUncheckedCreateNestedManyWithoutDomainInput
+    analysisPhases?: AnalysisPhaseUncheckedCreateNestedManyWithoutDomainInput
+    semanticAnalyses?: SemanticAnalysisUncheckedCreateNestedManyWithoutDomainInput
+    keywordAnalyses?: KeywordAnalysisUncheckedCreateNestedManyWithoutDomainInput
+    searchVolumeClassifications?: SearchVolumeClassificationUncheckedCreateNestedManyWithoutDomainInput
+    intentClassifications?: IntentClassificationUncheckedCreateNestedManyWithoutDomainInput
+    communityInsights?: CommunityInsightUncheckedCreateNestedManyWithoutDomainInput
+    searchPatterns?: SearchPatternUncheckedCreateNestedManyWithoutDomainInput
+    intentPhraseGenerations?: IntentPhraseGenerationUncheckedCreateNestedManyWithoutDomainInput
+    communityMiningResults?: CommunityMiningResultUncheckedCreateNestedManyWithoutDomainInput
+    searchPatternResults?: SearchPatternResultUncheckedCreateNestedManyWithoutDomainInput
+    intentClassificationResults?: IntentClassificationResultUncheckedCreateNestedManyWithoutDomainInput
+    generatedIntentPhrases?: GeneratedIntentPhraseUncheckedCreateNestedManyWithoutDomainInput
+    relevanceScoreResults?: RelevanceScoreResultUncheckedCreateNestedManyWithoutDomainInput
+    analysisReports?: AnalysisReportUncheckedCreateNestedManyWithoutDomainInput
+    modelPerformances?: ModelPerformanceUncheckedCreateNestedManyWithoutDomainInput
+    competitorTrackings?: CompetitorTrackingUncheckedCreateNestedManyWithoutDomainInput
+  }
+
+  export type DomainCreateOrConnectWithoutPerformanceInsightsInput = {
+    where: DomainWhereUniqueInput
+    create: XOR<DomainCreateWithoutPerformanceInsightsInput, DomainUncheckedCreateWithoutPerformanceInsightsInput>
+  }
+
+  export type DomainUpsertWithoutPerformanceInsightsInput = {
+    update: XOR<DomainUpdateWithoutPerformanceInsightsInput, DomainUncheckedUpdateWithoutPerformanceInsightsInput>
+    create: XOR<DomainCreateWithoutPerformanceInsightsInput, DomainUncheckedCreateWithoutPerformanceInsightsInput>
+    where?: DomainWhereInput
+  }
+
+  export type DomainUpdateToOneWithWhereWithoutPerformanceInsightsInput = {
+    where?: DomainWhereInput
+    data: XOR<DomainUpdateWithoutPerformanceInsightsInput, DomainUncheckedUpdateWithoutPerformanceInsightsInput>
+  }
+
+  export type DomainUpdateWithoutPerformanceInsightsInput = {
+    url?: StringFieldUpdateOperationsInput | string
+    context?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    location?: NullableStringFieldUpdateOperationsInput | string | null
+    customKeywords?: NullableStringFieldUpdateOperationsInput | string | null
+    intentPhrases?: NullableStringFieldUpdateOperationsInput | string | null
+    chatModel?: NullableStringFieldUpdateOperationsInput | string | null
+    runAllModels?: BoolFieldUpdateOperationsInput | boolean
+    locationContext?: NullableStringFieldUpdateOperationsInput | string | null
+    user?: UserUpdateOneWithoutDomainsNestedInput
+    crawlResults?: CrawlResultUpdateManyWithoutDomainNestedInput
+    keywords?: KeywordUpdateManyWithoutDomainNestedInput
+    dashboardAnalyses?: DashboardAnalysisUpdateManyWithoutDomainNestedInput
+    competitorAnalyses?: CompetitorAnalysisUpdateManyWithoutDomainNestedInput
+    suggestedCompetitors?: SuggestedCompetitorUpdateManyWithoutDomainNestedInput
+    analysisPhases?: AnalysisPhaseUpdateManyWithoutDomainNestedInput
+    semanticAnalyses?: SemanticAnalysisUpdateManyWithoutDomainNestedInput
+    keywordAnalyses?: KeywordAnalysisUpdateManyWithoutDomainNestedInput
+    searchVolumeClassifications?: SearchVolumeClassificationUpdateManyWithoutDomainNestedInput
+    intentClassifications?: IntentClassificationUpdateManyWithoutDomainNestedInput
+    communityInsights?: CommunityInsightUpdateManyWithoutDomainNestedInput
+    searchPatterns?: SearchPatternUpdateManyWithoutDomainNestedInput
+    intentPhraseGenerations?: IntentPhraseGenerationUpdateManyWithoutDomainNestedInput
+    communityMiningResults?: CommunityMiningResultUpdateManyWithoutDomainNestedInput
+    searchPatternResults?: SearchPatternResultUpdateManyWithoutDomainNestedInput
+    intentClassificationResults?: IntentClassificationResultUpdateManyWithoutDomainNestedInput
+    generatedIntentPhrases?: GeneratedIntentPhraseUpdateManyWithoutDomainNestedInput
+    relevanceScoreResults?: RelevanceScoreResultUpdateManyWithoutDomainNestedInput
+    analysisReports?: AnalysisReportUpdateManyWithoutDomainNestedInput
+    modelPerformances?: ModelPerformanceUpdateManyWithoutDomainNestedInput
+    competitorTrackings?: CompetitorTrackingUpdateManyWithoutDomainNestedInput
+  }
+
+  export type DomainUncheckedUpdateWithoutPerformanceInsightsInput = {
+    id?: IntFieldUpdateOperationsInput | number
+    url?: StringFieldUpdateOperationsInput | string
+    context?: NullableStringFieldUpdateOperationsInput | string | null
+    userId?: NullableIntFieldUpdateOperationsInput | number | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    location?: NullableStringFieldUpdateOperationsInput | string | null
+    customKeywords?: NullableStringFieldUpdateOperationsInput | string | null
+    intentPhrases?: NullableStringFieldUpdateOperationsInput | string | null
+    chatModel?: NullableStringFieldUpdateOperationsInput | string | null
+    runAllModels?: BoolFieldUpdateOperationsInput | boolean
+    locationContext?: NullableStringFieldUpdateOperationsInput | string | null
+    crawlResults?: CrawlResultUncheckedUpdateManyWithoutDomainNestedInput
+    keywords?: KeywordUncheckedUpdateManyWithoutDomainNestedInput
+    dashboardAnalyses?: DashboardAnalysisUncheckedUpdateManyWithoutDomainNestedInput
+    competitorAnalyses?: CompetitorAnalysisUncheckedUpdateManyWithoutDomainNestedInput
+    suggestedCompetitors?: SuggestedCompetitorUncheckedUpdateManyWithoutDomainNestedInput
+    analysisPhases?: AnalysisPhaseUncheckedUpdateManyWithoutDomainNestedInput
+    semanticAnalyses?: SemanticAnalysisUncheckedUpdateManyWithoutDomainNestedInput
+    keywordAnalyses?: KeywordAnalysisUncheckedUpdateManyWithoutDomainNestedInput
+    searchVolumeClassifications?: SearchVolumeClassificationUncheckedUpdateManyWithoutDomainNestedInput
+    intentClassifications?: IntentClassificationUncheckedUpdateManyWithoutDomainNestedInput
+    communityInsights?: CommunityInsightUncheckedUpdateManyWithoutDomainNestedInput
+    searchPatterns?: SearchPatternUncheckedUpdateManyWithoutDomainNestedInput
+    intentPhraseGenerations?: IntentPhraseGenerationUncheckedUpdateManyWithoutDomainNestedInput
+    communityMiningResults?: CommunityMiningResultUncheckedUpdateManyWithoutDomainNestedInput
+    searchPatternResults?: SearchPatternResultUncheckedUpdateManyWithoutDomainNestedInput
+    intentClassificationResults?: IntentClassificationResultUncheckedUpdateManyWithoutDomainNestedInput
+    generatedIntentPhrases?: GeneratedIntentPhraseUncheckedUpdateManyWithoutDomainNestedInput
+    relevanceScoreResults?: RelevanceScoreResultUncheckedUpdateManyWithoutDomainNestedInput
+    analysisReports?: AnalysisReportUncheckedUpdateManyWithoutDomainNestedInput
+    modelPerformances?: ModelPerformanceUncheckedUpdateManyWithoutDomainNestedInput
+    competitorTrackings?: CompetitorTrackingUncheckedUpdateManyWithoutDomainNestedInput
+  }
+
   export type DomainCreateWithoutDashboardAnalysesInput = {
     url: string
     context?: string | null
@@ -40693,6 +48237,10 @@ export namespace Prisma {
     intentClassificationResults?: IntentClassificationResultCreateNestedManyWithoutDomainInput
     generatedIntentPhrases?: GeneratedIntentPhraseCreateNestedManyWithoutDomainInput
     relevanceScoreResults?: RelevanceScoreResultCreateNestedManyWithoutDomainInput
+    analysisReports?: AnalysisReportCreateNestedManyWithoutDomainInput
+    modelPerformances?: ModelPerformanceCreateNestedManyWithoutDomainInput
+    competitorTrackings?: CompetitorTrackingCreateNestedManyWithoutDomainInput
+    performanceInsights?: PerformanceInsightCreateNestedManyWithoutDomainInput
   }
 
   export type DomainUncheckedCreateWithoutDashboardAnalysesInput = {
@@ -40725,6 +48273,10 @@ export namespace Prisma {
     intentClassificationResults?: IntentClassificationResultUncheckedCreateNestedManyWithoutDomainInput
     generatedIntentPhrases?: GeneratedIntentPhraseUncheckedCreateNestedManyWithoutDomainInput
     relevanceScoreResults?: RelevanceScoreResultUncheckedCreateNestedManyWithoutDomainInput
+    analysisReports?: AnalysisReportUncheckedCreateNestedManyWithoutDomainInput
+    modelPerformances?: ModelPerformanceUncheckedCreateNestedManyWithoutDomainInput
+    competitorTrackings?: CompetitorTrackingUncheckedCreateNestedManyWithoutDomainInput
+    performanceInsights?: PerformanceInsightUncheckedCreateNestedManyWithoutDomainInput
   }
 
   export type DomainCreateOrConnectWithoutDashboardAnalysesInput = {
@@ -40772,6 +48324,10 @@ export namespace Prisma {
     intentClassificationResults?: IntentClassificationResultUpdateManyWithoutDomainNestedInput
     generatedIntentPhrases?: GeneratedIntentPhraseUpdateManyWithoutDomainNestedInput
     relevanceScoreResults?: RelevanceScoreResultUpdateManyWithoutDomainNestedInput
+    analysisReports?: AnalysisReportUpdateManyWithoutDomainNestedInput
+    modelPerformances?: ModelPerformanceUpdateManyWithoutDomainNestedInput
+    competitorTrackings?: CompetitorTrackingUpdateManyWithoutDomainNestedInput
+    performanceInsights?: PerformanceInsightUpdateManyWithoutDomainNestedInput
   }
 
   export type DomainUncheckedUpdateWithoutDashboardAnalysesInput = {
@@ -40804,6 +48360,10 @@ export namespace Prisma {
     intentClassificationResults?: IntentClassificationResultUncheckedUpdateManyWithoutDomainNestedInput
     generatedIntentPhrases?: GeneratedIntentPhraseUncheckedUpdateManyWithoutDomainNestedInput
     relevanceScoreResults?: RelevanceScoreResultUncheckedUpdateManyWithoutDomainNestedInput
+    analysisReports?: AnalysisReportUncheckedUpdateManyWithoutDomainNestedInput
+    modelPerformances?: ModelPerformanceUncheckedUpdateManyWithoutDomainNestedInput
+    competitorTrackings?: CompetitorTrackingUncheckedUpdateManyWithoutDomainNestedInput
+    performanceInsights?: PerformanceInsightUncheckedUpdateManyWithoutDomainNestedInput
   }
 
   export type DomainCreateWithoutCompetitorAnalysesInput = {
@@ -40835,6 +48395,10 @@ export namespace Prisma {
     intentClassificationResults?: IntentClassificationResultCreateNestedManyWithoutDomainInput
     generatedIntentPhrases?: GeneratedIntentPhraseCreateNestedManyWithoutDomainInput
     relevanceScoreResults?: RelevanceScoreResultCreateNestedManyWithoutDomainInput
+    analysisReports?: AnalysisReportCreateNestedManyWithoutDomainInput
+    modelPerformances?: ModelPerformanceCreateNestedManyWithoutDomainInput
+    competitorTrackings?: CompetitorTrackingCreateNestedManyWithoutDomainInput
+    performanceInsights?: PerformanceInsightCreateNestedManyWithoutDomainInput
   }
 
   export type DomainUncheckedCreateWithoutCompetitorAnalysesInput = {
@@ -40867,6 +48431,10 @@ export namespace Prisma {
     intentClassificationResults?: IntentClassificationResultUncheckedCreateNestedManyWithoutDomainInput
     generatedIntentPhrases?: GeneratedIntentPhraseUncheckedCreateNestedManyWithoutDomainInput
     relevanceScoreResults?: RelevanceScoreResultUncheckedCreateNestedManyWithoutDomainInput
+    analysisReports?: AnalysisReportUncheckedCreateNestedManyWithoutDomainInput
+    modelPerformances?: ModelPerformanceUncheckedCreateNestedManyWithoutDomainInput
+    competitorTrackings?: CompetitorTrackingUncheckedCreateNestedManyWithoutDomainInput
+    performanceInsights?: PerformanceInsightUncheckedCreateNestedManyWithoutDomainInput
   }
 
   export type DomainCreateOrConnectWithoutCompetitorAnalysesInput = {
@@ -40914,6 +48482,10 @@ export namespace Prisma {
     intentClassificationResults?: IntentClassificationResultUpdateManyWithoutDomainNestedInput
     generatedIntentPhrases?: GeneratedIntentPhraseUpdateManyWithoutDomainNestedInput
     relevanceScoreResults?: RelevanceScoreResultUpdateManyWithoutDomainNestedInput
+    analysisReports?: AnalysisReportUpdateManyWithoutDomainNestedInput
+    modelPerformances?: ModelPerformanceUpdateManyWithoutDomainNestedInput
+    competitorTrackings?: CompetitorTrackingUpdateManyWithoutDomainNestedInput
+    performanceInsights?: PerformanceInsightUpdateManyWithoutDomainNestedInput
   }
 
   export type DomainUncheckedUpdateWithoutCompetitorAnalysesInput = {
@@ -40946,6 +48518,10 @@ export namespace Prisma {
     intentClassificationResults?: IntentClassificationResultUncheckedUpdateManyWithoutDomainNestedInput
     generatedIntentPhrases?: GeneratedIntentPhraseUncheckedUpdateManyWithoutDomainNestedInput
     relevanceScoreResults?: RelevanceScoreResultUncheckedUpdateManyWithoutDomainNestedInput
+    analysisReports?: AnalysisReportUncheckedUpdateManyWithoutDomainNestedInput
+    modelPerformances?: ModelPerformanceUncheckedUpdateManyWithoutDomainNestedInput
+    competitorTrackings?: CompetitorTrackingUncheckedUpdateManyWithoutDomainNestedInput
+    performanceInsights?: PerformanceInsightUncheckedUpdateManyWithoutDomainNestedInput
   }
 
   export type DomainCreateWithoutSuggestedCompetitorsInput = {
@@ -40977,6 +48553,10 @@ export namespace Prisma {
     intentClassificationResults?: IntentClassificationResultCreateNestedManyWithoutDomainInput
     generatedIntentPhrases?: GeneratedIntentPhraseCreateNestedManyWithoutDomainInput
     relevanceScoreResults?: RelevanceScoreResultCreateNestedManyWithoutDomainInput
+    analysisReports?: AnalysisReportCreateNestedManyWithoutDomainInput
+    modelPerformances?: ModelPerformanceCreateNestedManyWithoutDomainInput
+    competitorTrackings?: CompetitorTrackingCreateNestedManyWithoutDomainInput
+    performanceInsights?: PerformanceInsightCreateNestedManyWithoutDomainInput
   }
 
   export type DomainUncheckedCreateWithoutSuggestedCompetitorsInput = {
@@ -41009,6 +48589,10 @@ export namespace Prisma {
     intentClassificationResults?: IntentClassificationResultUncheckedCreateNestedManyWithoutDomainInput
     generatedIntentPhrases?: GeneratedIntentPhraseUncheckedCreateNestedManyWithoutDomainInput
     relevanceScoreResults?: RelevanceScoreResultUncheckedCreateNestedManyWithoutDomainInput
+    analysisReports?: AnalysisReportUncheckedCreateNestedManyWithoutDomainInput
+    modelPerformances?: ModelPerformanceUncheckedCreateNestedManyWithoutDomainInput
+    competitorTrackings?: CompetitorTrackingUncheckedCreateNestedManyWithoutDomainInput
+    performanceInsights?: PerformanceInsightUncheckedCreateNestedManyWithoutDomainInput
   }
 
   export type DomainCreateOrConnectWithoutSuggestedCompetitorsInput = {
@@ -41056,6 +48640,10 @@ export namespace Prisma {
     intentClassificationResults?: IntentClassificationResultUpdateManyWithoutDomainNestedInput
     generatedIntentPhrases?: GeneratedIntentPhraseUpdateManyWithoutDomainNestedInput
     relevanceScoreResults?: RelevanceScoreResultUpdateManyWithoutDomainNestedInput
+    analysisReports?: AnalysisReportUpdateManyWithoutDomainNestedInput
+    modelPerformances?: ModelPerformanceUpdateManyWithoutDomainNestedInput
+    competitorTrackings?: CompetitorTrackingUpdateManyWithoutDomainNestedInput
+    performanceInsights?: PerformanceInsightUpdateManyWithoutDomainNestedInput
   }
 
   export type DomainUncheckedUpdateWithoutSuggestedCompetitorsInput = {
@@ -41088,6 +48676,10 @@ export namespace Prisma {
     intentClassificationResults?: IntentClassificationResultUncheckedUpdateManyWithoutDomainNestedInput
     generatedIntentPhrases?: GeneratedIntentPhraseUncheckedUpdateManyWithoutDomainNestedInput
     relevanceScoreResults?: RelevanceScoreResultUncheckedUpdateManyWithoutDomainNestedInput
+    analysisReports?: AnalysisReportUncheckedUpdateManyWithoutDomainNestedInput
+    modelPerformances?: ModelPerformanceUncheckedUpdateManyWithoutDomainNestedInput
+    competitorTrackings?: CompetitorTrackingUncheckedUpdateManyWithoutDomainNestedInput
+    performanceInsights?: PerformanceInsightUncheckedUpdateManyWithoutDomainNestedInput
   }
 
   export type DomainCreateWithoutAnalysisPhasesInput = {
@@ -41119,6 +48711,10 @@ export namespace Prisma {
     intentClassificationResults?: IntentClassificationResultCreateNestedManyWithoutDomainInput
     generatedIntentPhrases?: GeneratedIntentPhraseCreateNestedManyWithoutDomainInput
     relevanceScoreResults?: RelevanceScoreResultCreateNestedManyWithoutDomainInput
+    analysisReports?: AnalysisReportCreateNestedManyWithoutDomainInput
+    modelPerformances?: ModelPerformanceCreateNestedManyWithoutDomainInput
+    competitorTrackings?: CompetitorTrackingCreateNestedManyWithoutDomainInput
+    performanceInsights?: PerformanceInsightCreateNestedManyWithoutDomainInput
   }
 
   export type DomainUncheckedCreateWithoutAnalysisPhasesInput = {
@@ -41151,6 +48747,10 @@ export namespace Prisma {
     intentClassificationResults?: IntentClassificationResultUncheckedCreateNestedManyWithoutDomainInput
     generatedIntentPhrases?: GeneratedIntentPhraseUncheckedCreateNestedManyWithoutDomainInput
     relevanceScoreResults?: RelevanceScoreResultUncheckedCreateNestedManyWithoutDomainInput
+    analysisReports?: AnalysisReportUncheckedCreateNestedManyWithoutDomainInput
+    modelPerformances?: ModelPerformanceUncheckedCreateNestedManyWithoutDomainInput
+    competitorTrackings?: CompetitorTrackingUncheckedCreateNestedManyWithoutDomainInput
+    performanceInsights?: PerformanceInsightUncheckedCreateNestedManyWithoutDomainInput
   }
 
   export type DomainCreateOrConnectWithoutAnalysisPhasesInput = {
@@ -41198,6 +48798,10 @@ export namespace Prisma {
     intentClassificationResults?: IntentClassificationResultUpdateManyWithoutDomainNestedInput
     generatedIntentPhrases?: GeneratedIntentPhraseUpdateManyWithoutDomainNestedInput
     relevanceScoreResults?: RelevanceScoreResultUpdateManyWithoutDomainNestedInput
+    analysisReports?: AnalysisReportUpdateManyWithoutDomainNestedInput
+    modelPerformances?: ModelPerformanceUpdateManyWithoutDomainNestedInput
+    competitorTrackings?: CompetitorTrackingUpdateManyWithoutDomainNestedInput
+    performanceInsights?: PerformanceInsightUpdateManyWithoutDomainNestedInput
   }
 
   export type DomainUncheckedUpdateWithoutAnalysisPhasesInput = {
@@ -41230,6 +48834,10 @@ export namespace Prisma {
     intentClassificationResults?: IntentClassificationResultUncheckedUpdateManyWithoutDomainNestedInput
     generatedIntentPhrases?: GeneratedIntentPhraseUncheckedUpdateManyWithoutDomainNestedInput
     relevanceScoreResults?: RelevanceScoreResultUncheckedUpdateManyWithoutDomainNestedInput
+    analysisReports?: AnalysisReportUncheckedUpdateManyWithoutDomainNestedInput
+    modelPerformances?: ModelPerformanceUncheckedUpdateManyWithoutDomainNestedInput
+    competitorTrackings?: CompetitorTrackingUncheckedUpdateManyWithoutDomainNestedInput
+    performanceInsights?: PerformanceInsightUncheckedUpdateManyWithoutDomainNestedInput
   }
 
   export type DomainCreateWithoutSemanticAnalysesInput = {
@@ -41261,6 +48869,10 @@ export namespace Prisma {
     intentClassificationResults?: IntentClassificationResultCreateNestedManyWithoutDomainInput
     generatedIntentPhrases?: GeneratedIntentPhraseCreateNestedManyWithoutDomainInput
     relevanceScoreResults?: RelevanceScoreResultCreateNestedManyWithoutDomainInput
+    analysisReports?: AnalysisReportCreateNestedManyWithoutDomainInput
+    modelPerformances?: ModelPerformanceCreateNestedManyWithoutDomainInput
+    competitorTrackings?: CompetitorTrackingCreateNestedManyWithoutDomainInput
+    performanceInsights?: PerformanceInsightCreateNestedManyWithoutDomainInput
   }
 
   export type DomainUncheckedCreateWithoutSemanticAnalysesInput = {
@@ -41293,6 +48905,10 @@ export namespace Prisma {
     intentClassificationResults?: IntentClassificationResultUncheckedCreateNestedManyWithoutDomainInput
     generatedIntentPhrases?: GeneratedIntentPhraseUncheckedCreateNestedManyWithoutDomainInput
     relevanceScoreResults?: RelevanceScoreResultUncheckedCreateNestedManyWithoutDomainInput
+    analysisReports?: AnalysisReportUncheckedCreateNestedManyWithoutDomainInput
+    modelPerformances?: ModelPerformanceUncheckedCreateNestedManyWithoutDomainInput
+    competitorTrackings?: CompetitorTrackingUncheckedCreateNestedManyWithoutDomainInput
+    performanceInsights?: PerformanceInsightUncheckedCreateNestedManyWithoutDomainInput
   }
 
   export type DomainCreateOrConnectWithoutSemanticAnalysesInput = {
@@ -41340,6 +48956,10 @@ export namespace Prisma {
     intentClassificationResults?: IntentClassificationResultUpdateManyWithoutDomainNestedInput
     generatedIntentPhrases?: GeneratedIntentPhraseUpdateManyWithoutDomainNestedInput
     relevanceScoreResults?: RelevanceScoreResultUpdateManyWithoutDomainNestedInput
+    analysisReports?: AnalysisReportUpdateManyWithoutDomainNestedInput
+    modelPerformances?: ModelPerformanceUpdateManyWithoutDomainNestedInput
+    competitorTrackings?: CompetitorTrackingUpdateManyWithoutDomainNestedInput
+    performanceInsights?: PerformanceInsightUpdateManyWithoutDomainNestedInput
   }
 
   export type DomainUncheckedUpdateWithoutSemanticAnalysesInput = {
@@ -41372,6 +48992,10 @@ export namespace Prisma {
     intentClassificationResults?: IntentClassificationResultUncheckedUpdateManyWithoutDomainNestedInput
     generatedIntentPhrases?: GeneratedIntentPhraseUncheckedUpdateManyWithoutDomainNestedInput
     relevanceScoreResults?: RelevanceScoreResultUncheckedUpdateManyWithoutDomainNestedInput
+    analysisReports?: AnalysisReportUncheckedUpdateManyWithoutDomainNestedInput
+    modelPerformances?: ModelPerformanceUncheckedUpdateManyWithoutDomainNestedInput
+    competitorTrackings?: CompetitorTrackingUncheckedUpdateManyWithoutDomainNestedInput
+    performanceInsights?: PerformanceInsightUncheckedUpdateManyWithoutDomainNestedInput
   }
 
   export type DomainCreateWithoutKeywordAnalysesInput = {
@@ -41403,6 +49027,10 @@ export namespace Prisma {
     intentClassificationResults?: IntentClassificationResultCreateNestedManyWithoutDomainInput
     generatedIntentPhrases?: GeneratedIntentPhraseCreateNestedManyWithoutDomainInput
     relevanceScoreResults?: RelevanceScoreResultCreateNestedManyWithoutDomainInput
+    analysisReports?: AnalysisReportCreateNestedManyWithoutDomainInput
+    modelPerformances?: ModelPerformanceCreateNestedManyWithoutDomainInput
+    competitorTrackings?: CompetitorTrackingCreateNestedManyWithoutDomainInput
+    performanceInsights?: PerformanceInsightCreateNestedManyWithoutDomainInput
   }
 
   export type DomainUncheckedCreateWithoutKeywordAnalysesInput = {
@@ -41435,6 +49063,10 @@ export namespace Prisma {
     intentClassificationResults?: IntentClassificationResultUncheckedCreateNestedManyWithoutDomainInput
     generatedIntentPhrases?: GeneratedIntentPhraseUncheckedCreateNestedManyWithoutDomainInput
     relevanceScoreResults?: RelevanceScoreResultUncheckedCreateNestedManyWithoutDomainInput
+    analysisReports?: AnalysisReportUncheckedCreateNestedManyWithoutDomainInput
+    modelPerformances?: ModelPerformanceUncheckedCreateNestedManyWithoutDomainInput
+    competitorTrackings?: CompetitorTrackingUncheckedCreateNestedManyWithoutDomainInput
+    performanceInsights?: PerformanceInsightUncheckedCreateNestedManyWithoutDomainInput
   }
 
   export type DomainCreateOrConnectWithoutKeywordAnalysesInput = {
@@ -41482,6 +49114,10 @@ export namespace Prisma {
     intentClassificationResults?: IntentClassificationResultUpdateManyWithoutDomainNestedInput
     generatedIntentPhrases?: GeneratedIntentPhraseUpdateManyWithoutDomainNestedInput
     relevanceScoreResults?: RelevanceScoreResultUpdateManyWithoutDomainNestedInput
+    analysisReports?: AnalysisReportUpdateManyWithoutDomainNestedInput
+    modelPerformances?: ModelPerformanceUpdateManyWithoutDomainNestedInput
+    competitorTrackings?: CompetitorTrackingUpdateManyWithoutDomainNestedInput
+    performanceInsights?: PerformanceInsightUpdateManyWithoutDomainNestedInput
   }
 
   export type DomainUncheckedUpdateWithoutKeywordAnalysesInput = {
@@ -41514,6 +49150,10 @@ export namespace Prisma {
     intentClassificationResults?: IntentClassificationResultUncheckedUpdateManyWithoutDomainNestedInput
     generatedIntentPhrases?: GeneratedIntentPhraseUncheckedUpdateManyWithoutDomainNestedInput
     relevanceScoreResults?: RelevanceScoreResultUncheckedUpdateManyWithoutDomainNestedInput
+    analysisReports?: AnalysisReportUncheckedUpdateManyWithoutDomainNestedInput
+    modelPerformances?: ModelPerformanceUncheckedUpdateManyWithoutDomainNestedInput
+    competitorTrackings?: CompetitorTrackingUncheckedUpdateManyWithoutDomainNestedInput
+    performanceInsights?: PerformanceInsightUncheckedUpdateManyWithoutDomainNestedInput
   }
 
   export type DomainCreateWithoutSearchVolumeClassificationsInput = {
@@ -41545,6 +49185,10 @@ export namespace Prisma {
     intentClassificationResults?: IntentClassificationResultCreateNestedManyWithoutDomainInput
     generatedIntentPhrases?: GeneratedIntentPhraseCreateNestedManyWithoutDomainInput
     relevanceScoreResults?: RelevanceScoreResultCreateNestedManyWithoutDomainInput
+    analysisReports?: AnalysisReportCreateNestedManyWithoutDomainInput
+    modelPerformances?: ModelPerformanceCreateNestedManyWithoutDomainInput
+    competitorTrackings?: CompetitorTrackingCreateNestedManyWithoutDomainInput
+    performanceInsights?: PerformanceInsightCreateNestedManyWithoutDomainInput
   }
 
   export type DomainUncheckedCreateWithoutSearchVolumeClassificationsInput = {
@@ -41577,6 +49221,10 @@ export namespace Prisma {
     intentClassificationResults?: IntentClassificationResultUncheckedCreateNestedManyWithoutDomainInput
     generatedIntentPhrases?: GeneratedIntentPhraseUncheckedCreateNestedManyWithoutDomainInput
     relevanceScoreResults?: RelevanceScoreResultUncheckedCreateNestedManyWithoutDomainInput
+    analysisReports?: AnalysisReportUncheckedCreateNestedManyWithoutDomainInput
+    modelPerformances?: ModelPerformanceUncheckedCreateNestedManyWithoutDomainInput
+    competitorTrackings?: CompetitorTrackingUncheckedCreateNestedManyWithoutDomainInput
+    performanceInsights?: PerformanceInsightUncheckedCreateNestedManyWithoutDomainInput
   }
 
   export type DomainCreateOrConnectWithoutSearchVolumeClassificationsInput = {
@@ -41624,6 +49272,10 @@ export namespace Prisma {
     intentClassificationResults?: IntentClassificationResultUpdateManyWithoutDomainNestedInput
     generatedIntentPhrases?: GeneratedIntentPhraseUpdateManyWithoutDomainNestedInput
     relevanceScoreResults?: RelevanceScoreResultUpdateManyWithoutDomainNestedInput
+    analysisReports?: AnalysisReportUpdateManyWithoutDomainNestedInput
+    modelPerformances?: ModelPerformanceUpdateManyWithoutDomainNestedInput
+    competitorTrackings?: CompetitorTrackingUpdateManyWithoutDomainNestedInput
+    performanceInsights?: PerformanceInsightUpdateManyWithoutDomainNestedInput
   }
 
   export type DomainUncheckedUpdateWithoutSearchVolumeClassificationsInput = {
@@ -41656,6 +49308,10 @@ export namespace Prisma {
     intentClassificationResults?: IntentClassificationResultUncheckedUpdateManyWithoutDomainNestedInput
     generatedIntentPhrases?: GeneratedIntentPhraseUncheckedUpdateManyWithoutDomainNestedInput
     relevanceScoreResults?: RelevanceScoreResultUncheckedUpdateManyWithoutDomainNestedInput
+    analysisReports?: AnalysisReportUncheckedUpdateManyWithoutDomainNestedInput
+    modelPerformances?: ModelPerformanceUncheckedUpdateManyWithoutDomainNestedInput
+    competitorTrackings?: CompetitorTrackingUncheckedUpdateManyWithoutDomainNestedInput
+    performanceInsights?: PerformanceInsightUncheckedUpdateManyWithoutDomainNestedInput
   }
 
   export type DomainCreateWithoutIntentClassificationsInput = {
@@ -41687,6 +49343,10 @@ export namespace Prisma {
     intentClassificationResults?: IntentClassificationResultCreateNestedManyWithoutDomainInput
     generatedIntentPhrases?: GeneratedIntentPhraseCreateNestedManyWithoutDomainInput
     relevanceScoreResults?: RelevanceScoreResultCreateNestedManyWithoutDomainInput
+    analysisReports?: AnalysisReportCreateNestedManyWithoutDomainInput
+    modelPerformances?: ModelPerformanceCreateNestedManyWithoutDomainInput
+    competitorTrackings?: CompetitorTrackingCreateNestedManyWithoutDomainInput
+    performanceInsights?: PerformanceInsightCreateNestedManyWithoutDomainInput
   }
 
   export type DomainUncheckedCreateWithoutIntentClassificationsInput = {
@@ -41719,6 +49379,10 @@ export namespace Prisma {
     intentClassificationResults?: IntentClassificationResultUncheckedCreateNestedManyWithoutDomainInput
     generatedIntentPhrases?: GeneratedIntentPhraseUncheckedCreateNestedManyWithoutDomainInput
     relevanceScoreResults?: RelevanceScoreResultUncheckedCreateNestedManyWithoutDomainInput
+    analysisReports?: AnalysisReportUncheckedCreateNestedManyWithoutDomainInput
+    modelPerformances?: ModelPerformanceUncheckedCreateNestedManyWithoutDomainInput
+    competitorTrackings?: CompetitorTrackingUncheckedCreateNestedManyWithoutDomainInput
+    performanceInsights?: PerformanceInsightUncheckedCreateNestedManyWithoutDomainInput
   }
 
   export type DomainCreateOrConnectWithoutIntentClassificationsInput = {
@@ -41766,6 +49430,10 @@ export namespace Prisma {
     intentClassificationResults?: IntentClassificationResultUpdateManyWithoutDomainNestedInput
     generatedIntentPhrases?: GeneratedIntentPhraseUpdateManyWithoutDomainNestedInput
     relevanceScoreResults?: RelevanceScoreResultUpdateManyWithoutDomainNestedInput
+    analysisReports?: AnalysisReportUpdateManyWithoutDomainNestedInput
+    modelPerformances?: ModelPerformanceUpdateManyWithoutDomainNestedInput
+    competitorTrackings?: CompetitorTrackingUpdateManyWithoutDomainNestedInput
+    performanceInsights?: PerformanceInsightUpdateManyWithoutDomainNestedInput
   }
 
   export type DomainUncheckedUpdateWithoutIntentClassificationsInput = {
@@ -41798,6 +49466,10 @@ export namespace Prisma {
     intentClassificationResults?: IntentClassificationResultUncheckedUpdateManyWithoutDomainNestedInput
     generatedIntentPhrases?: GeneratedIntentPhraseUncheckedUpdateManyWithoutDomainNestedInput
     relevanceScoreResults?: RelevanceScoreResultUncheckedUpdateManyWithoutDomainNestedInput
+    analysisReports?: AnalysisReportUncheckedUpdateManyWithoutDomainNestedInput
+    modelPerformances?: ModelPerformanceUncheckedUpdateManyWithoutDomainNestedInput
+    competitorTrackings?: CompetitorTrackingUncheckedUpdateManyWithoutDomainNestedInput
+    performanceInsights?: PerformanceInsightUncheckedUpdateManyWithoutDomainNestedInput
   }
 
   export type DomainCreateWithoutCommunityInsightsInput = {
@@ -41829,6 +49501,10 @@ export namespace Prisma {
     intentClassificationResults?: IntentClassificationResultCreateNestedManyWithoutDomainInput
     generatedIntentPhrases?: GeneratedIntentPhraseCreateNestedManyWithoutDomainInput
     relevanceScoreResults?: RelevanceScoreResultCreateNestedManyWithoutDomainInput
+    analysisReports?: AnalysisReportCreateNestedManyWithoutDomainInput
+    modelPerformances?: ModelPerformanceCreateNestedManyWithoutDomainInput
+    competitorTrackings?: CompetitorTrackingCreateNestedManyWithoutDomainInput
+    performanceInsights?: PerformanceInsightCreateNestedManyWithoutDomainInput
   }
 
   export type DomainUncheckedCreateWithoutCommunityInsightsInput = {
@@ -41861,6 +49537,10 @@ export namespace Prisma {
     intentClassificationResults?: IntentClassificationResultUncheckedCreateNestedManyWithoutDomainInput
     generatedIntentPhrases?: GeneratedIntentPhraseUncheckedCreateNestedManyWithoutDomainInput
     relevanceScoreResults?: RelevanceScoreResultUncheckedCreateNestedManyWithoutDomainInput
+    analysisReports?: AnalysisReportUncheckedCreateNestedManyWithoutDomainInput
+    modelPerformances?: ModelPerformanceUncheckedCreateNestedManyWithoutDomainInput
+    competitorTrackings?: CompetitorTrackingUncheckedCreateNestedManyWithoutDomainInput
+    performanceInsights?: PerformanceInsightUncheckedCreateNestedManyWithoutDomainInput
   }
 
   export type DomainCreateOrConnectWithoutCommunityInsightsInput = {
@@ -41950,6 +49630,10 @@ export namespace Prisma {
     intentClassificationResults?: IntentClassificationResultUpdateManyWithoutDomainNestedInput
     generatedIntentPhrases?: GeneratedIntentPhraseUpdateManyWithoutDomainNestedInput
     relevanceScoreResults?: RelevanceScoreResultUpdateManyWithoutDomainNestedInput
+    analysisReports?: AnalysisReportUpdateManyWithoutDomainNestedInput
+    modelPerformances?: ModelPerformanceUpdateManyWithoutDomainNestedInput
+    competitorTrackings?: CompetitorTrackingUpdateManyWithoutDomainNestedInput
+    performanceInsights?: PerformanceInsightUpdateManyWithoutDomainNestedInput
   }
 
   export type DomainUncheckedUpdateWithoutCommunityInsightsInput = {
@@ -41982,6 +49666,10 @@ export namespace Prisma {
     intentClassificationResults?: IntentClassificationResultUncheckedUpdateManyWithoutDomainNestedInput
     generatedIntentPhrases?: GeneratedIntentPhraseUncheckedUpdateManyWithoutDomainNestedInput
     relevanceScoreResults?: RelevanceScoreResultUncheckedUpdateManyWithoutDomainNestedInput
+    analysisReports?: AnalysisReportUncheckedUpdateManyWithoutDomainNestedInput
+    modelPerformances?: ModelPerformanceUncheckedUpdateManyWithoutDomainNestedInput
+    competitorTrackings?: CompetitorTrackingUncheckedUpdateManyWithoutDomainNestedInput
+    performanceInsights?: PerformanceInsightUncheckedUpdateManyWithoutDomainNestedInput
   }
 
   export type KeywordUpsertWithoutCommunityInsightsInput = {
@@ -42061,6 +49749,10 @@ export namespace Prisma {
     intentClassificationResults?: IntentClassificationResultCreateNestedManyWithoutDomainInput
     generatedIntentPhrases?: GeneratedIntentPhraseCreateNestedManyWithoutDomainInput
     relevanceScoreResults?: RelevanceScoreResultCreateNestedManyWithoutDomainInput
+    analysisReports?: AnalysisReportCreateNestedManyWithoutDomainInput
+    modelPerformances?: ModelPerformanceCreateNestedManyWithoutDomainInput
+    competitorTrackings?: CompetitorTrackingCreateNestedManyWithoutDomainInput
+    performanceInsights?: PerformanceInsightCreateNestedManyWithoutDomainInput
   }
 
   export type DomainUncheckedCreateWithoutSearchPatternsInput = {
@@ -42093,6 +49785,10 @@ export namespace Prisma {
     intentClassificationResults?: IntentClassificationResultUncheckedCreateNestedManyWithoutDomainInput
     generatedIntentPhrases?: GeneratedIntentPhraseUncheckedCreateNestedManyWithoutDomainInput
     relevanceScoreResults?: RelevanceScoreResultUncheckedCreateNestedManyWithoutDomainInput
+    analysisReports?: AnalysisReportUncheckedCreateNestedManyWithoutDomainInput
+    modelPerformances?: ModelPerformanceUncheckedCreateNestedManyWithoutDomainInput
+    competitorTrackings?: CompetitorTrackingUncheckedCreateNestedManyWithoutDomainInput
+    performanceInsights?: PerformanceInsightUncheckedCreateNestedManyWithoutDomainInput
   }
 
   export type DomainCreateOrConnectWithoutSearchPatternsInput = {
@@ -42182,6 +49878,10 @@ export namespace Prisma {
     intentClassificationResults?: IntentClassificationResultUpdateManyWithoutDomainNestedInput
     generatedIntentPhrases?: GeneratedIntentPhraseUpdateManyWithoutDomainNestedInput
     relevanceScoreResults?: RelevanceScoreResultUpdateManyWithoutDomainNestedInput
+    analysisReports?: AnalysisReportUpdateManyWithoutDomainNestedInput
+    modelPerformances?: ModelPerformanceUpdateManyWithoutDomainNestedInput
+    competitorTrackings?: CompetitorTrackingUpdateManyWithoutDomainNestedInput
+    performanceInsights?: PerformanceInsightUpdateManyWithoutDomainNestedInput
   }
 
   export type DomainUncheckedUpdateWithoutSearchPatternsInput = {
@@ -42214,6 +49914,10 @@ export namespace Prisma {
     intentClassificationResults?: IntentClassificationResultUncheckedUpdateManyWithoutDomainNestedInput
     generatedIntentPhrases?: GeneratedIntentPhraseUncheckedUpdateManyWithoutDomainNestedInput
     relevanceScoreResults?: RelevanceScoreResultUncheckedUpdateManyWithoutDomainNestedInput
+    analysisReports?: AnalysisReportUncheckedUpdateManyWithoutDomainNestedInput
+    modelPerformances?: ModelPerformanceUncheckedUpdateManyWithoutDomainNestedInput
+    competitorTrackings?: CompetitorTrackingUncheckedUpdateManyWithoutDomainNestedInput
+    performanceInsights?: PerformanceInsightUncheckedUpdateManyWithoutDomainNestedInput
   }
 
   export type KeywordUpsertWithoutSearchPatternsInput = {
@@ -42441,6 +50145,10 @@ export namespace Prisma {
     intentClassificationResults?: IntentClassificationResultCreateNestedManyWithoutDomainInput
     generatedIntentPhrases?: GeneratedIntentPhraseCreateNestedManyWithoutDomainInput
     relevanceScoreResults?: RelevanceScoreResultCreateNestedManyWithoutDomainInput
+    analysisReports?: AnalysisReportCreateNestedManyWithoutDomainInput
+    modelPerformances?: ModelPerformanceCreateNestedManyWithoutDomainInput
+    competitorTrackings?: CompetitorTrackingCreateNestedManyWithoutDomainInput
+    performanceInsights?: PerformanceInsightCreateNestedManyWithoutDomainInput
   }
 
   export type DomainUncheckedCreateWithoutIntentPhraseGenerationsInput = {
@@ -42473,6 +50181,10 @@ export namespace Prisma {
     intentClassificationResults?: IntentClassificationResultUncheckedCreateNestedManyWithoutDomainInput
     generatedIntentPhrases?: GeneratedIntentPhraseUncheckedCreateNestedManyWithoutDomainInput
     relevanceScoreResults?: RelevanceScoreResultUncheckedCreateNestedManyWithoutDomainInput
+    analysisReports?: AnalysisReportUncheckedCreateNestedManyWithoutDomainInput
+    modelPerformances?: ModelPerformanceUncheckedCreateNestedManyWithoutDomainInput
+    competitorTrackings?: CompetitorTrackingUncheckedCreateNestedManyWithoutDomainInput
+    performanceInsights?: PerformanceInsightUncheckedCreateNestedManyWithoutDomainInput
   }
 
   export type DomainCreateOrConnectWithoutIntentPhraseGenerationsInput = {
@@ -42520,6 +50232,10 @@ export namespace Prisma {
     intentClassificationResults?: IntentClassificationResultUpdateManyWithoutDomainNestedInput
     generatedIntentPhrases?: GeneratedIntentPhraseUpdateManyWithoutDomainNestedInput
     relevanceScoreResults?: RelevanceScoreResultUpdateManyWithoutDomainNestedInput
+    analysisReports?: AnalysisReportUpdateManyWithoutDomainNestedInput
+    modelPerformances?: ModelPerformanceUpdateManyWithoutDomainNestedInput
+    competitorTrackings?: CompetitorTrackingUpdateManyWithoutDomainNestedInput
+    performanceInsights?: PerformanceInsightUpdateManyWithoutDomainNestedInput
   }
 
   export type DomainUncheckedUpdateWithoutIntentPhraseGenerationsInput = {
@@ -42552,6 +50268,10 @@ export namespace Prisma {
     intentClassificationResults?: IntentClassificationResultUncheckedUpdateManyWithoutDomainNestedInput
     generatedIntentPhrases?: GeneratedIntentPhraseUncheckedUpdateManyWithoutDomainNestedInput
     relevanceScoreResults?: RelevanceScoreResultUncheckedUpdateManyWithoutDomainNestedInput
+    analysisReports?: AnalysisReportUncheckedUpdateManyWithoutDomainNestedInput
+    modelPerformances?: ModelPerformanceUncheckedUpdateManyWithoutDomainNestedInput
+    competitorTrackings?: CompetitorTrackingUncheckedUpdateManyWithoutDomainNestedInput
+    performanceInsights?: PerformanceInsightUncheckedUpdateManyWithoutDomainNestedInput
   }
 
   export type DomainCreateWithoutCommunityMiningResultsInput = {
@@ -42583,6 +50303,10 @@ export namespace Prisma {
     intentClassificationResults?: IntentClassificationResultCreateNestedManyWithoutDomainInput
     generatedIntentPhrases?: GeneratedIntentPhraseCreateNestedManyWithoutDomainInput
     relevanceScoreResults?: RelevanceScoreResultCreateNestedManyWithoutDomainInput
+    analysisReports?: AnalysisReportCreateNestedManyWithoutDomainInput
+    modelPerformances?: ModelPerformanceCreateNestedManyWithoutDomainInput
+    competitorTrackings?: CompetitorTrackingCreateNestedManyWithoutDomainInput
+    performanceInsights?: PerformanceInsightCreateNestedManyWithoutDomainInput
   }
 
   export type DomainUncheckedCreateWithoutCommunityMiningResultsInput = {
@@ -42615,6 +50339,10 @@ export namespace Prisma {
     intentClassificationResults?: IntentClassificationResultUncheckedCreateNestedManyWithoutDomainInput
     generatedIntentPhrases?: GeneratedIntentPhraseUncheckedCreateNestedManyWithoutDomainInput
     relevanceScoreResults?: RelevanceScoreResultUncheckedCreateNestedManyWithoutDomainInput
+    analysisReports?: AnalysisReportUncheckedCreateNestedManyWithoutDomainInput
+    modelPerformances?: ModelPerformanceUncheckedCreateNestedManyWithoutDomainInput
+    competitorTrackings?: CompetitorTrackingUncheckedCreateNestedManyWithoutDomainInput
+    performanceInsights?: PerformanceInsightUncheckedCreateNestedManyWithoutDomainInput
   }
 
   export type DomainCreateOrConnectWithoutCommunityMiningResultsInput = {
@@ -42704,6 +50432,10 @@ export namespace Prisma {
     intentClassificationResults?: IntentClassificationResultUpdateManyWithoutDomainNestedInput
     generatedIntentPhrases?: GeneratedIntentPhraseUpdateManyWithoutDomainNestedInput
     relevanceScoreResults?: RelevanceScoreResultUpdateManyWithoutDomainNestedInput
+    analysisReports?: AnalysisReportUpdateManyWithoutDomainNestedInput
+    modelPerformances?: ModelPerformanceUpdateManyWithoutDomainNestedInput
+    competitorTrackings?: CompetitorTrackingUpdateManyWithoutDomainNestedInput
+    performanceInsights?: PerformanceInsightUpdateManyWithoutDomainNestedInput
   }
 
   export type DomainUncheckedUpdateWithoutCommunityMiningResultsInput = {
@@ -42736,6 +50468,10 @@ export namespace Prisma {
     intentClassificationResults?: IntentClassificationResultUncheckedUpdateManyWithoutDomainNestedInput
     generatedIntentPhrases?: GeneratedIntentPhraseUncheckedUpdateManyWithoutDomainNestedInput
     relevanceScoreResults?: RelevanceScoreResultUncheckedUpdateManyWithoutDomainNestedInput
+    analysisReports?: AnalysisReportUncheckedUpdateManyWithoutDomainNestedInput
+    modelPerformances?: ModelPerformanceUncheckedUpdateManyWithoutDomainNestedInput
+    competitorTrackings?: CompetitorTrackingUncheckedUpdateManyWithoutDomainNestedInput
+    performanceInsights?: PerformanceInsightUncheckedUpdateManyWithoutDomainNestedInput
   }
 
   export type KeywordUpsertWithoutCommunityMiningResultsInput = {
@@ -42815,6 +50551,10 @@ export namespace Prisma {
     intentClassificationResults?: IntentClassificationResultCreateNestedManyWithoutDomainInput
     generatedIntentPhrases?: GeneratedIntentPhraseCreateNestedManyWithoutDomainInput
     relevanceScoreResults?: RelevanceScoreResultCreateNestedManyWithoutDomainInput
+    analysisReports?: AnalysisReportCreateNestedManyWithoutDomainInput
+    modelPerformances?: ModelPerformanceCreateNestedManyWithoutDomainInput
+    competitorTrackings?: CompetitorTrackingCreateNestedManyWithoutDomainInput
+    performanceInsights?: PerformanceInsightCreateNestedManyWithoutDomainInput
   }
 
   export type DomainUncheckedCreateWithoutSearchPatternResultsInput = {
@@ -42847,6 +50587,10 @@ export namespace Prisma {
     intentClassificationResults?: IntentClassificationResultUncheckedCreateNestedManyWithoutDomainInput
     generatedIntentPhrases?: GeneratedIntentPhraseUncheckedCreateNestedManyWithoutDomainInput
     relevanceScoreResults?: RelevanceScoreResultUncheckedCreateNestedManyWithoutDomainInput
+    analysisReports?: AnalysisReportUncheckedCreateNestedManyWithoutDomainInput
+    modelPerformances?: ModelPerformanceUncheckedCreateNestedManyWithoutDomainInput
+    competitorTrackings?: CompetitorTrackingUncheckedCreateNestedManyWithoutDomainInput
+    performanceInsights?: PerformanceInsightUncheckedCreateNestedManyWithoutDomainInput
   }
 
   export type DomainCreateOrConnectWithoutSearchPatternResultsInput = {
@@ -42936,6 +50680,10 @@ export namespace Prisma {
     intentClassificationResults?: IntentClassificationResultUpdateManyWithoutDomainNestedInput
     generatedIntentPhrases?: GeneratedIntentPhraseUpdateManyWithoutDomainNestedInput
     relevanceScoreResults?: RelevanceScoreResultUpdateManyWithoutDomainNestedInput
+    analysisReports?: AnalysisReportUpdateManyWithoutDomainNestedInput
+    modelPerformances?: ModelPerformanceUpdateManyWithoutDomainNestedInput
+    competitorTrackings?: CompetitorTrackingUpdateManyWithoutDomainNestedInput
+    performanceInsights?: PerformanceInsightUpdateManyWithoutDomainNestedInput
   }
 
   export type DomainUncheckedUpdateWithoutSearchPatternResultsInput = {
@@ -42968,6 +50716,10 @@ export namespace Prisma {
     intentClassificationResults?: IntentClassificationResultUncheckedUpdateManyWithoutDomainNestedInput
     generatedIntentPhrases?: GeneratedIntentPhraseUncheckedUpdateManyWithoutDomainNestedInput
     relevanceScoreResults?: RelevanceScoreResultUncheckedUpdateManyWithoutDomainNestedInput
+    analysisReports?: AnalysisReportUncheckedUpdateManyWithoutDomainNestedInput
+    modelPerformances?: ModelPerformanceUncheckedUpdateManyWithoutDomainNestedInput
+    competitorTrackings?: CompetitorTrackingUncheckedUpdateManyWithoutDomainNestedInput
+    performanceInsights?: PerformanceInsightUncheckedUpdateManyWithoutDomainNestedInput
   }
 
   export type KeywordUpsertWithoutSearchPatternResultsInput = {
@@ -43047,6 +50799,10 @@ export namespace Prisma {
     searchPatternResults?: SearchPatternResultCreateNestedManyWithoutDomainInput
     generatedIntentPhrases?: GeneratedIntentPhraseCreateNestedManyWithoutDomainInput
     relevanceScoreResults?: RelevanceScoreResultCreateNestedManyWithoutDomainInput
+    analysisReports?: AnalysisReportCreateNestedManyWithoutDomainInput
+    modelPerformances?: ModelPerformanceCreateNestedManyWithoutDomainInput
+    competitorTrackings?: CompetitorTrackingCreateNestedManyWithoutDomainInput
+    performanceInsights?: PerformanceInsightCreateNestedManyWithoutDomainInput
   }
 
   export type DomainUncheckedCreateWithoutIntentClassificationResultsInput = {
@@ -43079,6 +50835,10 @@ export namespace Prisma {
     searchPatternResults?: SearchPatternResultUncheckedCreateNestedManyWithoutDomainInput
     generatedIntentPhrases?: GeneratedIntentPhraseUncheckedCreateNestedManyWithoutDomainInput
     relevanceScoreResults?: RelevanceScoreResultUncheckedCreateNestedManyWithoutDomainInput
+    analysisReports?: AnalysisReportUncheckedCreateNestedManyWithoutDomainInput
+    modelPerformances?: ModelPerformanceUncheckedCreateNestedManyWithoutDomainInput
+    competitorTrackings?: CompetitorTrackingUncheckedCreateNestedManyWithoutDomainInput
+    performanceInsights?: PerformanceInsightUncheckedCreateNestedManyWithoutDomainInput
   }
 
   export type DomainCreateOrConnectWithoutIntentClassificationResultsInput = {
@@ -43168,6 +50928,10 @@ export namespace Prisma {
     searchPatternResults?: SearchPatternResultUpdateManyWithoutDomainNestedInput
     generatedIntentPhrases?: GeneratedIntentPhraseUpdateManyWithoutDomainNestedInput
     relevanceScoreResults?: RelevanceScoreResultUpdateManyWithoutDomainNestedInput
+    analysisReports?: AnalysisReportUpdateManyWithoutDomainNestedInput
+    modelPerformances?: ModelPerformanceUpdateManyWithoutDomainNestedInput
+    competitorTrackings?: CompetitorTrackingUpdateManyWithoutDomainNestedInput
+    performanceInsights?: PerformanceInsightUpdateManyWithoutDomainNestedInput
   }
 
   export type DomainUncheckedUpdateWithoutIntentClassificationResultsInput = {
@@ -43200,6 +50964,10 @@ export namespace Prisma {
     searchPatternResults?: SearchPatternResultUncheckedUpdateManyWithoutDomainNestedInput
     generatedIntentPhrases?: GeneratedIntentPhraseUncheckedUpdateManyWithoutDomainNestedInput
     relevanceScoreResults?: RelevanceScoreResultUncheckedUpdateManyWithoutDomainNestedInput
+    analysisReports?: AnalysisReportUncheckedUpdateManyWithoutDomainNestedInput
+    modelPerformances?: ModelPerformanceUncheckedUpdateManyWithoutDomainNestedInput
+    competitorTrackings?: CompetitorTrackingUncheckedUpdateManyWithoutDomainNestedInput
+    performanceInsights?: PerformanceInsightUncheckedUpdateManyWithoutDomainNestedInput
   }
 
   export type KeywordUpsertWithoutIntentClassificationResultsInput = {
@@ -43279,6 +51047,10 @@ export namespace Prisma {
     searchPatternResults?: SearchPatternResultCreateNestedManyWithoutDomainInput
     intentClassificationResults?: IntentClassificationResultCreateNestedManyWithoutDomainInput
     relevanceScoreResults?: RelevanceScoreResultCreateNestedManyWithoutDomainInput
+    analysisReports?: AnalysisReportCreateNestedManyWithoutDomainInput
+    modelPerformances?: ModelPerformanceCreateNestedManyWithoutDomainInput
+    competitorTrackings?: CompetitorTrackingCreateNestedManyWithoutDomainInput
+    performanceInsights?: PerformanceInsightCreateNestedManyWithoutDomainInput
   }
 
   export type DomainUncheckedCreateWithoutGeneratedIntentPhrasesInput = {
@@ -43311,6 +51083,10 @@ export namespace Prisma {
     searchPatternResults?: SearchPatternResultUncheckedCreateNestedManyWithoutDomainInput
     intentClassificationResults?: IntentClassificationResultUncheckedCreateNestedManyWithoutDomainInput
     relevanceScoreResults?: RelevanceScoreResultUncheckedCreateNestedManyWithoutDomainInput
+    analysisReports?: AnalysisReportUncheckedCreateNestedManyWithoutDomainInput
+    modelPerformances?: ModelPerformanceUncheckedCreateNestedManyWithoutDomainInput
+    competitorTrackings?: CompetitorTrackingUncheckedCreateNestedManyWithoutDomainInput
+    performanceInsights?: PerformanceInsightUncheckedCreateNestedManyWithoutDomainInput
   }
 
   export type DomainCreateOrConnectWithoutGeneratedIntentPhrasesInput = {
@@ -43399,6 +51175,12 @@ export namespace Prisma {
     accuracy: number
     sentiment: number
     overall: number
+    domainRank?: number | null
+    foundDomains?: NullableJsonNullValueInput | InputJsonValue
+    confidence?: number | null
+    sources?: NullableJsonNullValueInput | InputJsonValue
+    competitorUrls?: NullableJsonNullValueInput | InputJsonValue
+    competitorMatchScore?: number | null
     createdAt?: Date | string
   }
 
@@ -43413,6 +51195,12 @@ export namespace Prisma {
     accuracy: number
     sentiment: number
     overall: number
+    domainRank?: number | null
+    foundDomains?: NullableJsonNullValueInput | InputJsonValue
+    confidence?: number | null
+    sources?: NullableJsonNullValueInput | InputJsonValue
+    competitorUrls?: NullableJsonNullValueInput | InputJsonValue
+    competitorMatchScore?: number | null
     createdAt?: Date | string
   }
 
@@ -43466,6 +51254,10 @@ export namespace Prisma {
     searchPatternResults?: SearchPatternResultUpdateManyWithoutDomainNestedInput
     intentClassificationResults?: IntentClassificationResultUpdateManyWithoutDomainNestedInput
     relevanceScoreResults?: RelevanceScoreResultUpdateManyWithoutDomainNestedInput
+    analysisReports?: AnalysisReportUpdateManyWithoutDomainNestedInput
+    modelPerformances?: ModelPerformanceUpdateManyWithoutDomainNestedInput
+    competitorTrackings?: CompetitorTrackingUpdateManyWithoutDomainNestedInput
+    performanceInsights?: PerformanceInsightUpdateManyWithoutDomainNestedInput
   }
 
   export type DomainUncheckedUpdateWithoutGeneratedIntentPhrasesInput = {
@@ -43498,6 +51290,10 @@ export namespace Prisma {
     searchPatternResults?: SearchPatternResultUncheckedUpdateManyWithoutDomainNestedInput
     intentClassificationResults?: IntentClassificationResultUncheckedUpdateManyWithoutDomainNestedInput
     relevanceScoreResults?: RelevanceScoreResultUncheckedUpdateManyWithoutDomainNestedInput
+    analysisReports?: AnalysisReportUncheckedUpdateManyWithoutDomainNestedInput
+    modelPerformances?: ModelPerformanceUncheckedUpdateManyWithoutDomainNestedInput
+    competitorTrackings?: CompetitorTrackingUncheckedUpdateManyWithoutDomainNestedInput
+    performanceInsights?: PerformanceInsightUncheckedUpdateManyWithoutDomainNestedInput
   }
 
   export type KeywordUpsertWithoutGeneratedIntentPhrasesInput = {
@@ -43595,6 +51391,12 @@ export namespace Prisma {
     accuracy?: IntFilter<"AIQueryResult"> | number
     sentiment?: IntFilter<"AIQueryResult"> | number
     overall?: FloatFilter<"AIQueryResult"> | number
+    domainRank?: IntNullableFilter<"AIQueryResult"> | number | null
+    foundDomains?: JsonNullableFilter<"AIQueryResult">
+    confidence?: FloatNullableFilter<"AIQueryResult"> | number | null
+    sources?: JsonNullableFilter<"AIQueryResult">
+    competitorUrls?: JsonNullableFilter<"AIQueryResult">
+    competitorMatchScore?: FloatNullableFilter<"AIQueryResult"> | number | null
     createdAt?: DateTimeFilter<"AIQueryResult"> | Date | string
   }
 
@@ -43627,6 +51429,10 @@ export namespace Prisma {
     searchPatternResults?: SearchPatternResultCreateNestedManyWithoutDomainInput
     intentClassificationResults?: IntentClassificationResultCreateNestedManyWithoutDomainInput
     generatedIntentPhrases?: GeneratedIntentPhraseCreateNestedManyWithoutDomainInput
+    analysisReports?: AnalysisReportCreateNestedManyWithoutDomainInput
+    modelPerformances?: ModelPerformanceCreateNestedManyWithoutDomainInput
+    competitorTrackings?: CompetitorTrackingCreateNestedManyWithoutDomainInput
+    performanceInsights?: PerformanceInsightCreateNestedManyWithoutDomainInput
   }
 
   export type DomainUncheckedCreateWithoutRelevanceScoreResultsInput = {
@@ -43659,6 +51465,10 @@ export namespace Prisma {
     searchPatternResults?: SearchPatternResultUncheckedCreateNestedManyWithoutDomainInput
     intentClassificationResults?: IntentClassificationResultUncheckedCreateNestedManyWithoutDomainInput
     generatedIntentPhrases?: GeneratedIntentPhraseUncheckedCreateNestedManyWithoutDomainInput
+    analysisReports?: AnalysisReportUncheckedCreateNestedManyWithoutDomainInput
+    modelPerformances?: ModelPerformanceUncheckedCreateNestedManyWithoutDomainInput
+    competitorTrackings?: CompetitorTrackingUncheckedCreateNestedManyWithoutDomainInput
+    performanceInsights?: PerformanceInsightUncheckedCreateNestedManyWithoutDomainInput
   }
 
   export type DomainCreateOrConnectWithoutRelevanceScoreResultsInput = {
@@ -43748,6 +51558,10 @@ export namespace Prisma {
     searchPatternResults?: SearchPatternResultUpdateManyWithoutDomainNestedInput
     intentClassificationResults?: IntentClassificationResultUpdateManyWithoutDomainNestedInput
     generatedIntentPhrases?: GeneratedIntentPhraseUpdateManyWithoutDomainNestedInput
+    analysisReports?: AnalysisReportUpdateManyWithoutDomainNestedInput
+    modelPerformances?: ModelPerformanceUpdateManyWithoutDomainNestedInput
+    competitorTrackings?: CompetitorTrackingUpdateManyWithoutDomainNestedInput
+    performanceInsights?: PerformanceInsightUpdateManyWithoutDomainNestedInput
   }
 
   export type DomainUncheckedUpdateWithoutRelevanceScoreResultsInput = {
@@ -43780,6 +51594,10 @@ export namespace Prisma {
     searchPatternResults?: SearchPatternResultUncheckedUpdateManyWithoutDomainNestedInput
     intentClassificationResults?: IntentClassificationResultUncheckedUpdateManyWithoutDomainNestedInput
     generatedIntentPhrases?: GeneratedIntentPhraseUncheckedUpdateManyWithoutDomainNestedInput
+    analysisReports?: AnalysisReportUncheckedUpdateManyWithoutDomainNestedInput
+    modelPerformances?: ModelPerformanceUncheckedUpdateManyWithoutDomainNestedInput
+    competitorTrackings?: CompetitorTrackingUncheckedUpdateManyWithoutDomainNestedInput
+    performanceInsights?: PerformanceInsightUncheckedUpdateManyWithoutDomainNestedInput
   }
 
   export type GeneratedIntentPhraseUpsertWithoutRelevanceScoreResultsInput = {
@@ -43873,6 +51691,10 @@ export namespace Prisma {
     intentClassificationResults?: IntentClassificationResultUpdateManyWithoutDomainNestedInput
     generatedIntentPhrases?: GeneratedIntentPhraseUpdateManyWithoutDomainNestedInput
     relevanceScoreResults?: RelevanceScoreResultUpdateManyWithoutDomainNestedInput
+    analysisReports?: AnalysisReportUpdateManyWithoutDomainNestedInput
+    modelPerformances?: ModelPerformanceUpdateManyWithoutDomainNestedInput
+    competitorTrackings?: CompetitorTrackingUpdateManyWithoutDomainNestedInput
+    performanceInsights?: PerformanceInsightUpdateManyWithoutDomainNestedInput
   }
 
   export type DomainUncheckedUpdateWithoutUserInput = {
@@ -43905,6 +51727,10 @@ export namespace Prisma {
     intentClassificationResults?: IntentClassificationResultUncheckedUpdateManyWithoutDomainNestedInput
     generatedIntentPhrases?: GeneratedIntentPhraseUncheckedUpdateManyWithoutDomainNestedInput
     relevanceScoreResults?: RelevanceScoreResultUncheckedUpdateManyWithoutDomainNestedInput
+    analysisReports?: AnalysisReportUncheckedUpdateManyWithoutDomainNestedInput
+    modelPerformances?: ModelPerformanceUncheckedUpdateManyWithoutDomainNestedInput
+    competitorTrackings?: CompetitorTrackingUncheckedUpdateManyWithoutDomainNestedInput
+    performanceInsights?: PerformanceInsightUncheckedUpdateManyWithoutDomainNestedInput
   }
 
   export type DomainUncheckedUpdateManyWithoutUserInput = {
@@ -44121,6 +51947,61 @@ export namespace Prisma {
     factors?: NullableJsonNullValueInput | InputJsonValue
     tokenUsage?: number | null
     createdAt?: Date | string
+  }
+
+  export type AnalysisReportCreateManyDomainInput = {
+    id?: number
+    overallScore: number
+    scoreBreakdown: JsonNullValueInput | InputJsonValue
+    modelPerformance: JsonNullValueInput | InputJsonValue
+    competitorAnalysis: JsonNullValueInput | InputJsonValue
+    performanceInsights: JsonNullValueInput | InputJsonValue
+    recommendations: JsonNullValueInput | InputJsonValue
+    analysisMetadata: JsonNullValueInput | InputJsonValue
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type ModelPerformanceCreateManyDomainInput = {
+    id?: number
+    model: string
+    totalQueries: number
+    rankedQueries: number
+    avgScore: number
+    avgLatency: number
+    avgCost: number
+    presenceRate: number
+    relevanceScore: number
+    accuracyScore: number
+    sentimentScore: number
+    overallScore: number
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type CompetitorTrackingCreateManyDomainInput = {
+    id?: number
+    competitorDomain: string
+    frequency: number
+    threatLevel: string
+    marketShare: number
+    lastSeen: Date | string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type PerformanceInsightCreateManyDomainInput = {
+    id?: number
+    insightType: string
+    area: string
+    score?: number | null
+    description: string
+    potential?: string | null
+    action?: string | null
+    risk?: string | null
+    mitigation?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
   }
 
   export type CrawlResultUpdateWithoutDomainInput = {
@@ -44729,6 +52610,167 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
+  export type AnalysisReportUpdateWithoutDomainInput = {
+    overallScore?: FloatFieldUpdateOperationsInput | number
+    scoreBreakdown?: JsonNullValueInput | InputJsonValue
+    modelPerformance?: JsonNullValueInput | InputJsonValue
+    competitorAnalysis?: JsonNullValueInput | InputJsonValue
+    performanceInsights?: JsonNullValueInput | InputJsonValue
+    recommendations?: JsonNullValueInput | InputJsonValue
+    analysisMetadata?: JsonNullValueInput | InputJsonValue
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type AnalysisReportUncheckedUpdateWithoutDomainInput = {
+    id?: IntFieldUpdateOperationsInput | number
+    overallScore?: FloatFieldUpdateOperationsInput | number
+    scoreBreakdown?: JsonNullValueInput | InputJsonValue
+    modelPerformance?: JsonNullValueInput | InputJsonValue
+    competitorAnalysis?: JsonNullValueInput | InputJsonValue
+    performanceInsights?: JsonNullValueInput | InputJsonValue
+    recommendations?: JsonNullValueInput | InputJsonValue
+    analysisMetadata?: JsonNullValueInput | InputJsonValue
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type AnalysisReportUncheckedUpdateManyWithoutDomainInput = {
+    id?: IntFieldUpdateOperationsInput | number
+    overallScore?: FloatFieldUpdateOperationsInput | number
+    scoreBreakdown?: JsonNullValueInput | InputJsonValue
+    modelPerformance?: JsonNullValueInput | InputJsonValue
+    competitorAnalysis?: JsonNullValueInput | InputJsonValue
+    performanceInsights?: JsonNullValueInput | InputJsonValue
+    recommendations?: JsonNullValueInput | InputJsonValue
+    analysisMetadata?: JsonNullValueInput | InputJsonValue
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type ModelPerformanceUpdateWithoutDomainInput = {
+    model?: StringFieldUpdateOperationsInput | string
+    totalQueries?: IntFieldUpdateOperationsInput | number
+    rankedQueries?: IntFieldUpdateOperationsInput | number
+    avgScore?: FloatFieldUpdateOperationsInput | number
+    avgLatency?: FloatFieldUpdateOperationsInput | number
+    avgCost?: FloatFieldUpdateOperationsInput | number
+    presenceRate?: FloatFieldUpdateOperationsInput | number
+    relevanceScore?: FloatFieldUpdateOperationsInput | number
+    accuracyScore?: FloatFieldUpdateOperationsInput | number
+    sentimentScore?: FloatFieldUpdateOperationsInput | number
+    overallScore?: FloatFieldUpdateOperationsInput | number
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type ModelPerformanceUncheckedUpdateWithoutDomainInput = {
+    id?: IntFieldUpdateOperationsInput | number
+    model?: StringFieldUpdateOperationsInput | string
+    totalQueries?: IntFieldUpdateOperationsInput | number
+    rankedQueries?: IntFieldUpdateOperationsInput | number
+    avgScore?: FloatFieldUpdateOperationsInput | number
+    avgLatency?: FloatFieldUpdateOperationsInput | number
+    avgCost?: FloatFieldUpdateOperationsInput | number
+    presenceRate?: FloatFieldUpdateOperationsInput | number
+    relevanceScore?: FloatFieldUpdateOperationsInput | number
+    accuracyScore?: FloatFieldUpdateOperationsInput | number
+    sentimentScore?: FloatFieldUpdateOperationsInput | number
+    overallScore?: FloatFieldUpdateOperationsInput | number
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type ModelPerformanceUncheckedUpdateManyWithoutDomainInput = {
+    id?: IntFieldUpdateOperationsInput | number
+    model?: StringFieldUpdateOperationsInput | string
+    totalQueries?: IntFieldUpdateOperationsInput | number
+    rankedQueries?: IntFieldUpdateOperationsInput | number
+    avgScore?: FloatFieldUpdateOperationsInput | number
+    avgLatency?: FloatFieldUpdateOperationsInput | number
+    avgCost?: FloatFieldUpdateOperationsInput | number
+    presenceRate?: FloatFieldUpdateOperationsInput | number
+    relevanceScore?: FloatFieldUpdateOperationsInput | number
+    accuracyScore?: FloatFieldUpdateOperationsInput | number
+    sentimentScore?: FloatFieldUpdateOperationsInput | number
+    overallScore?: FloatFieldUpdateOperationsInput | number
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type CompetitorTrackingUpdateWithoutDomainInput = {
+    competitorDomain?: StringFieldUpdateOperationsInput | string
+    frequency?: IntFieldUpdateOperationsInput | number
+    threatLevel?: StringFieldUpdateOperationsInput | string
+    marketShare?: FloatFieldUpdateOperationsInput | number
+    lastSeen?: DateTimeFieldUpdateOperationsInput | Date | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type CompetitorTrackingUncheckedUpdateWithoutDomainInput = {
+    id?: IntFieldUpdateOperationsInput | number
+    competitorDomain?: StringFieldUpdateOperationsInput | string
+    frequency?: IntFieldUpdateOperationsInput | number
+    threatLevel?: StringFieldUpdateOperationsInput | string
+    marketShare?: FloatFieldUpdateOperationsInput | number
+    lastSeen?: DateTimeFieldUpdateOperationsInput | Date | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type CompetitorTrackingUncheckedUpdateManyWithoutDomainInput = {
+    id?: IntFieldUpdateOperationsInput | number
+    competitorDomain?: StringFieldUpdateOperationsInput | string
+    frequency?: IntFieldUpdateOperationsInput | number
+    threatLevel?: StringFieldUpdateOperationsInput | string
+    marketShare?: FloatFieldUpdateOperationsInput | number
+    lastSeen?: DateTimeFieldUpdateOperationsInput | Date | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type PerformanceInsightUpdateWithoutDomainInput = {
+    insightType?: StringFieldUpdateOperationsInput | string
+    area?: StringFieldUpdateOperationsInput | string
+    score?: NullableFloatFieldUpdateOperationsInput | number | null
+    description?: StringFieldUpdateOperationsInput | string
+    potential?: NullableStringFieldUpdateOperationsInput | string | null
+    action?: NullableStringFieldUpdateOperationsInput | string | null
+    risk?: NullableStringFieldUpdateOperationsInput | string | null
+    mitigation?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type PerformanceInsightUncheckedUpdateWithoutDomainInput = {
+    id?: IntFieldUpdateOperationsInput | number
+    insightType?: StringFieldUpdateOperationsInput | string
+    area?: StringFieldUpdateOperationsInput | string
+    score?: NullableFloatFieldUpdateOperationsInput | number | null
+    description?: StringFieldUpdateOperationsInput | string
+    potential?: NullableStringFieldUpdateOperationsInput | string | null
+    action?: NullableStringFieldUpdateOperationsInput | string | null
+    risk?: NullableStringFieldUpdateOperationsInput | string | null
+    mitigation?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type PerformanceInsightUncheckedUpdateManyWithoutDomainInput = {
+    id?: IntFieldUpdateOperationsInput | number
+    insightType?: StringFieldUpdateOperationsInput | string
+    area?: StringFieldUpdateOperationsInput | string
+    score?: NullableFloatFieldUpdateOperationsInput | number | null
+    description?: StringFieldUpdateOperationsInput | string
+    potential?: NullableStringFieldUpdateOperationsInput | string | null
+    action?: NullableStringFieldUpdateOperationsInput | string | null
+    risk?: NullableStringFieldUpdateOperationsInput | string | null
+    mitigation?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
   export type PhraseCreateManyKeywordInput = {
     id?: number
     text: string
@@ -45125,6 +53167,12 @@ export namespace Prisma {
     accuracy: number
     sentiment: number
     overall: number
+    domainRank?: number | null
+    foundDomains?: NullableJsonNullValueInput | InputJsonValue
+    confidence?: number | null
+    sources?: NullableJsonNullValueInput | InputJsonValue
+    competitorUrls?: NullableJsonNullValueInput | InputJsonValue
+    competitorMatchScore?: number | null
     createdAt?: Date | string
   }
 
@@ -45167,6 +53215,12 @@ export namespace Prisma {
     accuracy?: IntFieldUpdateOperationsInput | number
     sentiment?: IntFieldUpdateOperationsInput | number
     overall?: FloatFieldUpdateOperationsInput | number
+    domainRank?: NullableIntFieldUpdateOperationsInput | number | null
+    foundDomains?: NullableJsonNullValueInput | InputJsonValue
+    confidence?: NullableFloatFieldUpdateOperationsInput | number | null
+    sources?: NullableJsonNullValueInput | InputJsonValue
+    competitorUrls?: NullableJsonNullValueInput | InputJsonValue
+    competitorMatchScore?: NullableFloatFieldUpdateOperationsInput | number | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
@@ -45181,6 +53235,12 @@ export namespace Prisma {
     accuracy?: IntFieldUpdateOperationsInput | number
     sentiment?: IntFieldUpdateOperationsInput | number
     overall?: FloatFieldUpdateOperationsInput | number
+    domainRank?: NullableIntFieldUpdateOperationsInput | number | null
+    foundDomains?: NullableJsonNullValueInput | InputJsonValue
+    confidence?: NullableFloatFieldUpdateOperationsInput | number | null
+    sources?: NullableJsonNullValueInput | InputJsonValue
+    competitorUrls?: NullableJsonNullValueInput | InputJsonValue
+    competitorMatchScore?: NullableFloatFieldUpdateOperationsInput | number | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
@@ -45195,6 +53255,12 @@ export namespace Prisma {
     accuracy?: IntFieldUpdateOperationsInput | number
     sentiment?: IntFieldUpdateOperationsInput | number
     overall?: FloatFieldUpdateOperationsInput | number
+    domainRank?: NullableIntFieldUpdateOperationsInput | number | null
+    foundDomains?: NullableJsonNullValueInput | InputJsonValue
+    confidence?: NullableFloatFieldUpdateOperationsInput | number | null
+    sources?: NullableJsonNullValueInput | InputJsonValue
+    competitorUrls?: NullableJsonNullValueInput | InputJsonValue
+    competitorMatchScore?: NullableFloatFieldUpdateOperationsInput | number | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
