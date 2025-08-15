@@ -179,7 +179,7 @@ Return ONLY a JSON object with this exact structure:
 `;
 
     const completion = await openai.chat.completions.create({
-      model: 'gpt-4o-mini',
+      model: 'gpt-4o',
       messages: [{ role: 'user', content: analysisPrompt }],
       temperature: 0.3,
       max_tokens: 1000

@@ -339,7 +339,7 @@ Structure as valid JSON with this exact schema:
 Provide a comprehensive analysis that will be used to inform community research, content strategy, and search phrase generation.`;
 
       const completion = await openai.chat.completions.create({
-        model: 'gpt-4o-mini',
+        model: 'gpt-4o',
         messages: [{ role: 'user', content: semanticPrompt }],
         temperature: 0.3,
         max_tokens: 3000
@@ -1146,7 +1146,7 @@ Community Context: ${JSON.stringify(semanticContext.communityContext || [])}
     Return as JSON with: insights array, sentiment (positive/negative/neutral), frequency (1-100)`;
 
     const response = await openai.chat.completions.create({
-      model: 'gpt-4o-mini',
+      model: 'gpt-4o',
       messages: [{ role: 'user', content: prompt }],
       temperature: 0.7,
       max_tokens: 1000
@@ -1186,7 +1186,7 @@ Community Context: ${JSON.stringify(semanticContext.communityContext || [])}
     Return as JSON with: insights array, sentiment (positive/negative/neutral), frequency (1-100)`;
 
     const response = await openai.chat.completions.create({
-      model: 'gpt-4o-mini',
+      model: 'gpt-4o',
       messages: [{ role: 'user', content: prompt }],
       temperature: 0.7,
       max_tokens: 1000
@@ -1226,7 +1226,7 @@ Community Context: ${JSON.stringify(semanticContext.communityContext || [])}
     Return as JSON with: patterns array, volume (1-100), seasonality object, trends object`;
 
     const response = await openai.chat.completions.create({
-      model: 'gpt-4o-mini',
+      model: 'gpt-4o',
       messages: [{ role: 'user', content: prompt }],
       temperature: 0.7,
       max_tokens: 1000
@@ -1267,7 +1267,7 @@ Community Context: ${JSON.stringify(semanticContext.communityContext || [])}
     Return as JSON with: intent (string), confidence (1-100), patterns array`;
 
     const response = await openai.chat.completions.create({
-      model: 'gpt-4o-mini',
+      model: 'gpt-4o',
       messages: [{ role: 'user', content: prompt }],
       temperature: 0.7,
       max_tokens: 1000
@@ -1355,7 +1355,7 @@ Return ONLY a JSON array with this exact structure:
 - Phrases should align with brand voice and target audience insights`;
 
     const response = await openai.chat.completions.create({
-      model: 'gpt-4o-mini',
+      model: 'gpt-4o',
       messages: [{ role: 'user', content: prompt }],
       temperature: 0.8,
       max_tokens: 1000
@@ -1419,7 +1419,7 @@ ${this.domain.context || 'Business context not available'}
 Return ONLY the numeric score between 60-95.`;
 
     const response = await openai.chat.completions.create({
-      model: 'gpt-4o-mini',
+      model: 'gpt-4o',
       messages: [{ role: 'user', content: prompt }],
       temperature: 0.3,
       max_tokens: 50
@@ -1734,7 +1734,7 @@ Format as JSON with keys: name, overview, strengths, weaknesses, targetAudience,
 `;
 
         const completion = await openai.chat.completions.create({
-          model: 'gpt-4o-mini',
+          model: 'gpt-4o',
           messages: [{ role: 'user', content: researchPrompt }],
           temperature: 0.3,
           max_tokens: 1500

@@ -63,7 +63,7 @@ Format as JSON with keys: intent, confidence, reasoning
 `;
 
     const completion = await openai.chat.completions.create({
-      model: 'gpt-4o-mini',
+      model: 'gpt-4o',
       messages: [{ role: 'user', content: intentPrompt }],
       temperature: 0.3,
       max_tokens: 500
@@ -128,7 +128,7 @@ Format as JSON with keys: score, breakdown
 `;
 
     const completion = await openai.chat.completions.create({
-      model: 'gpt-4o-mini',
+      model: 'gpt-4o',
       messages: [{ role: 'user', content: relevancePrompt }],
       temperature: 0.3,
       max_tokens: 500
@@ -288,7 +288,7 @@ Format as JSON with keys: brandVoice, targetAudience, themes, contentStyle, comm
 `;
 
       const completion = await openai.chat.completions.create({
-        model: 'gpt-4o-mini',
+        model: 'gpt-4o',
         messages: [{ role: 'user', content: semanticPrompt }],
         temperature: 0.3,
         max_tokens: 1500
@@ -362,7 +362,7 @@ Format as JSON with keys: sources, summary, communityInsights, targetAudienceAli
 `;
 
         const completion = await openai.chat.completions.create({
-          model: 'gpt-4o-mini',
+          model: 'gpt-4o',
           messages: [{ role: 'user', content: communityPrompt }],
           temperature: 0.3,
           max_tokens: 1000
@@ -473,7 +473,7 @@ Format as JSON with keys: competitors, analysis, insights
 `;
 
         const completion = await openai.chat.completions.create({
-          model: 'gpt-4o-mini',
+          model: 'gpt-4o',
           messages: [{ role: 'user', content: competitorPrompt }],
           temperature: 0.3,
           max_tokens: 1000
@@ -582,7 +582,7 @@ Format as JSON with keys: patterns, summary, communityDerivedPatterns, userQuest
 `;
 
         const completion = await openai.chat.completions.create({
-          model: 'gpt-4o-mini',
+          model: 'gpt-4o',
           messages: [{ role: 'user', content: patternPrompt }],
           temperature: 0.3,
           max_tokens: 1000
@@ -722,7 +722,7 @@ Format as JSON array of exactly 3 strings. Each phrase must be exactly 12-15 wor
 `;
 
         const completion = await openai.chat.completions.create({
-          model: 'gpt-4o-mini',
+          model: 'gpt-4o',
           messages: [{ role: 'user', content: phrasePrompt }],
           temperature: 0.7,
           max_tokens: 800
@@ -905,7 +905,7 @@ Format as JSON with keys: intent, confidence, reasoning
 `;
 
         const completion = await openai.chat.completions.create({
-          model: 'gpt-4o-mini',
+          model: 'gpt-4o',
           messages: [{ role: 'user', content: intentPrompt }],
           temperature: 0.3,
           max_tokens: 500
@@ -990,7 +990,7 @@ Format as JSON with keys: score, breakdown
 `;
 
         const completion = await openai.chat.completions.create({
-          model: 'gpt-4o-mini',
+          model: 'gpt-4o',
           messages: [{ role: 'user', content: relevancePrompt }],
           temperature: 0.3,
           max_tokens: 500
@@ -1249,7 +1249,7 @@ Format as JSON with keys: brandVoice, targetAudience, themes, contentStyle, comm
 `;
 
       const completion = await openai.chat.completions.create({
-        model: 'gpt-4o-mini',
+        model: 'gpt-4o',
         messages: [{ role: 'user', content: semanticPrompt }],
         temperature: 0.3,
         max_tokens: 1500
@@ -1344,7 +1344,7 @@ Format as JSON with keys: sources, summary, communityInsights, targetAudienceAli
 `;
 
         const completion = await openai.chat.completions.create({
-          model: 'gpt-4o-mini',
+          model: 'gpt-4o',
           messages: [{ role: 'user', content: communityPrompt }],
           temperature: 0.3,
           max_tokens: 1000
@@ -1458,7 +1458,7 @@ Format as JSON with keys: competitors, analysis, insights
 `;
 
         const completion = await openai.chat.completions.create({
-          model: 'gpt-4o-mini',
+          model: 'gpt-4o',
           messages: [{ role: 'user', content: competitorPrompt }],
           temperature: 0.3,
           max_tokens: 1000
@@ -1572,7 +1572,7 @@ Format as JSON with keys: patterns, summary, communityDerivedPatterns, userQuest
 `;
 
         const completion = await openai.chat.completions.create({
-          model: 'gpt-4o-mini',
+          model: 'gpt-4o',
           messages: [{ role: 'user', content: patternPrompt }],
           temperature: 0.3,
           max_tokens: 1000
@@ -1698,7 +1698,7 @@ Format as JSON array with objects containing: phrase, intent, intentConfidence, 
 `;
 
         const completion = await openai.chat.completions.create({
-          model: 'gpt-4o-mini',
+          model: 'gpt-4o',
           messages: [{ role: 'user', content: phrasePrompt }],
           temperature: 0.3,
           max_tokens: 1500

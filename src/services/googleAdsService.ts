@@ -20,7 +20,7 @@ export class GoogleAdsKeywordService {
   private client: GoogleAdsApi;
   private loginCustomerId: string;
   private refreshToken: string;
-  private openai: OpenAI;
+  private openai!: OpenAI;
 
   constructor(config: GoogleAdsConfig) {
     this.client = new GoogleAdsApi({
@@ -76,7 +76,7 @@ export class GoogleAdsKeywordService {
         }
 
       } catch (googleAdsError) {
-        console.warn('Google Ads API failed, falling back to AI generation:', googleAdsError.message);
+        console.warn('Google Ads API failed, falling back to AI generation:', googleAdsError instanceof Error ? googleAdsError.message : String(googleAdsError));
       }
 
       // Fallback to AI generation
@@ -184,7 +184,7 @@ Format as JSON array:
 ]`;
 
       const completion = await this.openai.chat.completions.create({
-        model: 'gpt-4o-mini',
+        model: 'gpt-4o',
         messages: [
           { 
             role: 'system', 
@@ -250,7 +250,7 @@ Provide analysis in JSON format:
 }`;
 
       const completion = await this.openai.chat.completions.create({
-        model: 'gpt-4o-mini',
+        model: 'gpt-4o',
         messages: [
           { role: 'system', content: 'You are a business analyst specializing in digital marketing and SEO.' },
           { role: 'user', content: prompt }

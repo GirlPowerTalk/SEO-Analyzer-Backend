@@ -125,7 +125,6 @@ router.get('/:domainId/step3', authenticateToken, async (req, res) => {
       where: { id: parseInt(domainId) },
       include: {
         keywords: {
-          where: { isSelected: true },
           include: {
             generatedIntentPhrases: {
               include: {
@@ -229,13 +228,11 @@ router.post('/:domainId/step3/generate', authenticateToken, async (req, res) => 
   };
 
   try {
-    // Get domain and selected keywords
+    // Get domain and keywords
     const domain = await prisma.domain.findUnique({
       where: { id: parseInt(domainId) },
       include: {
-        keywords: {
-          where: { isSelected: true }
-        }
+        keywords: true
       }
     });
 
@@ -245,9 +242,12 @@ router.post('/:domainId/step3/generate', authenticateToken, async (req, res) => 
       return;
     }
 
-    const selectedKeywords = domain.keywords;
-    if (selectedKeywords.length === 0) {
-      sendEvent('error', { error: 'No selected keywords found' });
+    // Use selected keywords if available, otherwise use all keywords
+    const selectedKeywords = domain.keywords.filter(kw => kw.isSelected);
+    const keywordsToProcess = selectedKeywords.length > 0 ? selectedKeywords : domain.keywords;
+    
+    if (keywordsToProcess.length === 0) {
+      sendEvent('error', { error: 'No keywords found' });
       res.end();
       return;
     }
@@ -265,7 +265,7 @@ router.post('/:domainId/step3/generate', authenticateToken, async (req, res) => 
 
     sendEvent('steps', generatingSteps);
 
-    const totalKeywords = selectedKeywords.length;
+    const totalKeywords = keywordsToProcess.length;
     let totalTokenUsage = 0;
 
     // Initialize data storage arrays
@@ -425,7 +425,7 @@ Ensure each insight is:
 `;
 
       const completion = await openai.chat.completions.create({
-        model: 'gpt-4o-mini',
+        model: 'gpt-4o',
         messages: [{ role: 'user', content: semanticPrompt }],
         temperature: 0.3,
         max_tokens: 1500
@@ -870,7 +870,7 @@ ${combinedCommunityData.slice(0, 20).map(item =>
 `;
 
       const completion = await openai.chat.completions.create({
-        model: 'gpt-4o-mini',
+        model: 'gpt-4o',
         messages: [{ role: 'user', content: communityAnalysisPrompt }],
         temperature: 0.3,
         max_tokens: 3000
@@ -1317,12 +1317,12 @@ Ensure analysis meets these criteria:
 Remember: This analysis should reveal the competitive landscape as experienced by real users, not as portrayed in marketing materials. Focus on authentic community perceptions and experiences to uncover actionable competitive intelligence.
 `;
 
-      const completion = await openai.chat.completions.create({
-        model: 'gpt-4o-mini',
-        messages: [{ role: 'user', content: competitorPrompt }],
-        temperature: 0.3,
-        max_tokens: 2000
-      });
+              const completion = await openai.chat.completions.create({
+          model: 'gpt-4o',
+          messages: [{ role: 'user', content: competitorPrompt }],
+          temperature: 0.3,
+          max_tokens: 2000
+        });
 
       const response = completion.choices[0]?.message?.content;
       if (response && response.trim()) {
@@ -1475,7 +1475,7 @@ Remember: This analysis should reveal the competitive landscape as experienced b
 
     // Process each keyword for search pattern analysis
     for (let i = 0; i < totalKeywords; i++) {
-      const keyword = selectedKeywords[i];
+      const keyword = keywordsToProcess[i];
       
       // Check if search pattern already exists for this keyword
       const existingSearchPattern = await prisma.searchPattern.findFirst({
@@ -1728,7 +1728,7 @@ Remember: This analysis should reveal not just what users search for, but WHY th
 `;
 
         const completion = await openai.chat.completions.create({
-          model: 'gpt-4o-mini',
+          model: 'gpt-4o',
           messages: [{ role: 'user', content: patternPrompt }],
           temperature: 0.3,
           max_tokens: 2000
@@ -1892,46 +1892,63 @@ Remember: This analysis should reveal not just what users search for, but WHY th
     const allPhrases: any[] = [];
     const phrasesToInsert: any[] = [];
 
+    // First, collect all existing phrases for all keywords
+    const allExistingPhrases = await prisma.generatedIntentPhrase.findMany({
+      where: { 
+        domainId: domain.id,
+        keywordId: { in: keywordsToProcess.map(kw => kw.id) }
+      },
+      include: {
+        keyword: true
+      }
+    });
+
+    // Send all existing phrases immediately
+    if (allExistingPhrases.length > 0) {
+      console.log(`Found ${allExistingPhrases.length} existing phrases, sending them to frontend...`);
+      
+      // Filter out phrases with null keywords and process valid ones
+      const validExistingPhrases = allExistingPhrases.filter(phrase => phrase.keyword !== null);
+      
+      validExistingPhrases.forEach((phrase) => {
+        const tempPhrase = {
+          ...phrase,
+          id: phrase.id.toString(),
+          parentKeyword: phrase.keyword!.term,
+          editable: true,
+          selected: false
+        };
+        allPhrases.push(tempPhrase);
+        
+        // Send existing phrase event
+        sendEvent('phrase-generated', {
+          id: phrase.id.toString(),
+          phrase: phrase.phrase,
+          intent: phrase.intent,
+          intentConfidence: phrase.intentConfidence,
+          relevanceScore: phrase.relevanceScore,
+          sources: phrase.sources,
+          trend: phrase.trend,
+          editable: true,
+          selected: false,
+          parentKeyword: phrase.keyword!.term,
+          keywordId: phrase.keywordId,
+          wordCount: phrase.phrase.trim().split(/\s+/).length
+        });
+      });
+      
+      // Add a small delay to ensure all existing phrases are processed
+      await new Promise(resolve => setTimeout(resolve, 500));
+    }
+
     for (let i = 0; i < totalKeywords; i++) {
-      const keyword = selectedKeywords[i];
+      const keyword = keywordsToProcess[i];
       
       // Check if phrases already exist for this keyword
-      const existingPhrases = await prisma.generatedIntentPhrase.findMany({
-        where: { 
-          domainId: domain.id,
-          keywordId: keyword.id
-        }
-      });
+      const existingPhrases = allExistingPhrases.filter(phrase => phrase.keywordId === keyword.id);
 
       if (existingPhrases.length > 0) {
-        console.log(`Phrases already exist for keyword "${keyword.term}", using existing data...`);
-        // Add existing phrases to the arrays
-        existingPhrases.forEach((phrase, phraseIndex) => {
-          const tempPhrase = {
-            ...phrase,
-            id: phrase.id.toString(),
-            parentKeyword: keyword.term,
-            editable: true,
-            selected: false
-          };
-          allPhrases.push(tempPhrase);
-          
-          // Send existing phrase event
-          sendEvent('phrase-generated', {
-            id: phrase.id.toString(),
-            phrase: phrase.phrase,
-            intent: phrase.intent,
-            intentConfidence: phrase.intentConfidence,
-            relevanceScore: phrase.relevanceScore,
-            sources: phrase.sources,
-            trend: phrase.trend,
-            editable: true,
-            selected: false,
-            parentKeyword: keyword.term,
-            keywordId: keyword.id,
-            wordCount: phrase.phrase.trim().split(/\s+/).length
-          });
-        });
+        console.log(`Phrases already exist for keyword "${keyword.term}", skipping generation...`);
         
         sendEvent('progress', { 
           phase: 'phrase_generation',
@@ -1989,12 +2006,33 @@ Real User Insights: ${keywordCommunityData ? keywordCommunityData.summary : 'Com
 Competitive Landscape: ${keywordCompetitorData ? 'Competitor analysis available' : 'No competitor data'}
 Search Behavior Patterns: ${keywordSearchPatterns ? keywordSearchPatterns.summary : 'No pattern data available'}
 
+## LOCATION HANDLING GUIDELINES
+**IMPORTANT**: Only include location when it naturally fits the search intent and user need. Do NOT force location into every phrase.
+
+**When to include location:**
+- User is actively seeking local services ("near me", "in [city]", "local")
+- Location is relevant to the service type (restaurants, contractors, events)
+- User is comparing options in a specific area
+- The business has a strong local presence
+
+**When NOT to include location:**
+- User is researching general information or concepts
+- User is comparing national/global brands
+- Location doesn't add value to the search intent
+- The service is primarily online or global
+
+**Natural location integration examples:**
+- ✅ "best [keyword] near me" (when seeking local services)
+- ✅ "[keyword] companies in [location]" (when location matters)
+- ❌ "how to [keyword] in [location]" (forced location)
+- ❌ "[keyword] guide [location]" (unnecessary location)
+
 ## QUALITY ASSURANCE PROTOCOL
 Each phrase must pass this checklist:
 ✅ Complete, grammatically correct sentence
 ✅ Natural conversational flow (not keyword-stuffed)
 ✅ Authentic user intent mapping
-✅ Local/geographic integration when relevant
+✅ Location only when naturally relevant
 ✅ Competitive gap identification
 ✅ Brand voice alignment
 ✅ Community insight integration
@@ -2005,7 +2043,7 @@ Create 3-5 search phrases that demonstrate:
 
 1. **Conversational Authenticity**: Phrases that sound like real user queries
 2. **Intent Clarity**: Each phrase clearly maps to one search intent
-3. **Geographic Relevance**: Natural location integration when applicable
+3. **Natural Location Use**: Include location only when it makes sense
 4. **Competitive Positioning**: Leverage gaps identified in competitor analysis
 5. **Community Alignment**: Incorporate real user pain points and questions
 6. **Brand Voice Consistency**: Match the professional tone of ${domain.url}
@@ -2024,7 +2062,7 @@ Return a JSON array with objects containing:
 
 ## STRATEGIC IMPLEMENTATION
 - Prioritize phrases that fill competitive gaps
-- Ensure geographic integration feels natural, not forced
+- Use location naturally, not forced
 - Balance informational and commercial intents
 - Include voice-search optimized patterns
 - Leverage community insights for authenticity
@@ -2033,7 +2071,7 @@ Generate phrases that would make ${domain.url} appear as the most relevant resul
 `;
 
         const completion = await openai.chat.completions.create({
-          model: 'gpt-4o-mini',
+          model: 'gpt-4o',
           messages: [{ role: 'user', content: phrasePrompt }],
           temperature: 0.3,
           max_tokens: 2500
@@ -2346,6 +2384,9 @@ Generate phrases that would make ${domain.url} appear as the most relevant resul
     // COMPLETION
     // ========================================
     console.log('Enhanced phrase generation completed successfully');
+    console.log(`Total phrases processed: ${allPhrases.length}`);
+    console.log(`Total keywords processed: ${totalKeywords}`);
+    
     sendEvent('progress', { 
       message: 'Enhanced phrase generation completed successfully',
       progress: 100
@@ -2354,7 +2395,8 @@ Generate phrases that would make ${domain.url} appear as the most relevant resul
     sendEvent('complete', {
       totalPhrases: allPhrases.length,
       totalKeywords: totalKeywords,
-      totalTokenUsage: totalTokenUsage
+      totalTokenUsage: totalTokenUsage,
+      message: `Successfully processed ${allPhrases.length} phrases for ${totalKeywords} keywords`
     });
 
     res.end();

@@ -402,7 +402,7 @@ router.get('/:domainId', authenticateToken, asyncHandler(async (req: Authenticat
       url: domain.url,
       context: domain.context,
       lastAnalyzed: domain.updatedAt,
-      industry: domain.industry || 'Technology',
+      industry: 'Technology', // Default industry since it's not in the schema
       description: domain.context || '',
       crawlResults: domain.crawlResults || [],
       keywords: domain.keywords || [],
@@ -745,7 +745,7 @@ router.post('/:domainId/report', authenticateToken, asyncHandler(async (req: Aut
     // Generate model performance data
     const generateModelPerformance = () => {
       const modelStats = {
-        'GPT-4o Mini': { avgConfidence: 85, responses: 0, topSource: 'Official Documentation' },
+        'GPT-4o': { avgConfidence: 85, responses: 0, topSource: 'Official Documentation' },
         'Claude 3': { avgConfidence: 82, responses: 0, topSource: 'Industry Reports' },
         'Gemini 1.5': { avgConfidence: 78, responses: 0, topSource: 'Community Discussions' }
       };
@@ -768,7 +768,7 @@ router.post('/:domainId/report', authenticateToken, asyncHandler(async (req: Aut
       // If no AI query results found, provide realistic mock data based on domain analysis
       if (totalResponses === 0) {
         const mockResponses = Math.max(domain.keywords.length * 2, 6); // At least 6 responses
-        modelStats['GPT-4o Mini'].responses = Math.floor(mockResponses * 0.4);
+        modelStats['GPT-4o'].responses = Math.floor(mockResponses * 0.4);
         modelStats['Claude 3'].responses = Math.floor(mockResponses * 0.35);
         modelStats['Gemini 1.5'].responses = Math.floor(mockResponses * 0.25);
       }

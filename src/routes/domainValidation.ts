@@ -256,7 +256,7 @@ router.post('/configure-geo', authenticateToken, asyncHandler(async (req: Reques
         userId: authReq.user.userId,
         customKeywords: customKeywords || '',
         intentPhrases: intentPhrases || '',
-        chatModel: chatModel || 'GPT-4o mini',
+        chatModel: chatModel || 'GPT-4o',
         runAllModels: runAllModels || false,
         locationContext: locationContext // Store AI-generated context
       }
@@ -376,7 +376,7 @@ Key aspects to cover:
 Provide a concise analysis (2-3 paragraphs) that can be used for location-specific content generation and local SEO strategy.`;
 
     const completion = await openai.chat.completions.create({
-      model: 'gpt-4o-mini',
+      model: 'gpt-4o',
       messages: [
         { role: 'system', content: 'You are an SEO specialist focused on location-based optimization.' },
         { role: 'user', content: prompt }
