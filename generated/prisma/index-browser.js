@@ -193,7 +193,72 @@ exports.Prisma.AIQueryResultScalarFieldEnum = {
   accuracy: 'accuracy',
   sentiment: 'sentiment',
   overall: 'overall',
+  domainRank: 'domainRank',
+  foundDomains: 'foundDomains',
+  confidence: 'confidence',
+  sources: 'sources',
+  competitorUrls: 'competitorUrls',
+  competitorMatchScore: 'competitorMatchScore',
   createdAt: 'createdAt'
+};
+
+exports.Prisma.AnalysisReportScalarFieldEnum = {
+  id: 'id',
+  domainId: 'domainId',
+  overallScore: 'overallScore',
+  scoreBreakdown: 'scoreBreakdown',
+  modelPerformance: 'modelPerformance',
+  competitorAnalysis: 'competitorAnalysis',
+  performanceInsights: 'performanceInsights',
+  recommendations: 'recommendations',
+  analysisMetadata: 'analysisMetadata',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.ModelPerformanceScalarFieldEnum = {
+  id: 'id',
+  domainId: 'domainId',
+  model: 'model',
+  totalQueries: 'totalQueries',
+  rankedQueries: 'rankedQueries',
+  avgScore: 'avgScore',
+  avgLatency: 'avgLatency',
+  avgCost: 'avgCost',
+  presenceRate: 'presenceRate',
+  relevanceScore: 'relevanceScore',
+  accuracyScore: 'accuracyScore',
+  sentimentScore: 'sentimentScore',
+  overallScore: 'overallScore',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.CompetitorTrackingScalarFieldEnum = {
+  id: 'id',
+  domainId: 'domainId',
+  competitorDomain: 'competitorDomain',
+  frequency: 'frequency',
+  threatLevel: 'threatLevel',
+  marketShare: 'marketShare',
+  lastSeen: 'lastSeen',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.PerformanceInsightScalarFieldEnum = {
+  id: 'id',
+  domainId: 'domainId',
+  insightType: 'insightType',
+  area: 'area',
+  score: 'score',
+  description: 'description',
+  potential: 'potential',
+  action: 'action',
+  risk: 'risk',
+  mitigation: 'mitigation',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
 };
 
 exports.Prisma.DashboardAnalysisScalarFieldEnum = {
@@ -447,6 +512,10 @@ exports.Prisma.ModelName = {
   Keyword: 'Keyword',
   Phrase: 'Phrase',
   AIQueryResult: 'AIQueryResult',
+  AnalysisReport: 'AnalysisReport',
+  ModelPerformance: 'ModelPerformance',
+  CompetitorTracking: 'CompetitorTracking',
+  PerformanceInsight: 'PerformanceInsight',
   DashboardAnalysis: 'DashboardAnalysis',
   CompetitorAnalysis: 'CompetitorAnalysis',
   SuggestedCompetitor: 'SuggestedCompetitor',

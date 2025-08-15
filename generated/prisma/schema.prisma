@@ -56,6 +56,10 @@ model Domain {
   chatModel                   String? // Selected chat model for analysis
   runAllModels                Boolean                      @default(false) // Whether to run analysis across all models
   locationContext             String?                      @db.Text // AI-generated context about domain-location interrelation
+  analysisReports             AnalysisReport[]
+  modelPerformances           ModelPerformance[]
+  competitorTrackings         CompetitorTracking[]
+  performanceInsights         PerformanceInsight[]
 }
 
 model CrawlResult {
@@ -111,19 +115,102 @@ model Phrase {
 }
 
 model AIQueryResult {
-  id        Int                   @id @default(autoincrement())
-  phrase    GeneratedIntentPhrase @relation(fields: [phraseId], references: [id])
-  phraseId  Int
-  model     String
-  response  String                @db.Text
-  latency   Float
-  cost      Float
-  presence  Int
-  relevance Int
-  accuracy  Int
-  sentiment Int
-  overall   Float
-  createdAt DateTime              @default(now())
+  id                   Int                   @id @default(autoincrement())
+  phrase               GeneratedIntentPhrase @relation(fields: [phraseId], references: [id])
+  phraseId             Int
+  model                String
+  response             String                @db.Text
+  latency              Float
+  cost                 Float
+  presence             Int
+  relevance            Int
+  accuracy             Int
+  sentiment            Int
+  overall              Float
+  domainRank           Int?
+  foundDomains         Json?
+  confidence           Float?
+  sources              Json?
+  competitorUrls       Json?
+  competitorMatchScore Float?
+  createdAt            DateTime              @default(now())
+}
+
+// New model for comprehensive analysis reports
+model AnalysisReport {
+  id                  Int      @id @default(autoincrement())
+  domain              Domain?  @relation(fields: [domainId], references: [id])
+  domainId            Int?
+  overallScore        Float
+  scoreBreakdown      Json // Store detailed score breakdown
+  modelPerformance    Json // Store model performance data
+  competitorAnalysis  Json // Store competitor analysis
+  performanceInsights Json // Store SWOT analysis
+  recommendations     Json // Store strategic recommendations
+  analysisMetadata    Json // Store analysis metadata
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+
+  @@index([domainId])
+}
+
+// New model for real-time model performance tracking
+model ModelPerformance {
+  id             Int      @id @default(autoincrement())
+  domain         Domain?  @relation(fields: [domainId], references: [id])
+  domainId       Int?
+  model          String
+  totalQueries   Int
+  rankedQueries  Int
+  avgScore       Float
+  avgLatency     Float
+  avgCost        Float
+  presenceRate   Float
+  relevanceScore Float
+  accuracyScore  Float
+  sentimentScore Float
+  overallScore   Float
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@unique([domainId, model])
+  @@index([domainId])
+}
+
+// New model for competitor tracking
+model CompetitorTracking {
+  id               Int      @id @default(autoincrement())
+  domain           Domain?  @relation(fields: [domainId], references: [id])
+  domainId         Int?
+  competitorDomain String
+  frequency        Int
+  threatLevel      String
+  marketShare      Float
+  lastSeen         DateTime
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  @@unique([domainId, competitorDomain])
+  @@index([domainId])
+}
+
+// New model for performance insights
+model PerformanceInsight {
+  id          Int      @id @default(autoincrement())
+  domain      Domain?  @relation(fields: [domainId], references: [id])
+  domainId    Int?
+  insightType String // 'strength', 'weakness', 'opportunity', 'threat'
+  area        String
+  score       Float?
+  description String   @db.Text
+  potential   String?
+  action      String?
+  risk        String?
+  mitigation  String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([domainId, insightType])
 }
 
 model DashboardAnalysis {
