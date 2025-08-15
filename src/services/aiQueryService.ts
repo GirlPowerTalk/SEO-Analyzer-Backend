@@ -105,13 +105,13 @@ function extractRealDataFromResponse(response: string, phrase: string, domain?: 
     };
 }
 
-async function queryWithGpt4o(phrase: string, modelType: 'GPT-4o Mini' | 'Claude 3' | 'Gemini 1.5' = 'GPT-4o Mini', domain?: string, location?: string): Promise<{ response: string, cost: number }> {
+async function queryWithGpt4o(phrase: string, modelType: 'GPT-4o' | 'GPT-4o Pro' | 'GPT-4o Advanced' = 'GPT-4o', domain?: string, location?: string): Promise<{ response: string, cost: number }> {
     // Use different system prompts for each modelType, but always call GPT-4o
     let systemPrompt = '';
     let temperature = 0.7;
     let maxTokens = 2000;
     
-    if (modelType === 'GPT-4o Mini') {
+    if (modelType === 'GPT-4o') {
         systemPrompt = `You are an advanced SEO analysis tool that provides comprehensive search engine results with detailed analysis. You have access to comprehensive business context, semantic analysis, and competitive intelligence to provide highly accurate and realistic search results.
 
 ANALYSIS CONTEXT:
@@ -168,7 +168,7 @@ TONE AND APPROACH:
 - Consider the target domain's business model, value propositions, and competitive advantages in your analysis`;
         temperature = 0.7;
         maxTokens = 2000;
-    } else if (modelType === 'Claude 3') {
+    } else if (modelType === 'GPT-4o Pro') {
         systemPrompt = `You are an enterprise-level SEO analysis tool that provides sophisticated search engine results with comprehensive competitive analysis. You have access to comprehensive business context, semantic analysis, and competitive intelligence to provide highly accurate and strategic search results.
 
 ANALYSIS CONTEXT:
@@ -302,7 +302,7 @@ IMPORTANT:
 - Provide search results that look like real Google/Bing results
 - Act like an SEO tool providing search engine analysis`;
     const completion = await openai.chat.completions.create({
-        model: 'gpt-4o-mini',
+        model: 'gpt-4o',
         messages: [
             { role: 'system', content: systemPrompt },
             { role: 'user', content: userPrompt }
@@ -338,8 +338,8 @@ async function scoreResponseWithAI(phrase: string, response: string, model: stri
     let scoringPrompt = '';
     let temperature = 0.1;
     
-    if (model === 'GPT-4o Mini') {
-        scoringPrompt = `You are analyzing a GPT-4o Mini AI assistant's response to see what domains and pages it recommends when users ask questions.
+    if (model === 'GPT-4o') {
+        scoringPrompt = `You are analyzing a GPT-4o AI assistant's response to see what domains and pages it recommends when users ask questions.
 
 USER QUERY: "${phrase}"
 AI ASSISTANT RESPONSE: "${response}"${domainContext}${locationContext}
@@ -539,7 +539,7 @@ Be extremely strict and realistic in your evaluation. Return ONLY the JSON objec
     }
     
     const completion = await openai.chat.completions.create({
-        model: 'gpt-4o-mini',
+        model: 'gpt-4o',
         messages: [
             { role: 'system', content: 'You are a helpful assistant.' },
             { role: 'user', content: scoringPrompt }
@@ -670,8 +670,19 @@ Be extremely strict and realistic in your evaluation. Return ONLY the JSON objec
 }
 
 export const aiQueryService = {
-    query: async (phrase: string, model: 'GPT-4o Mini' | 'Claude 3' | 'Gemini 1.5', domain?: string, location?: string): Promise<{ response: string, cost: number }> => {
-        return await queryWithGpt4o(phrase, model, domain, location);
+    query: async (phrase: string, model: 'GPT-4o' | 'Claude 3' | 'Gemini 1.5', domain?: string, location?: string): Promise<{ response: string, cost: number }> => {
+        // All models use GPT-4o under the hood but with different prompts
+        let gptModelType: 'GPT-4o' | 'GPT-4o Pro' | 'GPT-4o Advanced' = 'GPT-4o';
+        
+        // Map display models to GPT variants for different response styles
+        if (model === 'Claude 3') {
+            gptModelType = 'GPT-4o Pro'; // Use Pro for more detailed responses like Claude
+        } else if (model === 'Gemini 1.5') {
+            gptModelType = 'GPT-4o Advanced'; // Use Advanced for innovative responses like Gemini
+        }
+        
+        console.log(`AI Query Service: Processing ${model} (using ${gptModelType} internally)`);
+        return await queryWithGpt4o(phrase, gptModelType, domain, location);
     },
     scoreResponse: async (phrase: string, response: string, model: string, domain?: string, location?: string): Promise<{ presence: number; relevance: number; accuracy: number; sentiment: number; overall: number; }> => {
         return await scoreResponseWithAI(phrase, response, model, domain, location);

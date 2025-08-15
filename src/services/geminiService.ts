@@ -507,7 +507,7 @@ Provide a comprehensive, structured analysis that serves as the foundation for:
 This analysis will be used by subsequent AI phases for keyword generation, competitor analysis, intent classification, and phrase generation. Ensure all insights are accurate, realistic, and actionable for SEO strategy development.`;
 
     const completion = await openai.chat.completions.create({
-      model: 'gpt-4o-mini',
+      model: 'gpt-4o',
       messages: [
         { role: 'system', content: 'You are an expert business analyst specializing in brand context extraction for SEO and marketing purposes.' },
         { role: 'user', content: analysisPrompt }
@@ -576,49 +576,75 @@ LOCATION: ${hasLocation ? location : 'No specific location'}
 
 CRITICAL REQUIREMENTS - Generate 5 DIFFERENT search intents:
 
-1. **LOCAL/NEAR ME SEARCH** (User wants to find nearby options):
-   - "best [keyword] near me"
-   - "[keyword] companies in [location]"
-   - "top rated [keyword] providers near me"
-   - "[keyword] services in [location] area"
+1. **INFORMATIONAL SEARCH** (User wants to learn/understand):
+   - "how to [keyword]"
+   - "what is [keyword]"
+   - "[keyword] guide"
+   - "[keyword] tutorial"
+   - "[keyword] explained"
 
 2. **COMPARISON/RESEARCH SEARCH** (User is comparing options):
    - "compare [keyword] providers"
    - "which [keyword] company is best"
    - "[keyword] vs competitors"
    - "best [keyword] companies 2024"
+   - "[keyword] alternatives"
 
 3. **SOLUTION/PROBLEM-SOLVING SEARCH** (User has a specific need):
    - "[keyword] for [specific use case]"
    - "affordable [keyword] solutions"
    - "[keyword] for small business"
    - "emergency [keyword] services"
+   - "[keyword] help"
 
 4. **REVIEW/TRUST SEARCH** (User wants to verify quality):
    - "[keyword] reviews and ratings"
    - "best rated [keyword] companies"
    - "[keyword] customer reviews"
    - "trusted [keyword] providers"
+   - "[keyword] testimonials"
 
-5. **BRAND DISCOVERY SEARCH** (User exploring options):
-   - "top [keyword] brands"
-   - "leading [keyword] companies"
-   - "popular [keyword] providers"
-   - "reputable [keyword] services"
+5. **LOCAL/NEAR ME SEARCH** (User wants to find nearby options - ONLY if location is relevant):
+   - "best [keyword] near me"
+   - "[keyword] companies in [location]"
+   - "[keyword] services near me"
+   - "[keyword] providers [location]"
+   - "local [keyword] companies"
 
 REALISTIC PATTERNS TO INCLUDE:
 - Use natural language like real people: "I need", "looking for", "want to find"
-- Include common modifiers: "best", "top", "affordable", "reviews", "near me", "2024"
+- Include common modifiers: "best", "top", "affordable", "reviews", "2024"
 - Add urgency indicators: "urgent", "emergency", "same day", "24/7"
 - Include specific use cases: "for small business", "for home", "for office"
 - Add quality indicators: "licensed", "certified", "insured", "experienced"
 - Include price sensitivity: "cheap", "affordable", "budget", "cost-effective"
 
-LOCATION HANDLING:
+LOCATION HANDLING GUIDELINES:
+**IMPORTANT**: Only include location when it naturally fits the search intent and user need. Do NOT force location into every phrase.
+
+**When to include location:**
+- User is actively seeking local services ("near me", "in [city]", "local")
+- Location is relevant to the service type (restaurants, contractors, events, local services)
+- User is comparing options in a specific area
+- The business has a strong local presence
+
+**When NOT to include location:**
+- User is researching general information or concepts
+- User is comparing national/global brands
+- Location doesn't add value to the search intent
+- The service is primarily online or global
+
+**Natural location integration examples:**
+- ✅ "best [keyword] near me" (when seeking local services)
+- ✅ "[keyword] companies in [location]" (when location matters)
+- ❌ "how to [keyword] in [location]" (forced location)
+- ❌ "[keyword] guide [location]" (unnecessary location)
+
 ${hasLocation ? 
-  `- Include 2-3 location-specific phrases: "in ${location}", "near ${location}", "${location} area"
-   - Include 2-3 general phrases without location for broader reach
-   - Use realistic location formats: "downtown ${location}", "${location} metro area"`
+  `LOCATION CONTEXT: ${location}
+   - Include 1-2 location-specific phrases ONLY if location is naturally relevant
+   - Include 3-4 general phrases without location for broader reach
+   - Use realistic location formats: "downtown ${location}", "${location} area"`
   : 
   `- Create general phrases without location
    - Focus on brand discovery and comparison searches
@@ -634,31 +660,31 @@ BUSINESS CONTEXT INTEGRATION:
 
 EXAMPLES OF REALISTIC PHRASES:
 
-WITH LOCATION:
+WITH LOCATION (when relevant):
 - "best [keyword] companies in ${location}"
 - "affordable [keyword] services near me"
-- "[keyword] reviews ${location} area"
-- "urgent [keyword] providers in ${location}"
-- "licensed [keyword] companies near me"
+- "[keyword] reviews and ratings"
+- "how to find [keyword] providers"
+- "top rated [keyword] companies"
 
 WITHOUT LOCATION:
 - "best [keyword] companies to work with"
 - "affordable [keyword] solutions for small business"
 - "[keyword] reviews and ratings 2024"
-- "emergency [keyword] services near me"
+- "how to choose [keyword] provider"
 - "top rated [keyword] providers"
 
 KEYWORD: "${keyword}"
 ${domainContext}${businessContext}${locationContext}
 
-Generate 5 diverse, realistic phrases that real users would actually type. Make them specific, varied, and useful for brand discovery. 
+Generate 5 diverse, realistic phrases that real users would actually type. Make them specific, varied, and useful for brand discovery. Use location naturally, not forced.
 
 IMPORTANT: Return ONLY a JSON array of 5 strings, no other text or formatting:
 
 ["phrase 1", "phrase 2", "phrase 3", "phrase 4", "phrase 5"]`;
 
     const completion = await openai.chat.completions.create({
-      model: 'gpt-4o-mini',
+      model: 'gpt-4o',
       messages: [
         { role: 'system', content: `You are an expert SEO specialist and search behavior analyst. Your task is to generate highly realistic search phrases that real users would actually type into search engines.
 
@@ -789,7 +815,7 @@ ${domainRecord.locationContext}`;
       console.warn('Could not fetch location context from database:', error);
     }
 
-    const prompt = `You are an expert SEO keyword researcher with Ahrefs-level expertise. Generate 30-40 highly targeted, intent-based keywords for a business website that will be displayed in a professional keyword analysis table.
+    const prompt = `You are an expert SEO keyword researcher with Ahrefs-level expertise. Generate 30-40 highly targeted, intent-based keywords for SEO analysis and testing. These should be individual keyword terms (not sentences) that would be used in SEO tools like Ahrefs, SEMrush, or Google Keyword Planner.
 
 **ANALYSIS CONTEXT:**
 Domain: ${domain}
@@ -797,7 +823,7 @@ Business Context: ${context}
 Location: ${location || 'Global'}
 Location Context: ${locationContext}${locationDomainContext}
 
-**KEYWORD GENERATION REQUIREMENTS FOR TABLE DISPLAY:**
+**KEYWORD GENERATION REQUIREMENTS FOR SEO ANALYSIS:**
 
 1. **SEARCH INTENT CLASSIFICATION** (Must be one of: Informational, Commercial, Transactional, Navigational):
    - **Informational** (30%): "how to", "what is", "guide", "tutorial", "learn", "tips"
@@ -814,7 +840,7 @@ Location Context: ${locationContext}${locationDomainContext}
    - **Comparison**: "vs", "alternative to", "better than", "instead of"
    - **Problem-solution**: "fix", "solve", "help with", "solution for"
 
-3. **VOLUME ESTIMATION** (Realistic for table display):
+3. **VOLUME ESTIMATION** (Realistic for SEO analysis):
    - **1-500**: Very low volume (long-tail, specific, niche terms)
    - **501-2,000**: Low volume (niche terms, specific use cases)
    - **2,001-10,000**: Medium volume (moderate competition, industry terms)
@@ -832,10 +858,11 @@ Location Context: ${locationContext}${locationDomainContext}
    - **$3.00-$7.00**: Commercial intent, high value, competitive terms
    - **$7.00-$15.00**: High commercial intent, premium services, broad terms
 
-6. **LOCATION-BASED KEYWORDS** (if location provided):
-   - Include 40% location-specific keywords: "[service] in [location]", "[location] [service]"
-   - Include 30% "near me" variations: "[service] near me", "best [service] near me"
-   - Include 30% general terms without location for broader reach
+6. **LOCATION HANDLING** (if location provided):
+   - Include 30% location-specific keywords: "[service] in [location]", "[location] [service]"
+   - Include 20% "near me" variations: "[service] near me", "best [service] near me"
+   - Include 50% general terms without location for broader reach
+   - Only include location when it naturally fits the keyword intent
 
 7. **BUSINESS CONTEXT INTEGRATION**:
    - Keywords must reflect the actual business type and services
@@ -844,8 +871,8 @@ Location Context: ${locationContext}${locationDomainContext}
    - Reflect unique value propositions and differentiators
    - Align with identified content themes and authority areas
 
-**OUTPUT FORMAT FOR TABLE:**
-Return ONLY a JSON array with this exact structure for table display:
+**OUTPUT FORMAT FOR SEO ANALYSIS:**
+Return ONLY a JSON array with this exact structure for SEO analysis:
 [
   {
     "term": "exact keyword phrase",
@@ -856,7 +883,7 @@ Return ONLY a JSON array with this exact structure for table display:
   }
 ]
 
-**TABLE DISPLAY REQUIREMENTS:**
+**SEO ANALYSIS REQUIREMENTS:**
 - Each keyword must have realistic volume numbers (no random data)
 - Intent must be one of: Informational, Commercial, Transactional, Navigational
 - Difficulty must be one of: Low, Medium, High
@@ -864,6 +891,7 @@ Return ONLY a JSON array with this exact structure for table display:
 - Keywords should be diverse and cover different search intents
 - Include location-specific variations when location is provided
 - Ensure keywords are relevant to the business context and domain analysis
+- Keywords should be individual terms/phrases, not full sentences
 
 **QUALITY STANDARDS:**
 - Keywords must be directly relevant to the business and services
@@ -874,11 +902,12 @@ Return ONLY a JSON array with this exact structure for table display:
 - Consider competitive positioning and market gaps
 - Include industry-specific terminology and expertise areas
 - Avoid generic terms unless highly relevant to the business model
+- Keywords should be suitable for SEO testing and analysis tools
 
-This keyword generation will be displayed in a professional analysis table. Ensure all keywords are actionable, realistic, and aligned with the comprehensive business analysis.`;
+This keyword generation will be used for SEO analysis and testing. Ensure all keywords are actionable, realistic, and aligned with the comprehensive business analysis.`;
 
     const completion = await openai.chat.completions.create({
-      model: 'gpt-4o-mini',
+      model: 'gpt-4o',
       messages: [
         { role: 'system', content: 'You are an expert SEO specialist who generates high-value keywords with realistic metrics based on real-world search data and competition analysis.' },
         { role: 'user', content: prompt }
@@ -953,54 +982,59 @@ This keyword generation will be displayed in a professional analysis table. Ensu
 }
 
 function generateDomainFallbackKeywords(domain: string, context: string): Array<{ term: string, volume: number, difficulty: string, cpc: number, intent: string }> {
-  // Enhanced fallback keyword generation with better difficulty distribution
+  // Enhanced fallback keyword generation with better difficulty distribution for SEO analysis
   const domainName = domain.replace(/^www\./, '').replace(/\./g, ' ');
   const words = domainName.split(' ').filter(word => word.length > 2);
   
   const baseKeywords = [
-    // Low difficulty keywords (long-tail, specific)
+    // Low difficulty keywords (long-tail, specific) - SEO testing friendly
     ...words.map(word => ({ term: `${word} services near me`, intent: 'Transactional' })),
     ...words.map(word => ({ term: `${word} company reviews`, intent: 'Commercial' })),
     ...words.map(word => ({ term: `${word} pricing 2024`, intent: 'Transactional' })),
     ...words.map(word => ({ term: `${word} contact information`, intent: 'Transactional' })),
     ...words.map(word => ({ term: `${word} about us`, intent: 'Navigational' })),
+    ...words.map(word => ({ term: `how to choose ${word} provider`, intent: 'Informational' })),
+    ...words.map(word => ({ term: `${word} vs competitors`, intent: 'Commercial' })),
     
-    // Medium difficulty keywords (industry terms)
+    // Medium difficulty keywords (industry terms) - SEO analysis focused
     ...words.map(word => ({ term: `${word} services`, intent: 'Commercial' })),
     ...words.map(word => ({ term: `${word} company`, intent: 'Commercial' })),
     ...words.map(word => ({ term: `best ${word}`, intent: 'Commercial' })),
     ...words.map(word => ({ term: `${word} solutions`, intent: 'Commercial' })),
     ...words.map(word => ({ term: `${word} experts`, intent: 'Commercial' })),
+    ...words.map(word => ({ term: `${word} alternatives`, intent: 'Commercial' })),
+    ...words.map(word => ({ term: `what is ${word}`, intent: 'Informational' })),
     
-    // High difficulty keywords (broad terms)
+    // High difficulty keywords (broad terms) - SEO competitive analysis
     ...words.map(word => ({ term: word, intent: 'Commercial' })),
     ...words.map(word => ({ term: `${word} near me`, intent: 'Transactional' })),
     ...words.map(word => ({ term: `${word} reviews`, intent: 'Commercial' })),
     ...words.map(word => ({ term: `${word} pricing`, intent: 'Transactional' })),
-    ...words.map(word => ({ term: `${word} contact`, intent: 'Transactional' }))
+    ...words.map(word => ({ term: `${word} contact`, intent: 'Transactional' })),
+    ...words.map(word => ({ term: `${word} guide`, intent: 'Informational' }))
   ];
 
-  return baseKeywords.slice(0, 20).map((keyword, index) => {
-    // Distribute difficulty levels more realistically
+  return baseKeywords.slice(0, 25).map((keyword, index) => {
+    // Distribute difficulty levels more realistically for SEO analysis
     let difficulty: string;
     let volume: number;
     let cpc: number;
     
-    if (index < 7) {
-      // Low difficulty: long-tail, specific terms
+    if (index < 8) {
+      // Low difficulty: long-tail, specific terms (good for SEO testing)
       difficulty = 'Low';
       volume = Math.max(100, 500 - (index * 50));
       cpc = Math.max(0.50, 2.00 - (index * 0.15));
-    } else if (index < 14) {
-      // Medium difficulty: industry terms
+    } else if (index < 16) {
+      // Medium difficulty: industry terms (balanced SEO opportunity)
       difficulty = 'Medium';
-      volume = Math.max(1000, 5000 - ((index - 7) * 300));
-      cpc = Math.max(1.50, 4.00 - ((index - 7) * 0.25));
+      volume = Math.max(1000, 5000 - ((index - 8) * 300));
+      cpc = Math.max(1.50, 4.00 - ((index - 8) * 0.25));
     } else {
-      // High difficulty: broad terms
+      // High difficulty: broad terms (competitive SEO terms)
       difficulty = 'High';
-      volume = Math.max(5000, 15000 - ((index - 14) * 500));
-      cpc = Math.max(3.00, 8.00 - ((index - 14) * 0.5));
+      volume = Math.max(5000, 15000 - ((index - 16) * 500));
+      cpc = Math.max(3.00, 8.00 - ((index - 16) * 0.5));
     }
     
     return {
@@ -1008,7 +1042,7 @@ function generateDomainFallbackKeywords(domain: string, context: string): Array<
       volume,
       difficulty,
       cpc: Math.round(cpc * 100) / 100,
-      intent: 'Commercial'
+      intent: keyword.intent
     };
   });
 }
@@ -1164,7 +1198,7 @@ Return ONLY a valid JSON object with this exact structure:
 Be specific, accurate, and provide actionable insights based on real market dynamics and competitive positioning.`;
 
     const response = await openai.chat.completions.create({
-      model: 'gpt-4o-mini',
+      model: 'gpt-4o',
       messages: [{ role: 'user', content: prompt }],
       max_tokens: 4000,
       temperature: 0.3
@@ -1256,7 +1290,7 @@ Return ONLY a valid JSON object:
 Focus on real, identifiable companies that would provide meaningful competitive insights.`;
 
     const response = await openai.chat.completions.create({
-      model: 'gpt-4o-mini',
+      model: 'gpt-4o',
       messages: [{ role: 'user', content: prompt }],
       max_tokens: 1500,
       temperature: 0.4

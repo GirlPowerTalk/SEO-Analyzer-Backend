@@ -125,7 +125,6 @@ router.get('/:domainId/step3', authenticateToken, async (req, res) => {
       where: { id: parseInt(domainId) },
       include: {
         keywords: {
-          where: { isSelected: true },
           include: {
             generatedIntentPhrases: {
               include: {
@@ -229,13 +228,11 @@ router.post('/:domainId/step3/generate', authenticateToken, async (req, res) => 
   };
 
   try {
-    // Get domain and selected keywords
+    // Get domain and keywords
     const domain = await prisma.domain.findUnique({
       where: { id: parseInt(domainId) },
       include: {
-        keywords: {
-          where: { isSelected: true }
-        }
+        keywords: true
       }
     });
 
@@ -245,9 +242,12 @@ router.post('/:domainId/step3/generate', authenticateToken, async (req, res) => 
       return;
     }
 
-    const selectedKeywords = domain.keywords;
-    if (selectedKeywords.length === 0) {
-      sendEvent('error', { error: 'No selected keywords found' });
+    // Use selected keywords if available, otherwise use all keywords
+    const selectedKeywords = domain.keywords.filter(kw => kw.isSelected);
+    const keywordsToProcess = selectedKeywords.length > 0 ? selectedKeywords : domain.keywords;
+    
+    if (keywordsToProcess.length === 0) {
+      sendEvent('error', { error: 'No keywords found' });
       res.end();
       return;
     }
@@ -265,7 +265,7 @@ router.post('/:domainId/step3/generate', authenticateToken, async (req, res) => 
 
     sendEvent('steps', generatingSteps);
 
-    const totalKeywords = selectedKeywords.length;
+    const totalKeywords = keywordsToProcess.length;
     let totalTokenUsage = 0;
 
     // Initialize data storage arrays
@@ -304,26 +304,128 @@ router.post('/:domainId/step3/generate', authenticateToken, async (req, res) => 
     } else {
       try {
       const semanticPrompt = `
-Analyze the brand voice, theme, and target audience for the domain ${domain.url}.
+You are an expert brand strategist and digital anthropologist with 15+ years of experience analyzing online communities and brand positioning. Your task is to conduct a comprehensive brand intelligence analysis.
 
-Business Context: ${domain.context || 'No context provided'}
-Location: ${domain.location || 'Global'}
+DOMAIN ANALYSIS TARGET:
+URL: ${domain.url}
+Business Context: ${domain.context || 'Context not provided - analyze from available data'}
+Geographic Focus: ${domain.location || 'Global market'}
 
-Please provide a comprehensive analysis including:
-1. Brand voice and tone characteristics
-2. Target audience demographics and psychographics
-3. Industry themes and positioning
-4. Content style and messaging approach
-5. Community and domain belonging context
-6. Related FAQs and questions for the domain service
+ANALYSIS FRAMEWORK:
+Perform a multi-layered brand intelligence analysis using the following systematic approach:
 
-This analysis will be used to guide community data mining and phrase generation.
+## 1. BRAND VOICE & TONE ARCHITECTURE
+- **Voice Personality**: Identify core personality traits (e.g., authoritative, approachable, innovative)
+- **Tonal Range**: Map emotional spectrum from formal to casual communication
+- **Communication Style**: Analyze sentence structure, vocabulary complexity, and rhetorical devices
+- **Brand Archetype**: Determine primary brand archetype (Hero, Sage, Creator, etc.)
+- **Linguistic Patterns**: Identify recurring phrases, terminology, and communication conventions
 
-Format as JSON with keys: brandVoice, targetAudience, themes, contentStyle, communityContext, relatedFAQs
+## 2. TARGET AUDIENCE SEGMENTATION
+- **Primary Demographics**: Age, gender, income, education, location
+- **Psychographics**: Values, interests, lifestyle patterns, pain points
+- **Digital Behavior**: Platform preferences, content consumption habits, engagement patterns
+- **Purchase Journey**: Decision-making process, influencing factors, conversion triggers
+- **Community Dynamics**: How audiences interact, share, and advocate
+
+## 3. INDUSTRY POSITIONING & THEMES
+- **Market Category**: Primary and secondary industry classifications
+- **Competitive Landscape**: Position relative to competitors and market leaders
+- **Value Proposition**: Unique selling points and differentiation factors
+- **Thematic Pillars**: Core topics and subject matter expertise
+- **Trend Alignment**: How brand aligns with industry and cultural trends
+
+## 4. CONTENT STRATEGY & MESSAGING
+- **Content Formats**: Preferred content types and presentation styles
+- **Messaging Hierarchy**: Primary, secondary, and supporting messages
+- **Storytelling Approach**: Narrative techniques and content themes
+- **Visual Identity Cues**: Implied design and aesthetic preferences
+- **Engagement Mechanisms**: How content drives interaction and conversion
+
+## 5. COMMUNITY ECOSYSTEM ANALYSIS
+- **Community Type**: Nature of audience gathering (professional, enthusiast, customer-based)
+- **Belonging Signals**: What makes someone part of this community
+- **Shared Language**: Industry jargon, insider terminology, cultural references
+- **Social Dynamics**: Leadership structures, influence patterns, knowledge sharing
+- **Territory Mapping**: Where this community exists online and offline
+
+## 6. STRATEGIC FAQ INTELLIGENCE
+Generate 15-20 high-value questions covering:
+- **Service/Product FAQs**: Core offering questions
+- **Industry Education**: Knowledge-building questions
+- **Decision Support**: Comparison and evaluation questions
+- **Implementation**: How-to and process questions
+- **Troubleshooting**: Problem-solving scenarios
+
+CRITICAL INSTRUCTIONS:
+- Base analysis on domain inference, industry knowledge, and contextual clues
+- Provide specific, actionable insights rather than generic observations
+- Consider seasonal, cultural, and market timing factors
+- Flag any assumptions made due to limited information
+- Prioritize insights that directly impact content strategy and community engagement
+
+OUTPUT FORMAT:
+Return a well-structured JSON object with the following schema:
+
+{
+  "brandVoice": {
+    "personality": [],
+    "toneSpectrum": "",
+    "communicationStyle": "",
+    "archetype": "",
+    "linguisticPatterns": []
+  },
+  "targetAudience": {
+    "primaryDemographics": {},
+    "psychographics": {},
+    "digitalBehavior": {},
+    "purchaseJourney": [],
+    "communityDynamics": ""
+  },
+  "industryThemes": {
+    "marketCategory": "",
+    "competitivePosition": "",
+    "valueProposition": [],
+    "thematicPillars": [],
+    "trendAlignment": []
+  },
+  "contentStrategy": {
+    "preferredFormats": [],
+    "messagingHierarchy": {},
+    "storytellingApproach": "",
+    "visualCues": [],
+    "engagementMechanisms": []
+  },
+  "communityContext": {
+    "communityType": "",
+    "belongingSignals": [],
+    "sharedLanguage": [],
+    "socialDynamics": "",
+    "territoryMapping": []
+  },
+  "strategicFAQs": {
+    "serviceQuestions": [],
+    "industryEducation": [],
+    "decisionSupport": [],
+    "implementation": [],
+    "troubleshooting": []
+  },
+  "confidenceLevel": "",
+  "assumptions": [],
+  "recommendedValidation": []
+}
+
+QUALITY STANDARDS:
+Ensure each insight is:
+✓ Specific and actionable
+✓ Grounded in brand strategy principles
+✓ Relevant to community data mining objectives
+✓ Useful for phrase generation and targeting
+✓ Differentiated from generic industry analysis
 `;
 
       const completion = await openai.chat.completions.create({
-        model: 'gpt-4o-mini',
+        model: 'gpt-4o',
         messages: [{ role: 'user', content: semanticPrompt }],
         temperature: 0.3,
         max_tokens: 1500
@@ -498,21 +600,277 @@ Format as JSON with keys: brandVoice, targetAudience, themes, contentStyle, comm
 
       // Use AI to analyze the real community data
       const communityAnalysisPrompt = `
-Analyze community data for domain "${domain.url}" with context: ${domain.context || 'No context'}.
+# Expert Community Data Analysis Framework
 
-SEMANTIC CONTEXT: ${semanticContext}
-LOCATION CONTEXT: ${domain.location || 'Global'}
+## Core Intelligence Mission
+Analyze authentic community discussions from Reddit and Quora to extract actionable insights about user behaviors, pain points, solutions, and market intelligence for strategic decision-making.
 
-COMMUNITY DATA (${combinedCommunityData.length} posts):
+## Input Parameters
+**Target Domain:** ${domain.url}  
+**Business Context:** ${domain.context || 'General business services'}  
+**Semantic Context:** ${semanticContext}  
+**Geographic Focus:** ${domain.location || 'Global'}  
+**Community Data Sources:** ${combinedCommunityData.length} posts/questions  
+**Data Volume:** ${combinedCommunityData.length} total posts
+
+## Advanced Community Intelligence Framework
+
+### 1. Multi-Platform Data Analysis
+
+#### Reddit Intelligence Extraction:
+- **Subreddit Context Analysis:** Which communities are discussing related topics
+- **Discussion Thread Patterns:** Problem-solution conversation flows
+- **User Expertise Levels:** Identifying novice vs expert contributors
+- **Sentiment Evolution:** How opinions develop through comment threads
+- **Viral Content Indicators:** Posts that generate high engagement
+
+#### Quora Intelligence Extraction:
+- **Question Quality Assessment:** Depth and specificity of user inquiries
+- **Answer Authority Analysis:** Credibility and expertise signals
+- **Knowledge Gap Identification:** Frequently asked but poorly answered questions
+- **Solution Effectiveness Patterns:** Which answers get most upvotes/views
+- **Expert Contributor Insights:** Professional perspectives and recommendations
+
+### 2. Strategic Pain Point Intelligence
+
+#### Problem Categorization Framework:
+- **Functional Pain Points:** Features, performance, usability issues
+- **Emotional Pain Points:** Frustration, anxiety, confidence concerns
+- **Economic Pain Points:** Cost, ROI, budget constraint discussions
+- **Social Pain Points:** Status, peer pressure, community acceptance issues
+- **Process Pain Points:** Workflow, integration, implementation challenges
+
+#### Pain Point Prioritization Matrix:
+- **Frequency Score:** How often the pain point is mentioned
+- **Intensity Score:** Emotional weight and urgency in discussions
+- **Solution Gap Score:** How poorly current solutions address the pain
+- **Market Impact Score:** Potential business opportunity size
+
+### 3. Solution Intelligence Mining
+
+#### Solution Effectiveness Analysis:
+- **Recommended Solutions:** What community members actually suggest
+- **Success Story Patterns:** Solutions that worked for users
+- **Implementation Challenges:** Obstacles users face when adopting solutions
+- **Alternative Approach Discovery:** Creative workarounds and hacks
+- **Tool and Service Mentions:** Specific products/services recommended
+
+#### Community Wisdom Extraction:
+- **Best Practices:** Consistently recommended approaches
+- **Anti-Patterns:** Solutions users warn against
+- **Implementation Tips:** Practical advice for successful execution
+- **Resource Recommendations:** Books, courses, tools, experts mentioned
+- **Success Metrics:** How users measure solution effectiveness
+
+### 4. Market Intelligence & Trends
+
+#### Trend Pattern Recognition:
+- **Emerging Topics:** New discussions gaining momentum
+- **Declining Interests:** Topics losing community attention
+- **Seasonal Patterns:** Time-based discussion volume changes
+- **Technology Adoption Curves:** How users discuss new vs established solutions
+- **Market Maturity Indicators:** Sophistication level of community discussions
+
+#### Competitive Intelligence from Community:
+- **Brand Mentions:** Companies/services discussed positively/negatively
+- **Feature Comparisons:** Head-to-head capability discussions
+- **Migration Stories:** Why users switched between solutions
+- **Pricing Discussions:** Cost-related community conversations
+- **Support Experience Sharing:** Customer service quality insights
+
+## Output Specification
+
+Generate comprehensive analysis in this exact JSON structure:
+
+{
+  "sources": {
+    "redditSources": [
+      {
+        "url": "[Reddit URL]",
+        "subreddit": "[Subreddit name]",
+        "title": "[Post title]",
+        "relevanceScore": "[1-10]",
+        "keyInsights": ["[insight 1]", "[insight 2]"]
+      }
+    ],
+    "quoraSources": [
+      {
+        "url": "[Quora URL]",
+        "title": "[Question title]",
+        "answerQuality": "[High/Medium/Low]",
+        "relevanceScore": "[1-10]",
+        "keyInsights": ["[insight 1]", "[insight 2]"]
+      }
+    ],
+    "totalAnalyzed": "${combinedCommunityData.length}",
+    "dataQuality": "[High/Medium/Low with explanation]"
+  },
+  "summary": {
+    "primaryQuestions": [
+      {
+        "question": "[User question or concern]",
+        "frequency": "[How often mentioned]",
+        "platforms": ["[reddit/quora]"],
+        "userTypes": ["[beginner/intermediate/expert]"],
+        "urgencyLevel": "[High/Medium/Low]"
+      }
+    ],
+    "criticalPainPoints": [
+      {
+        "painPoint": "[Specific user problem]",
+        "category": "[Functional/Emotional/Economic/Social/Process]",
+        "frequency": "[How often mentioned]",
+        "intensityScore": "[1-10]",
+        "currentSolutions": ["[existing solution 1]", "[existing solution 2]"],
+        "solutionGaps": ["[gap 1]", "[gap 2]"],
+        "marketOpportunity": "[High/Medium/Low with explanation]"
+      }
+    ],
+    "recommendedSolutions": [
+      {
+        "solution": "[Community-recommended solution]",
+        "endorsementLevel": "[Strong/Moderate/Weak]",
+        "successStories": "[Number of positive mentions]",
+        "implementationChallenges": ["[challenge 1]", "[challenge 2]"],
+        "userTypes": ["[who recommends this solution]"],
+        "alternatives": ["[alternative solution 1]", "[alternative solution 2]"]
+      }
+    ],
+    "sentimentAnalysis": {
+      "overallSentiment": "[Positive/Neutral/Negative with score 1-10]",
+      "sentimentByTopic": {
+        "[Topic/Category]": {
+          "sentiment": "[Positive/Neutral/Negative]",
+          "confidence": "[High/Medium/Low]",
+          "keyThemes": ["[theme 1]", "[theme 2]"]
+        }
+      },
+      "emotionalTriggers": ["[trigger 1]", "[trigger 2]", "..."],
+      "satisfactionGaps": ["[gap 1]", "[gap 2]", "..."]
+    },
+    "emergingTrends": [
+      {
+        "trend": "[Trend description]",
+        "momentum": "[Growing/Stable/Declining]",
+        "timeframe": "[When this trend is happening]",
+        "implications": ["[implication 1]", "[implication 2]"],
+        "opportunities": ["[opportunity 1]", "[opportunity 2]"]
+      }
+    ]
+  },
+  "communityInsights": {
+    "userPersonas": [
+      {
+        "persona": "[User type/persona name]",
+        "characteristics": ["[characteristic 1]", "[characteristic 2]"],
+        "primaryNeeds": ["[need 1]", "[need 2]"],
+        "painPoints": ["[pain point 1]", "[pain point 2]"],
+        "preferredSolutions": ["[solution 1]", "[solution 2]"],
+        "decisionFactors": ["[factor 1]", "[factor 2]"],
+        "communityBehavior": "[How they engage in discussions]"
+      }
+    ],
+    "knowledgeGaps": [
+      {
+        "topic": "[Knowledge gap topic]",
+        "gapDescription": "[What users don't understand]",
+        "questionFrequency": "[How often asked]",
+        "answerQuality": "[Quality of current answers]",
+        "contentOpportunity": "[Type of content needed]",
+        "expertiseLevel": "[Level of expertise needed to address]"
+      }
+    ],
+    "communityLanguage": {
+      "commonTerminology": ["[term 1]", "[term 2]", "..."],
+      "jargonPatterns": ["[jargon 1]", "[jargon 2]", "..."],
+      "emotionalLanguage": ["[emotional phrase 1]", "[emotional phrase 2]", "..."],
+      "authoritySignals": ["[authority indicator 1]", "[authority indicator 2]", "..."],
+      "trustIndicators": ["[trust signal 1]", "[trust signal 2]", "..."]
+    },
+    "engagementPatterns": {
+      "highEngagementTriggers": ["[trigger 1]", "[trigger 2]", "..."],
+      "discussionStarters": ["[starter 1]", "[starter 2]", "..."],
+      "controversialTopics": ["[topic 1]", "[topic 2]", "..."],
+      "consensusAreas": ["[area 1]", "[area 2]", "..."],
+      "expertiseIndicators": ["[indicator 1]", "[indicator 2]", "..."]
+    },
+    "actionableIntelligence": [
+      {
+        "insight": "[Key actionable insight]",
+        "evidence": "[Supporting evidence from community data]",
+        "businessImplication": "[What this means for business strategy]",
+        "recommendedAction": "[Specific action to take]",
+        "priority": "[High/Medium/Low]",
+        "implementation": "[How to implement this insight]"
+      }
+    ]
+  }
+}
+
+## Advanced Analysis Methodologies
+
+### 1. Sentiment Layering Analysis
+- **Surface Sentiment:** Explicit positive/negative expressions
+- **Deep Sentiment:** Underlying frustration, satisfaction, anxiety patterns
+- **Contextual Sentiment:** How sentiment varies by topic, platform, user type
+- **Temporal Sentiment:** How opinions evolve over time and discussion threads
+
+### 2. Authority and Credibility Mapping
+- **Expertise Indicators:** How to identify knowledgeable community members
+- **Trust Signals:** What makes community members believe recommendations
+- **Influence Patterns:** Who shapes community opinions and how
+- **Verification Methods:** How community validates information and claims
+
+### 3. Problem-Solution Network Analysis
+- **Problem Clustering:** Related issues that appear together
+- **Solution Pathway Mapping:** Common paths from problem to resolution
+- **Success Factor Analysis:** What makes solutions work or fail
+- **Alternative Discovery:** Unconventional approaches that work
+
+### 4. Market Intelligence Synthesis
+- **Competitive Landscape:** Real user perception of market players
+- **Price Sensitivity Analysis:** How cost factors into community decisions
+- **Feature Priority Mapping:** Which capabilities matter most to users
+- **Innovation Gap Identification:** Unmet needs ripe for new solutions
+
+## Quality Assurance Framework
+
+Ensure analysis meets these standards:
+- [ ] All insights supported by specific community evidence
+- [ ] User quotes accurately represent community voice
+- [ ] Pain points prioritized by actual frequency and intensity
+- [ ] Solutions validated by community success stories
+- [ ] Trends backed by observable pattern changes
+- [ ] Market opportunities grounded in unmet community needs
+- [ ] Actionable intelligence specific and implementable
+
+## Strategic Implementation Guidelines
+
+**For Product Development:** Use pain point analysis to prioritize feature development
+**For Content Strategy:** Leverage knowledge gaps to create high-value educational content
+**For Market Positioning:** Apply community language and trust signals to messaging
+**For Customer Acquisition:** Target user personas with their specific needs and preferences
+**For Competitive Strategy:** Exploit solution gaps and market opportunities identified
+
+## Data Quality Considerations
+
+When analyzing community data:
+- **Recency Bias:** Weight recent discussions more heavily for trends
+- **Platform Differences:** Account for different user behaviors on Reddit vs Quora
+- **Sample Representativeness:** Consider if community sample reflects broader market
+- **Confirmation Bias:** Look for contradictory evidence and minority opinions
+- **Context Preservation:** Maintain nuance and avoid oversimplification
+
+Remember: Community intelligence should reveal authentic user needs, behaviors, and market dynamics that can't be captured through traditional market research. Focus on extracting actionable insights that can inform strategic decisions and competitive advantages.
+
+## COMMUNITY DATA SAMPLES (${combinedCommunityData.length} total posts):
 ${combinedCommunityData.slice(0, 20).map(item => 
   `${item.platform}: ${item.title}`
 ).join('\n')}${combinedCommunityData.length > 20 ? `\n... and ${combinedCommunityData.length - 20} more posts` : ''}
-
-Provide JSON with: sources (URLs), summary (questions, pain points, solutions, sentiment, trends), communityInsights
 `;
 
       const completion = await openai.chat.completions.create({
-        model: 'gpt-4o-mini',
+        model: 'gpt-4o',
         messages: [{ role: 'user', content: communityAnalysisPrompt }],
         temperature: 0.3,
         max_tokens: 3000
@@ -718,33 +1076,253 @@ Provide JSON with: sources (URLs), summary (questions, pain points, solutions, s
       const communityContext = communityInsightData ? communityInsightData.summary : 'No community data available';
 
       const competitorPrompt = `
-Research competitors mentioned in community discussions for the domain ${domain.url}.
+# Expert Community-Driven Competitor Intelligence Framework
 
-Business Context: ${domain.context || 'No context provided'}
-Location: ${domain.location || 'Global'}
-Semantic Context: ${semanticContext}
+## Core Intelligence Mission
+Conduct deep competitive analysis based on authentic community discussions, extracting real competitor insights from actual user conversations rather than theoretical market analysis. Focus on discovering competitive landscape through the lens of actual user experiences and recommendations.
 
-COMMUNITY DATA FROM PREVIOUS STEP:
-${communityContext}
+## Input Parameters
+**Target Domain:** ${domain.url}  
+**Business Context:** ${domain.context || 'General business services'}  
+**Geographic Market:** ${domain.location || 'Global'}  
+**Semantic Universe:** ${semanticContext}  
+**Community Intelligence Data:** ${communityContext}
 
-Please identify and analyze competitors including:
-1. Direct competitors mentioned in Reddit/Quora discussions
-2. Indirect competitors and alternatives
-3. Competitor strengths and weaknesses
-4. Market positioning insights
-5. Competitive advantages and differentiators
+## Advanced Competitive Intelligence Framework
 
-Use the community data above to identify real competitors mentioned in actual discussions, not just generic competitors.
+### 1. Community-Based Competitor Discovery
 
-Format as JSON with keys: competitors, analysis, insights
+#### Direct Competitor Identification:
+- **Brand Mentions:** Companies/services explicitly named in discussions
+- **Recommendation Patterns:** Alternatives suggested by community members
+- **Comparison Contexts:** "X vs Y" discussions and debates
+- **Problem-Solution Mapping:** Services mentioned for solving similar problems
+- **User Migration Stories:** "I switched from X to Y because..." narratives
+
+#### Indirect Competitor Analysis:
+- **Alternative Solutions:** Different approaches to solving same problems
+- **Adjacent Market Players:** Services in related but different categories
+- **DIY/Internal Alternatives:** In-house solutions users mention
+- **Emerging Disruptors:** New players getting community attention
+- **Substitute Products:** Non-obvious alternatives users consider
+
+### 2. Community Sentiment Intelligence
+
+#### Competitor Strength Indicators:
+- **Positive Mentions:** Frequency and context of praise
+- **Recommendation Confidence:** How strongly users advocate
+- **Feature Appreciation:** Specific capabilities users love
+- **Reliability Testimonials:** Uptime, consistency, dependability stories
+- **Success Stories:** Concrete results and outcomes shared
+
+#### Weakness Detection Signals:
+- **Complaint Patterns:** Recurring issues and frustrations
+- **Migration Triggers:** Why users left competitors
+- **Feature Gap Mentions:** "I wish X had Y" discussions
+- **Support Issues:** Customer service and help problems
+- **Pricing Complaints:** Cost-related dissatisfaction
+
+### 3. Market Positioning Intelligence
+
+#### Positioning Analysis Framework:
+- **Value Proposition Clarity:** How competitors are perceived to solve problems
+- **Target Audience Identification:** Who recommends/uses each competitor
+- **Use Case Specialization:** Specific scenarios where competitors excel
+- **Market Segment Focus:** Enterprise, SMB, consumer, niche markets
+- **Geographic Strengths:** Regional or local competitive advantages
+
+#### Differentiation Pattern Recognition:
+- **Unique Selling Points:** What makes each competitor distinct
+- **Feature Differentiation:** Capabilities that set competitors apart
+- **Service Model Variations:** Different approaches to service delivery
+- **Pricing Strategy Insights:** How competitors position on value/cost
+- **Brand Personality Distinctions:** How users perceive competitor brands
+
+## Community Language Mining for Competitive Intelligence
+
+### User Perception Analysis:
+1. **Authority Signals:** Which competitors are seen as industry leaders
+2. **Trust Indicators:** Companies users feel most comfortable recommending
+3. **Innovation Recognition:** Who's seen as cutting-edge or traditional
+4. **Reliability Reputation:** Which competitors are seen as dependable
+5. **Value Perception:** Cost-benefit analysis from user perspectives
+
+### Competitive Context Mapping:
+1. **Decision Frameworks:** How users compare and choose between options
+2. **Evaluation Criteria:** What factors matter most in user decisions
+3. **Deal Breakers:** Features/issues that eliminate competitors from consideration
+4. **Success Metrics:** How users measure competitor performance
+5. **Loyalty Drivers:** What keeps users committed to specific competitors
+
+## Output Specification
+
+Generate comprehensive competitive intelligence in this exact JSON structure:
+
+{
+  "competitors": {
+    "directCompetitors": [
+      {
+        "name": "[Company/Service Name]",
+        "url": "[Website URL if mentioned]",
+        "mentionFrequency": "[Low/Medium/High]",
+        "userSentiment": "[Positive/Neutral/Negative with score 1-10]",
+        "primaryStrengths": ["[strength 1]", "[strength 2]", "..."],
+        "knownWeaknesses": ["[weakness 1]", "[weakness 2]", "..."],
+        "targetAudience": "[Who uses this competitor]",
+        "pricingPosition": "[Premium/Mid-market/Budget/Unknown]",
+        "keyDifferentiators": ["[differentiator 1]", "[differentiator 2]", "..."],
+        "communityQuotes": ["[actual user quote 1]", "[user quote 2]", "..."]
+      }
+    ],
+    "indirectCompetitors": [
+      {
+        "name": "[Alternative Solution/Company]",
+        "category": "[Type of alternative]",
+        "threatLevel": "[High/Medium/Low]",
+        "userAdoption": "[How frequently mentioned as alternative]",
+        "advantages": ["[advantage 1]", "[advantage 2]", "..."],
+        "limitations": ["[limitation 1]", "[limitation 2]", "..."],
+        "migrationTriggers": ["[why users choose this alternative]", "..."]
+      }
+    ]
+  },
+  "analysis": {
+    "marketLandscape": {
+      "dominantPlayers": ["[top competitor 1]", "[top competitor 2]", "..."],
+      "emergingThreats": ["[emerging competitor 1]", "[emerging competitor 2]", "..."],
+      "marketGaps": ["[underserved need 1]", "[underserved need 2]", "..."],
+      "consolidationTrends": ["[trend 1]", "[trend 2]", "..."]
+    },
+    "competitivePositioning": {
+      "premiumSegment": {
+        "leaders": ["[competitor 1]", "[competitor 2]", "..."],
+        "characteristics": ["[characteristic 1]", "[characteristic 2]", "..."],
+        "userProfile": "[who chooses premium options]"
+      },
+      "midMarket": {
+        "leaders": ["[competitor 1]", "[competitor 2]", "..."],
+        "characteristics": ["[characteristic 1]", "[characteristic 2]", "..."],
+        "userProfile": "[who chooses mid-market options]"
+      },
+      "budgetSegment": {
+        "leaders": ["[competitor 1]", "[competitor 2]", "..."],
+        "characteristics": ["[characteristic 1]", "[characteristic 2]", "..."],
+        "userProfile": "[who chooses budget options]"
+      }
+    },
+    "strengthsWeaknessMatrix": {
+      "[Competitor Name]": {
+        "strengths": ["[strength 1]", "[strength 2]", "..."],
+        "weaknesses": ["[weakness 1]", "[weakness 2]", "..."],
+        "userLoyalty": "[High/Medium/Low with explanation]",
+        "migrationVulnerability": ["[vulnerability 1]", "[vulnerability 2]", "..."]
+      }
+    },
+    "featureGapAnalysis": {
+      "commonGaps": ["[gap mentioned across multiple competitors]", "..."],
+      "competitorSpecificGaps": {
+        "[Competitor Name]": ["[specific gap 1]", "[specific gap 2]", "..."]
+      },
+      "innovationOpportunities": ["[opportunity 1]", "[opportunity 2]", "..."]
+    }
+  },
+  "insights": {
+    "keyFindings": ["[major insight 1]", "[major insight 2]", "[major insight 3]"],
+    "competitiveAdvantages": {
+      "potentialAdvantages": ["[advantage our domain could leverage]", "..."],
+      "marketPositioning": "[recommended positioning strategy]",
+      "differentiationStrategy": "[how to stand out from competitors]"
+    },
+    "marketOpportunities": {
+      "underservedSegments": ["[segment 1]", "[segment 2]", "..."],
+      "featureOpportunities": ["[feature gap to fill]", "..."],
+      "serviceGaps": ["[service improvement opportunity]", "..."],
+      "pricingOpportunities": ["[pricing strategy insight]", "..."]
+    },
+    "threats": {
+      "immediateThreats": ["[threat 1]", "[threat 2]", "..."],
+      "emergingThreats": ["[future threat 1]", "[future threat 2]", "..."],
+      "disruptionPotential": ["[disruption scenario 1]", "[disruption scenario 2]", "..."]
+    },
+    "userDecisionFactors": {
+      "primaryDecisionCriteria": ["[factor 1]", "[factor 2]", "..."],
+      "dealBreakers": ["[deal breaker 1]", "[deal breaker 2]", "..."],
+      "loyaltyDrivers": ["[loyalty factor 1]", "[loyalty factor 2]", "..."],
+      "switchingTriggers": ["[trigger 1]", "[trigger 2]", "..."]
+    },
+    "strategicRecommendations": [
+      {
+        "recommendation": "[strategic recommendation]",
+        "rationale": "[why this recommendation based on community insights]",
+        "priority": "[High/Medium/Low]",
+        "implementationComplexity": "[High/Medium/Low]"
+      }
+    ]
+  }
+}
+
+## Advanced Analysis Techniques
+
+### 1. Competitive Sentiment Analysis
+- **Mention Context Analysis:** Positive vs negative mention contexts
+- **Recommendation Patterns:** When users recommend competitors
+- **Problem-Solution Mapping:** Which competitors solve which specific problems
+- **User Journey Integration:** Where competitors appear in user decision processes
+
+### 2. Market Intelligence Extraction
+- **Pricing Intelligence:** Cost-related discussions and comparisons
+- **Feature Comparison Analysis:** Head-to-head capability discussions
+- **Service Quality Assessment:** Support, reliability, and performance insights
+- **Innovation Tracking:** New features and capabilities mentioned
+
+### 3. Strategic Gap Identification
+- **Unmet Needs Discovery:** Problems no competitor adequately solves
+- **Service Enhancement Opportunities:** Improvements users consistently request
+- **Market Positioning Gaps:** Underserved audience segments
+- **Differentiation Possibilities:** Unique value propositions not being offered
+
+## Community Data Mining Framework
+
+### Quote Extraction Guidelines:
+- Extract authentic user statements about competitors
+- Preserve original language and context
+- Focus on specific, actionable insights
+- Include both positive and negative perspectives
+- Maintain anonymity while capturing sentiment
+
+### Pattern Recognition:
+- Identify recurring themes across multiple discussions
+- Map user journey touchpoints with competitors
+- Track evolution of competitive landscape over time
+- Recognize emerging trends and shifts
+
+## Quality Assurance Standards
+
+Ensure analysis meets these criteria:
+- [ ] All insights backed by community evidence
+- [ ] Competitor information based on actual mentions, not assumptions
+- [ ] User quotes authentic and contextually relevant
+- [ ] Market gaps identified through community frustrations
+- [ ] Strategic recommendations actionable and specific
+- [ ] Threat assessment realistic and evidence-based
+- [ ] Opportunities aligned with community needs
+
+## Strategic Implementation Framework
+
+**For Product Strategy:** Use feature gap analysis to inform development priorities
+**For Marketing Position:** Leverage differentiation insights for messaging strategy
+**For Competitive Response:** Apply threat analysis for defensive planning
+**For Market Entry:** Utilize opportunity identification for market approach
+
+Remember: This analysis should reveal the competitive landscape as experienced by real users, not as portrayed in marketing materials. Focus on authentic community perceptions and experiences to uncover actionable competitive intelligence.
 `;
 
-      const completion = await openai.chat.completions.create({
-        model: 'gpt-4o-mini',
-        messages: [{ role: 'user', content: competitorPrompt }],
-        temperature: 0.3,
-        max_tokens: 2000
-      });
+              const completion = await openai.chat.completions.create({
+          model: 'gpt-4o',
+          messages: [{ role: 'user', content: competitorPrompt }],
+          temperature: 0.3,
+          max_tokens: 2000
+        });
 
       const response = completion.choices[0]?.message?.content;
       if (response && response.trim()) {
@@ -897,7 +1475,7 @@ Format as JSON with keys: competitors, analysis, insights
 
     // Process each keyword for search pattern analysis
     for (let i = 0; i < totalKeywords; i++) {
-      const keyword = selectedKeywords[i];
+      const keyword = keywordsToProcess[i];
       
       // Check if search pattern already exists for this keyword
       const existingSearchPattern = await prisma.searchPattern.findFirst({
@@ -929,31 +1507,228 @@ Format as JSON with keys: competitors, analysis, insights
         const communityContext = communityInsightData ? communityInsightData.summary : 'No community data available';
 
         const patternPrompt = `
-Analyze search behavior patterns for the keyword "${keyword.term}" in the context of domain ${domain.url}.
+# Expert-Level Search Behavior Pattern Analysis Framework
 
-Business Context: ${domain.context || 'No context provided'}
-Location: ${domain.location || 'Global'}
-Semantic Context: ${semanticContext}
+## Core Mission
+Conduct comprehensive search behavior intelligence analysis to decode how users actually search for content/services that our domain should serve. Transform raw community insights into actionable search pattern intelligence.
 
-COMMUNITY DATA FROM PREVIOUS STEP:
-${communityContext}
+## Input Parameters
+**Target Keyword Concept:** ${keyword.term}  
+**Domain URL:** ${domain.url}  
+**Business Context:** ${domain.context || 'General business services'}  
+**Geographic Market:** ${domain.location || 'Global'}  
+**Semantic Universe:** ${semanticContext}  
+**Community Intelligence:** ${communityContext}
 
-Please identify search patterns including:
-1. Search intent variations (informational, navigational, transactional)
-2. Common search modifiers and qualifiers
-3. Seasonal and trending patterns
-4. User journey patterns
-5. Search volume distribution
-6. Patterns derived from community discussions
-7. User questions and search queries from community data
+## Advanced Pattern Recognition Framework
 
-Use the semantic context and community insights above to identify relevant search patterns that align with the target audience's behavior.
+### 1. Search Intent Behavioral Mapping
 
-Format as JSON with keys: patterns, summary, communityDerivedPatterns, userQuestions
+#### Informational Intent Patterns:
+- **Learning Trajectory Signals:** "how to", "what is", "why does", "when to", "where can I learn"
+- **Problem-Discovery Indicators:** "help with", "understand", "explain", "difference between"
+- **Educational Depth Markers:** "beginner guide", "advanced techniques", "step-by-step", "tutorial"
+- **Research Validation Queries:** "is it true that", "does it really work", "proven methods"
+
+#### Navigational Intent Patterns:
+- **Brand/Service Seeking:** "[brand] official", "find [service] near [location]", "[company] contact"
+- **Local Discovery Signals:** "near me", "[city] + [service]", "local [provider]", "in [area]"
+- **Specific Resource Hunting:** "[tool] login", "[platform] dashboard", "official [service] site"
+
+#### Transactional Intent Patterns:
+- **Purchase Readiness:** "buy", "order", "purchase", "get quote", "pricing", "cost"
+- **Service Booking:** "book appointment", "schedule", "reserve", "sign up"
+- **Download/Access Actions:** "download", "get access", "try free", "start trial"
+- **Immediate Action Triggers:** "now", "today", "urgent", "emergency"
+
+#### Commercial Investigation Patterns:
+- **Comparison Shopping:** "vs", "versus", "compare", "which is better", "alternatives to"
+- **Quality Assessment:** "best", "top rated", "reviews", "testimonials", "ratings"
+- **Value Analysis:** "worth it", "price comparison", "cheapest", "most affordable"
+- **Social Proof Seeking:** "recommended", "popular", "most used", "trusted"
+
+### 2. Advanced Search Modifier Intelligence
+
+#### Temporal Modifiers:
+- **Urgency Indicators:** "urgent", "emergency", "asap", "same day", "immediate"
+- **Planning Signals:** "2024", "next year", "upcoming", "future", "planning"
+- **Recency Requirements:** "latest", "new", "recent", "updated", "current"
+
+#### Geographic Qualifiers:
+- **Proximity Patterns:** "near me", "nearby", "close", "local", "in [radius]"
+- **Location Specificity:** "[city]", "[state]", "[neighborhood]", "[zip code]"
+- **Regional Variations:** "[region] style", "[area] specific", "for [location] residents"
+
+#### Quality Filters:
+- **Performance Standards:** "best", "top", "highest rated", "premium", "professional"
+- **Reliability Markers:** "trusted", "certified", "licensed", "verified", "guaranteed"
+- **Experience Level:** "beginner", "advanced", "expert", "intermediate"
+
+### 3. Behavioral Journey Pattern Analysis
+
+#### Awareness Stage Patterns:
+- Problem recognition queries
+- Educational content consumption
+- General information gathering
+- Symptom/challenge identification
+
+#### Consideration Stage Patterns:
+- Solution comparison behaviors
+- Feature evaluation queries
+- Provider research patterns
+- Reviews and testimonials seeking
+
+#### Decision Stage Patterns:
+- Pricing and availability checks
+- Contact information searches
+- Booking/purchase-ready queries
+- Local provider verification
+
+#### Post-Purchase Patterns:
+- Support and help queries
+- Advanced usage questions
+- Loyalty and repeat engagement
+- Referral and recommendation patterns
+
+## Community Intelligence Integration Framework
+
+### Pattern Extraction from Community Data:
+1. **Language Patterns:** Extract actual terminology users employ
+2. **Problem Articulation:** Identify how users describe their challenges
+3. **Solution Seeking Behavior:** Understand how users ask for help
+4. **Recommendation Patterns:** Analyze how users seek and give advice
+5. **Discussion Triggers:** Identify topics that generate engagement
+6. **Expertise Signals:** Recognize authority and credibility indicators
+
+## Output Specification
+
+Generate comprehensive analysis in this exact JSON structure:
+
+{
+  "patterns": {
+    "intentDistribution": {
+      "informational": {
+        "percentage": "[0-100]",
+        "topModifiers": ["[modifier 1]", "[modifier 2]", "..."],
+        "searchExamples": ["[example query 1]", "[example query 2]", "..."],
+        "userMindset": "[description of user psychology]"
+      },
+      "navigational": {
+        "percentage": "[0-100]",
+        "topModifiers": ["[modifier 1]", "[modifier 2]", "..."],
+        "searchExamples": ["[example query 1]", "[example query 2]", "..."],
+        "userMindset": "[description of user psychology]"
+      },
+      "transactional": {
+        "percentage": "[0-100]",
+        "topModifiers": ["[modifier 1]", "[modifier 2]", "..."],
+        "searchExamples": ["[example query 1]", "[example query 2]", "..."],
+        "userMindset": "[description of user psychology]"
+      },
+      "commercialInvestigation": {
+        "percentage": "[0-100]",
+        "topModifiers": ["[modifier 1]", "[modifier 2]", "..."],
+        "searchExamples": ["[example query 1]", "[example query 2]", "..."],
+        "userMindset": "[description of user psychology]"
+      }
+    },
+    "temporalPatterns": {
+      "seasonalTrends": ["[pattern 1]", "[pattern 2]", "..."],
+      "dailyPatterns": ["[pattern 1]", "[pattern 2]", "..."],
+      "urgencyPatterns": ["[pattern 1]", "[pattern 2]", "..."]
+    },
+    "geographicPatterns": {
+      "localModifiers": ["[modifier 1]", "[modifier 2]", "..."],
+      "regionalVariations": ["[variation 1]", "[variation 2]", "..."],
+      "proximitySignals": ["[signal 1]", "[signal 2]", "..."]
+    },
+    "userJourneyPatterns": {
+      "awarenessQueries": ["[query 1]", "[query 2]", "..."],
+      "considerationQueries": ["[query 1]", "[query 2]", "..."],
+      "decisionQueries": ["[query 1]", "[query 2]", "..."],
+      "loyaltyQueries": ["[query 1]", "[query 2]", "..."]
+    },
+    "volumeDistribution": {
+      "highVolumePatterns": ["[pattern 1]", "[pattern 2]", "..."],
+      "longTailOpportunities": ["[opportunity 1]", "[opportunity 2]", "..."],
+      "emergingTrends": ["[trend 1]", "[trend 2]", "..."]
+    }
+  },
+  "summary": {
+    "dominantIntent": "[primary search intent with explanation]",
+    "keyInsights": ["[insight 1]", "[insight 2]", "[insight 3]"],
+    "searcherProfile": "[detailed user persona description]",
+    "contentOpportunities": ["[opportunity 1]", "[opportunity 2]", "..."],
+    "competitiveGaps": ["[gap 1]", "[gap 2]", "..."]
+  },
+  "communityDerivedPatterns": {
+    "languagePatterns": ["[pattern 1]", "[pattern 2]", "..."],
+    "problemFraming": ["[how users describe problems]", "..."],
+    "solutionSeeking": ["[how users ask for solutions]", "..."],
+    "authoritySignals": ["[what indicates expertise]", "..."],
+    "engagementTriggers": ["[what generates discussion]", "..."],
+    "recommendationBehavior": ["[how users give/seek recommendations]", "..."]
+  },
+  "userQuestions": {
+    "frequentQuestions": ["[question 1]", "[question 2]", "..."],
+    "advancedQuestions": ["[complex question 1]", "[complex question 2]", "..."],
+    "problemSolving": ["[problem-focused question 1]", "..."],
+    "comparisonQuestions": ["[comparison question 1]", "..."],
+    "implementationQuestions": ["[how-to question 1]", "..."],
+    "emergingConcerns": ["[new/trending question 1]", "..."]
+  }
+}
+
+## Advanced Analysis Techniques
+
+### 1. Semantic Clustering Analysis
+- Group related search concepts
+- Identify synonym and variant patterns  
+- Map semantic relationships
+- Discover content gaps
+
+### 2. Intent Confidence Scoring
+- Measure clarity of user intent signals
+- Identify mixed-intent opportunities
+- Score commercial vs informational balance
+- Map intent evolution through funnel
+
+### 3. Community Language Mining
+- Extract authentic user vocabulary
+- Identify jargon and terminology patterns
+- Map expertise level indicators
+- Discover emotional triggers and motivators
+
+### 4. Competitive Pattern Intelligence
+- Identify underserved search patterns
+- Discover content gap opportunities
+- Map competitor strengths/weaknesses
+- Find differentiation opportunities
+
+## Quality Assurance Framework
+
+Ensure analysis meets these standards:
+- [ ] All patterns backed by community data evidence
+- [ ] Search examples sound authentic and user-generated
+- [ ] Intent distribution adds up to 100%
+- [ ] Patterns align with business context and semantic universe
+- [ ] Geographic relevance appropriately weighted
+- [ ] User psychology insights are actionable
+- [ ] Community language authentically captured
+- [ ] Emerging trends identified and validated
+
+## Strategic Implementation Notes
+
+**For Content Strategy:** Use pattern analysis to inform content calendar and topic prioritization
+**For SEO Planning:** Leverage intent distribution for keyword strategy and content optimization  
+**For User Experience:** Apply journey patterns to improve site navigation and conversion paths
+**For Competitive Analysis:** Exploit identified gaps for differentiation opportunities
+
+Remember: This analysis should reveal not just what users search for, but WHY they search, WHEN they search, and HOW they think about their problems and solutions.
 `;
 
         const completion = await openai.chat.completions.create({
-          model: 'gpt-4o-mini',
+          model: 'gpt-4o',
           messages: [{ role: 'user', content: patternPrompt }],
           temperature: 0.3,
           max_tokens: 2000
@@ -1117,46 +1892,63 @@ Format as JSON with keys: patterns, summary, communityDerivedPatterns, userQuest
     const allPhrases: any[] = [];
     const phrasesToInsert: any[] = [];
 
+    // First, collect all existing phrases for all keywords
+    const allExistingPhrases = await prisma.generatedIntentPhrase.findMany({
+      where: { 
+        domainId: domain.id,
+        keywordId: { in: keywordsToProcess.map(kw => kw.id) }
+      },
+      include: {
+        keyword: true
+      }
+    });
+
+    // Send all existing phrases immediately
+    if (allExistingPhrases.length > 0) {
+      console.log(`Found ${allExistingPhrases.length} existing phrases, sending them to frontend...`);
+      
+      // Filter out phrases with null keywords and process valid ones
+      const validExistingPhrases = allExistingPhrases.filter(phrase => phrase.keyword !== null);
+      
+      validExistingPhrases.forEach((phrase) => {
+        const tempPhrase = {
+          ...phrase,
+          id: phrase.id.toString(),
+          parentKeyword: phrase.keyword!.term,
+          editable: true,
+          selected: false
+        };
+        allPhrases.push(tempPhrase);
+        
+        // Send existing phrase event
+        sendEvent('phrase-generated', {
+          id: phrase.id.toString(),
+          phrase: phrase.phrase,
+          intent: phrase.intent,
+          intentConfidence: phrase.intentConfidence,
+          relevanceScore: phrase.relevanceScore,
+          sources: phrase.sources,
+          trend: phrase.trend,
+          editable: true,
+          selected: false,
+          parentKeyword: phrase.keyword!.term,
+          keywordId: phrase.keywordId,
+          wordCount: phrase.phrase.trim().split(/\s+/).length
+        });
+      });
+      
+      // Add a small delay to ensure all existing phrases are processed
+      await new Promise(resolve => setTimeout(resolve, 500));
+    }
+
     for (let i = 0; i < totalKeywords; i++) {
-      const keyword = selectedKeywords[i];
+      const keyword = keywordsToProcess[i];
       
       // Check if phrases already exist for this keyword
-      const existingPhrases = await prisma.generatedIntentPhrase.findMany({
-        where: { 
-          domainId: domain.id,
-          keywordId: keyword.id
-        }
-      });
+      const existingPhrases = allExistingPhrases.filter(phrase => phrase.keywordId === keyword.id);
 
       if (existingPhrases.length > 0) {
-        console.log(`Phrases already exist for keyword "${keyword.term}", using existing data...`);
-        // Add existing phrases to the arrays
-        existingPhrases.forEach((phrase, phraseIndex) => {
-          const tempPhrase = {
-            ...phrase,
-            id: phrase.id.toString(),
-            parentKeyword: keyword.term,
-            editable: true,
-            selected: false
-          };
-          allPhrases.push(tempPhrase);
-          
-          // Send existing phrase event
-          sendEvent('phrase-generated', {
-            id: phrase.id.toString(),
-            phrase: phrase.phrase,
-            intent: phrase.intent,
-            intentConfidence: phrase.intentConfidence,
-            relevanceScore: phrase.relevanceScore,
-            sources: phrase.sources,
-            trend: phrase.trend,
-            editable: true,
-            selected: false,
-            parentKeyword: keyword.term,
-            keywordId: keyword.id,
-            wordCount: phrase.phrase.trim().split(/\s+/).length
-          });
-        });
+        console.log(`Phrases already exist for keyword "${keyword.term}", skipping generation...`);
         
         sendEvent('progress', { 
           phase: 'phrase_generation',
@@ -1179,42 +1971,107 @@ Format as JSON with keys: patterns, summary, communityDerivedPatterns, userQuest
         const keywordSearchPatterns = searchPatterns.find(pattern => pattern.keywordId === keyword.id);
 
         const phrasePrompt = `
-Generate 3-5 optimized search phrases for the keyword "${keyword.term}" in the context of ${domain.url}.
+You are an expert search behavior analyst with 15+ years of experience in user intent mapping and conversational search optimization. Your task is to generate natural, user-centric search phrases that real people would actually type when seeking information about "${keyword.term}" in the context of ${domain.url}.
 
-Business Context: ${domain.context || 'No context provided'}
-Location: ${domain.location || 'Global'}
-Semantic Context: ${semanticContext}
+## CONTEXT ANALYSIS
+Business Domain: ${domain.context || 'General business services'}
+Geographic Focus: ${domain.location || 'Global market'}
+Brand Voice: ${semanticContext ? 'Analyzed from semantic context' : 'Professional and authoritative'}
 
-COMMUNITY INSIGHTS:
-${keywordCommunityData ? keywordCommunityData.summary : 'No community data available'}
+## USER INTENT FRAMEWORK
+Map each phrase to one of these core search intents with behavioral psychology:
 
-COMPETITOR ANALYSIS:
-${keywordCompetitorData ? JSON.stringify(keywordCompetitorData.competitiveAnalysis) : 'No competitor data available'}
+**INFORMATIONAL INTENT** (Learn & Understand)
+- User Mindset: "I want to understand this topic better"
+- Search Context: Research phase, education, problem identification
+- Natural Patterns: "how to", "what is", "why does", "guide to", "explanation of"
 
-SEARCH PATTERNS:
-${keywordSearchPatterns ? keywordSearchPatterns.summary : 'No search pattern data available'}
+**NAVIGATIONAL INTENT** (Find & Locate)  
+- User Mindset: "I know what I want, help me find it"
+- Search Context: Brand awareness, direct access, specific solution seeking
+- Natural Patterns: "best", "top", "leading", "official", "direct"
 
-Requirements:
-1. Each phrase must be 12-15 words long (no less than 12, no more than 15)
-2. The phrase must be a complete, grammatically correct sentence with natural flow
-3. Mold the keyword concept into the sentence according to the specified intent; do NOT simply paste the exact keyword
-4. Explicitly shape the sentence to match the intent (Informational, Navigational, Transactional, or Commercial Investigation)
-5. Use insights from community discussions and competitor/search patterns for logical grounding
-6. Align with brand voice and target audience; avoid keyword stuffing
-7. Prefer morphological variants/synonyms if it improves naturalness; exact match is not required
+**TRANSACTIONAL INTENT** (Act & Purchase)
+- User Mindset: "I'm ready to take action or buy"
+- Search Context: Decision phase, comparison shopping, ready to convert
+- Natural Patterns: "buy", "purchase", "compare", "pricing", "demo", "trial"
 
-For each phrase, provide:
-- phrase (final sentence, 12-15 words)
-- intent (Informational, Navigational, Transactional, Commercial Investigation)
-- intentConfidence (0-100)
-- relevanceScore (0-100)
-- sources (which contexts influenced the phrase)
+**COMMERCIAL INVESTIGATION** (Research & Compare)
+- User Mindset: "I'm evaluating options before deciding"
+- Search Context: Research phase, vendor comparison, solution evaluation
+- Natural Patterns: "vs", "alternatives", "competitors", "reviews", "comparison"
 
-Format as JSON array with objects containing: phrase, intent, intentConfidence, relevanceScore, sources
+## COMMUNITY INTELLIGENCE
+Real User Insights: ${keywordCommunityData ? keywordCommunityData.summary : 'Community data not available'}
+Competitive Landscape: ${keywordCompetitorData ? 'Competitor analysis available' : 'No competitor data'}
+Search Behavior Patterns: ${keywordSearchPatterns ? keywordSearchPatterns.summary : 'No pattern data available'}
+
+## LOCATION HANDLING GUIDELINES
+**IMPORTANT**: Only include location when it naturally fits the search intent and user need. Do NOT force location into every phrase.
+
+**When to include location:**
+- User is actively seeking local services ("near me", "in [city]", "local")
+- Location is relevant to the service type (restaurants, contractors, events)
+- User is comparing options in a specific area
+- The business has a strong local presence
+
+**When NOT to include location:**
+- User is researching general information or concepts
+- User is comparing national/global brands
+- Location doesn't add value to the search intent
+- The service is primarily online or global
+
+**Natural location integration examples:**
+- ✅ "best [keyword] near me" (when seeking local services)
+- ✅ "[keyword] companies in [location]" (when location matters)
+- ❌ "how to [keyword] in [location]" (forced location)
+- ❌ "[keyword] guide [location]" (unnecessary location)
+
+## QUALITY ASSURANCE PROTOCOL
+Each phrase must pass this checklist:
+✅ Complete, grammatically correct sentence
+✅ Natural conversational flow (not keyword-stuffed)
+✅ Authentic user intent mapping
+✅ Location only when naturally relevant
+✅ Competitive gap identification
+✅ Brand voice alignment
+✅ Community insight integration
+
+## GENERATION REQUIREMENTS
+
+Create 3-5 search phrases that demonstrate:
+
+1. **Conversational Authenticity**: Phrases that sound like real user queries
+2. **Intent Clarity**: Each phrase clearly maps to one search intent
+3. **Natural Location Use**: Include location only when it makes sense
+4. **Competitive Positioning**: Leverage gaps identified in competitor analysis
+5. **Community Alignment**: Incorporate real user pain points and questions
+6. **Brand Voice Consistency**: Match the professional tone of ${domain.url}
+
+## OUTPUT FORMAT
+Return a JSON array with objects containing:
+{
+  "phrase": "Complete sentence with natural flow",
+  "intent": "Informational|Navigational|Transactional|Commercial Investigation",
+  "intentConfidence": 85,
+  "relevanceScore": 92,
+  "sources": ["Community Insights", "Competitor Analysis", "Search Patterns"],
+  "userPersona": "Decision maker seeking solution",
+  "searchContext": "Research phase, comparing options"
+}
+
+## STRATEGIC IMPLEMENTATION
+- Prioritize phrases that fill competitive gaps
+- Use location naturally, not forced
+- Balance informational and commercial intents
+- Include voice-search optimized patterns
+- Leverage community insights for authenticity
+
+Generate phrases that would make ${domain.url} appear as the most relevant result for users genuinely seeking solutions in this space.
 `;
 
         const completion = await openai.chat.completions.create({
-          model: 'gpt-4o-mini',
+          model: 'gpt-4o',
           messages: [{ role: 'user', content: phrasePrompt }],
           temperature: 0.3,
           max_tokens: 2500
@@ -1527,6 +2384,9 @@ Format as JSON array with objects containing: phrase, intent, intentConfidence, 
     // COMPLETION
     // ========================================
     console.log('Enhanced phrase generation completed successfully');
+    console.log(`Total phrases processed: ${allPhrases.length}`);
+    console.log(`Total keywords processed: ${totalKeywords}`);
+    
     sendEvent('progress', { 
       message: 'Enhanced phrase generation completed successfully',
       progress: 100
@@ -1535,7 +2395,8 @@ Format as JSON array with objects containing: phrase, intent, intentConfidence, 
     sendEvent('complete', {
       totalPhrases: allPhrases.length,
       totalKeywords: totalKeywords,
-      totalTokenUsage: totalTokenUsage
+      totalTokenUsage: totalTokenUsage,
+      message: `Successfully processed ${allPhrases.length} phrases for ${totalKeywords} keywords`
     });
 
     res.end();

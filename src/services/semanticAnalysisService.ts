@@ -118,7 +118,7 @@ Return ONLY a valid JSON object with this exact structure:
 This semantic analysis will be used by subsequent phases for keyword generation, intent classification, and phrase generation. Ensure all insights are specific, actionable, and aligned with the business context.`;
 
     const response = await openai.chat.completions.create({
-      model: 'gpt-4o-mini',
+      model: 'gpt-4o',
       messages: [{ role: 'user', content: prompt }],
       temperature: 0.3,
       max_tokens: 2000,

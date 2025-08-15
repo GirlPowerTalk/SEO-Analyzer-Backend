@@ -152,7 +152,7 @@ Return ONLY a valid JSON object with this exact structure:
 - Focus on conversion optimization and user experience improvements`;
 
     const response = await openai.chat.completions.create({
-      model: 'gpt-4o-mini',
+      model: 'gpt-4o',
       messages: [{ role: 'user', content: prompt }],
       temperature: 0.3,
       max_tokens: 2500,
