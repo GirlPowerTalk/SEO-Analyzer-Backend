@@ -35989,10 +35989,11 @@ export namespace Prisma {
 
   export type DomainWhereUniqueInput = Prisma.AtLeast<{
     id?: number
-    url?: string
+    url_userId?: DomainUrlUserIdCompoundUniqueInput
     AND?: DomainWhereInput | DomainWhereInput[]
     OR?: DomainWhereInput[]
     NOT?: DomainWhereInput | DomainWhereInput[]
+    url?: StringFilter<"Domain"> | string
     context?: StringNullableFilter<"Domain"> | string | null
     userId?: IntNullableFilter<"Domain"> | number | null
     createdAt?: DateTimeFilter<"Domain"> | Date | string
@@ -36026,7 +36027,7 @@ export namespace Prisma {
     modelPerformances?: ModelPerformanceListRelationFilter
     competitorTrackings?: CompetitorTrackingListRelationFilter
     performanceInsights?: PerformanceInsightListRelationFilter
-  }, "id" | "url">
+  }, "id" | "url_userId">
 
   export type DomainOrderByWithAggregationInput = {
     id?: SortOrder
@@ -41119,6 +41120,11 @@ export namespace Prisma {
 
   export type PerformanceInsightOrderByRelationAggregateInput = {
     _count?: SortOrder
+  }
+
+  export type DomainUrlUserIdCompoundUniqueInput = {
+    url: string
+    userId: number
   }
 
   export type DomainCountOrderByAggregateInput = {

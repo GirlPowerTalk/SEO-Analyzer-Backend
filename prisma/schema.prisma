@@ -26,7 +26,7 @@ model User {
 
 model Domain {
   id        Int      @id @default(autoincrement())
-  url       String   @unique
+  url       String
   context   String?  @db.Text
   userId    Int?
   user      User?    @relation(fields: [userId], references: [id])
@@ -60,6 +60,9 @@ model Domain {
   modelPerformances ModelPerformance[]
   competitorTrackings CompetitorTracking[]
   performanceInsights PerformanceInsight[]
+
+  @@unique([url, userId])
+  @@index([userId])
 }
 
 model CrawlResult {
