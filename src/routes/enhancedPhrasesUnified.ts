@@ -629,134 +629,266 @@ const performEnhancedCommunityMining = async (businessContext: string, domain: a
 };
 
 // ===============================================
-// REVOLUTIONARY SEO INTENT PHRASE GENERATION PROMPT v4.0
+// 1. FIXED INTENT-BASED PHRASE GENERATION PROMPT
 // ===============================================
 
-const createAdvancedPhraseGenerationPrompt = (
-  keyword: string,
-  domain: string,
-  context: string,
-  location: string,
-  semanticContext: string,
-  communityInsights: any,
-  competitorData: any,
-  searchPatterns: any
+const createRealDataPhrasePrompt = (
+  keyword: any,
+  domain: any,
+  realQuestions: any[],
+  realPhrases: any[],
+  userLanguagePatterns: any,
+  semanticContext: string
 ) => `
-# ELITE SEO INTENT PHRASE ARCHITECT v4.0
-## 2025 Advanced Search Intent Mapping
+# INTENT-FOCUSED PHRASE GENERATOR v6.0
+## Real User Intent Mapping
+
+**CRITICAL MISSION:** Generate COMPLETE search phrases that users would actually type, organized by specific search intent.
 
 **TARGET ANALYSIS:**
-• Keyword: "${keyword}"
-• Domain: ${domain}
-• Context: ${context}
-• Location: ${location}
+• Primary Keyword: "${keyword.term}"
+• Domain: ${domain.url}
+• Context: ${domain.context || 'General business'}
 
-**COMMUNITY INTELLIGENCE:**
-${communityInsights?.summary ? JSON.stringify(communityInsights.summary).substring(0, 500) + '...' : 'Processing community data...'}
+**REAL USER DATA:**
+${realQuestions.slice(0, 8).map((q: any) => `• "${q.question}"`).join('\n')}
 
-**COMPETITOR INSIGHTS:**
-${competitorData?.competitorList || 'No competitor data available'}
+**USER LANGUAGE PATTERNS:**
+${userLanguagePatterns.solutionSeekers?.slice(0, 5).join(', ') || 'help, find, looking for'}
 
-## MODERN INTENT FRAMEWORK 2025
+## INTENT-SPECIFIC GENERATION RULES
 
-### 🎯 INTENT CATEGORIES & SCORING
+### 1. INFORMATIONAL INTENT (40% weight)
+**User Psychology:** "I need to learn/understand something"
+**Required Elements:**
+- Question words: How, What, Why, When, Where
+- Learning indicators: guide, tutorial, tips, learn, understand
+- Problem-solving: help with, fix, solve, improve
 
-**1. INFORMATIONAL (Education/Research)**
-- Psychology: "I need to understand/learn"
-- Patterns: "how to", "what is", "guide to", "benefits of", "why"
-- Voice Search: "tell me about", "explain", "show me how"
-- Modern Modifiers: "complete guide", "2025 trends", "proven methods"
+**Template Patterns:**
+- "How to [action] ${keyword.term} [for better results]"
+- "What is the best way to [implement/use] ${keyword.term}"
+- "Complete guide to ${keyword.term} [for specific audience]"
+- "Why ${keyword.term} is important for [business outcome]"
 
-**2. NAVIGATIONAL (Specific Targeting)**
-- Psychology: "I know what I want, help me find it"
-- Patterns: "best [service]", "[location] + [service]", "top rated"
-- Voice Search: "find [service] near me", "where can I"
-- Modern Modifiers: "certified", "professional", "trusted"
+### 2. NAVIGATIONAL INTENT (20% weight)
+**User Psychology:** "I know what I want, help me find it"
+**Required Elements:**
+- Quality indicators: best, top, professional, certified
+- Location modifiers: near me, local, in [city]
+- Specific targeting: for [audience], [industry] specific
 
-**3. TRANSACTIONAL (Action/Purchase)**
-- Psychology: "I'm ready to act/buy"
-- Patterns: "hire", "book", "buy", "get", "order", "contact"
-- Voice Search: "I want to", "help me", "can you"
-- Modern Modifiers: "free consultation", "instant", "same day"
+**Template Patterns:**
+- "Best ${keyword.term} services [in location]"
+- "Top rated ${keyword.term} professionals near me"
+- "Certified ${keyword.term} experts [for industry]"
+- "Professional ${keyword.term} company [location]"
 
-**4. COMMERCIAL INVESTIGATION (Comparison)**
-- Psychology: "I'm evaluating options"
-- Patterns: "vs", "compare", "reviews", "cost", "which is better"
-- Voice Search: "should I", "is it worth", "what's the difference"
-- Modern Modifiers: "honest review", "case study", "ROI"
+### 3. TRANSACTIONAL INTENT (25% weight)
+**User Psychology:** "I'm ready to take action/buy"
+**Required Elements:**
+- Action words: hire, buy, get, book, order, contact
+- Urgency: now, today, immediate, emergency
+- Service-focused: consultation, quote, appointment
 
-### 🚀 2025 OPTIMIZATION STRATEGIES
+**Template Patterns:**
+- "Hire ${keyword.term} expert [for specific need]"
+- "Get ${keyword.term} consultation [today/now]"
+- "Book ${keyword.term} services [in location]"
+- "Contact ${keyword.term} professional [for project]"
 
-**Voice Search Patterns:**
-- Natural question format: "How can I [achieve goal] with [keyword]?"
-- Conversational length: 8-15 words optimal
-- Action-oriented: "Help me find", "Show me how", "What's the best way"
+### 4. COMMERCIAL INVESTIGATION (15% weight)
+**User Psychology:** "I'm comparing options before deciding"
+**Required Elements:**
+- Comparison words: vs, compare, which, alternatives
+- Evaluation: reviews, cost, price, worth it
+- Decision support: best choice, right option
 
-**Entity Recognition Integration:**
-- Include relevant entities: brands, locations, professionals, tools
-- Entity + Intent combinations: "[Professional] + [Location] + [Service]"
-- Question entities: "Who", "What", "Where", "When", "Why", "How"
+**Template Patterns:**
+- "Compare ${keyword.term} options and pricing"
+- "${keyword.term} cost vs alternatives [in location]"
+- "Which ${keyword.term} service is worth it"
+- "Best ${keyword.term} reviews and comparisons"
 
-**Local Intent Enhancement (when relevant):**
-- Natural local phrases: "near me", "in [city]", "local [service]"
-- Service area targeting: "[city] [service] expert"
-- Emergency/urgent local: "emergency [service] [location]"
+## OUTPUT FORMAT
 
-**Content Gap Targeting:**
-- Competitor weakness phrases based on community insights
-- Underserved question patterns from Reddit/Quora data
-- Emerging trend phrases from community discussions
+Generate EXACTLY 5 complete phrases following this JSON structure:
 
-## 🎯 GENERATION REQUIREMENTS
+{
+  "phrases": [
+    {
+      "phrase": "How to implement effective ${keyword.term} strategies for small business growth",
+      "intent": "Informational",
+      "intentConfidence": 90,
+      "relevanceScore": 85,
+      "conversionPotential": 70,
+      "voiceSearchOptimized": true,
+      "wordCount": 10,
+      "intentJustification": "Uses 'how to' pattern, educational focus, problem-solving orientation",
+      "targetAudience": "small business owners seeking implementation guidance",
+      "searchVolumePrediction": "Medium"
+    },
+    {
+      "phrase": "Best ${keyword.term} services near me for professional results",
+      "intent": "Navigational", 
+      "intentConfidence": 85,
+      "relevanceScore": 90,
+      "conversionPotential": 80,
+      "voiceSearchOptimized": true,
+      "wordCount": 8,
+      "intentJustification": "Uses 'best' + 'near me' pattern, quality + location focused",
+      "targetAudience": "users ready to find local providers",
+      "searchVolumePrediction": "High"
+    },
+    {
+      "phrase": "Hire ${keyword.term} expert for immediate project consultation",
+      "intent": "Transactional",
+      "intentConfidence": 95,
+      "relevanceScore": 88,
+      "conversionPotential": 95,
+      "voiceSearchOptimized": true,
+      "wordCount": 8,
+      "intentJustification": "Uses 'hire' action word + 'immediate', clear purchase intent",
+      "targetAudience": "users ready to engage services immediately",
+      "searchVolumePrediction": "Medium"
+    },
+    {
+      "phrase": "Compare ${keyword.term} pricing and service packages available",
+      "intent": "Commercial Investigation",
+      "intentConfidence": 88,
+      "relevanceScore": 82,
+      "conversionPotential": 75,
+      "voiceSearchOptimized": true,
+      "wordCount": 8,
+      "intentJustification": "Uses 'compare' + 'pricing', evaluation-focused",
+      "targetAudience": "users in decision-making phase",
+      "searchVolumePrediction": "Medium"
+    },
+    {
+      "phrase": "What makes ${keyword.term} effective for sustainable business results",
+      "intent": "Informational",
+      "intentConfidence": 85,
+      "relevanceScore": 83,
+      "conversionPotential": 65,
+      "voiceSearchOptimized": true,
+      "wordCount": 9,
+      "intentJustification": "Uses 'what makes' question pattern, benefit-focused",
+      "targetAudience": "users seeking to understand value proposition",
+      "searchVolumePrediction": "Medium"
+    }
+  ]
+}
 
-Generate exactly 5 high-converting phrases with this structure:
+## CRITICAL REQUIREMENTS
 
-**PHRASE CRITERIA:**
-- Length: 8-15 words (voice search optimized)
-- Natural language flow (not keyword stuffed)
-- Clear intent signals
-- Includes community-derived language patterns
-- Targets competitor content gaps
+✅ MUST HAVE:
+- Each phrase 8-15 words (voice search optimized)
+- Natural conversational language
+- Clear intent signals in every phrase
+- ${keyword.term} prominently featured
+- Actionable and specific
+- Real user language patterns
 
-**OUTPUT FORMAT:**
-[
-  {
-    "phrase": "Natural 8-15 word phrase users would actually search",
-    "intent": "Informational|Navigational|Transactional|Commercial Investigation",
-    "intentConfidence": 85,
-    "relevanceScore": 92,
-    "conversionPotential": 78,
-    "voiceSearchOptimized": true,
-    "competitorGap": "Specific gap this targets",
-    "communityDerived": "Community insight this addresses",
-    "entities": ["entity1", "entity2"],
-    "localRelevance": "High|Medium|Low|None",
-    "questionFormat": true|false,
-    "urgencyLevel": "High|Medium|Low",
-    "userPersona": "Specific user type",
-    "businessValue": "Revenue/lead generation potential"
-  }
-]
+❌ AVOID:
+- Keyword stuffing
+- Unnatural corporate language
+- Generic templates
+- Missing intent signals
+- Too short (<6 words) or too long (>16 words)
+- Duplicate intent patterns
 
-## 🔥 QUALITY FILTERS
+**VALIDATION:** Each phrase must sound like something a real person would type into Google when they have that specific intent.
 
-**MANDATORY CHECKS:**
-✓ Natural conversation flow
-✓ Clear commercial intent signal
-✓ Unique from competitor targeting
-✓ Community language integration
-✓ Voice search compatibility
-✓ Measurable business value
-
-**REJECT IF:**
-❌ Keyword stuffed or unnatural
-❌ Generic/templated language
-❌ Missing intent signals
-❌ Irrelevant to business context
-❌ Duplicate of common competitor phrases
-
-Return ONLY the JSON array. No explanations.
+Return ONLY the JSON object.
 `;
+
+// ===============================================
+// 2. ENHANCED INTENT VALIDATION SYSTEM
+// ===============================================
+
+const validateIntentAccuracy = (phrase: string, declaredIntent: string) => {
+  const intentPatterns = {
+    'Informational': {
+      required: ['how', 'what', 'why', 'when', 'where', 'guide', 'tutorial', 'tips', 'learn', 'understand', 'explain'],
+      forbidden: ['hire', 'buy', 'book', 'order', 'contact', 'get quote'],
+      minConfidence: 70
+    },
+    'Navigational': {
+      required: ['best', 'top', 'find', 'locate', 'near me', 'professional', 'certified', 'company', 'service'],
+      forbidden: ['how to', 'what is', 'why', 'compare', 'vs'],
+      minConfidence: 75
+    },
+    'Transactional': {
+      required: ['hire', 'buy', 'get', 'book', 'order', 'contact', 'call', 'quote', 'consultation', 'appointment'],
+      forbidden: ['how to', 'what is', 'guide', 'tutorial'],
+      minConfidence: 80
+    },
+    'Commercial Investigation': {
+      required: ['compare', 'vs', 'versus', 'best', 'review', 'cost', 'price', 'which', 'alternatives'],
+      forbidden: ['how to', 'hire now', 'book today'],
+      minConfidence: 70
+    }
+  };
+
+  const lowerPhrase = phrase.toLowerCase();
+  const pattern = intentPatterns[declaredIntent as keyof typeof intentPatterns];
+  
+  if (!pattern) return { isValid: false, confidence: 0, issues: ['Invalid intent category'] };
+
+  // Check for required patterns
+  const hasRequired = pattern.required.some(req => lowerPhrase.includes(req));
+  
+  // Check for forbidden patterns
+  const hasForbidden = pattern.forbidden.some(forb => lowerPhrase.includes(forb));
+  
+  // Calculate confidence
+  let confidence = hasRequired ? 70 : 20;
+  if (hasForbidden) confidence -= 30;
+  
+  // Additional scoring
+  const requiredMatches = pattern.required.filter(req => lowerPhrase.includes(req)).length;
+  confidence += requiredMatches * 10;
+  
+  const issues = [];
+  if (!hasRequired) issues.push(`Missing required ${declaredIntent} signals`);
+  if (hasForbidden) issues.push(`Contains forbidden patterns for ${declaredIntent}`);
+  if (confidence < pattern.minConfidence) issues.push(`Low intent confidence: ${confidence}%`);
+
+  return {
+    isValid: confidence >= pattern.minConfidence && !hasForbidden && hasRequired,
+    confidence: Math.min(100, Math.max(0, confidence)),
+    issues,
+    requiredMatches,
+    forbiddenMatches: pattern.forbidden.filter(forb => lowerPhrase.includes(forb)).length
+  };
+};
+
+// ===============================================
+// 4. AUTO-CORRECT INTENT FUNCTION
+// ===============================================
+
+const autoCorrectIntent = (phrase: string) => {
+  const lowerPhrase = phrase.toLowerCase();
+  
+  // Strong transactional signals
+  if (/\b(hire|buy|get|book|order|contact|call|purchase|quote|consultation|appointment)\b/.test(lowerPhrase)) {
+    return 'Transactional';
+  }
+  
+  // Strong comparison signals
+  if (/\b(compare|vs|versus|which|alternatives|cost|price|review|worth)\b/.test(lowerPhrase)) {
+    return 'Commercial Investigation';
+  }
+  
+  // Strong navigational signals
+  if (/\b(best|top|find|locate|near me|professional|certified|company|service)\b/.test(lowerPhrase) && 
+      !/\b(how|what|why|guide|tutorial)\b/.test(lowerPhrase)) {
+    return 'Navigational';
+  }
+  
+  // Default to informational
+  return 'Informational';
+};
 
 // ===============================================
 // ENHANCED PHRASE GENERATION LOGIC
@@ -945,8 +1077,8 @@ const extractLanguagePatterns = (dataPoints: any[]) => {
   };
 };
 
-// 3. ENHANCED PHRASE GENERATION PROMPT WITH REAL DATA
-const createRealDataPhrasePrompt = (
+// 3. ENHANCED PHRASE GENERATION PROMPT WITH REAL DATA (LEGACY VERSION)
+const createLegacyRealDataPhrasePrompt = (
   keyword: any,
   domain: any,
   realQuestions: any[],
@@ -1099,7 +1231,198 @@ const validatePhraseNaturalness = (phrase: string) => {
   };
 };
 
-// 5. UPDATED ENHANCED PHRASE GENERATION FUNCTION WITH REAL USER DATA
+// ===============================================
+// 3. IMPROVED PHRASE GENERATION WITH INTENT VALIDATION
+// ===============================================
+
+const generateEnhancedIntentPhrases = async (
+  keyword: any,
+  domain: any,
+  semanticContext: string,
+  communityInsightData: any,
+  competitorAnalysisData: any,
+  keywordSearchPatterns: any,
+  sendEvent: any
+) => {
+  try {
+    console.log(`🎯 Generating intent-based phrases for: ${keyword.term}`);
+    
+    // Extract real user data
+    const { realQuestions, realPhrases, userLanguagePatterns } = extractRealUserQuestions(communityInsightData);
+    
+    // Use intent-focused prompt
+    const prompt = createRealDataPhrasePrompt(
+      keyword,
+      domain,
+      realQuestions,
+      realPhrases,
+      userLanguagePatterns,
+      semanticContext
+    );
+
+    const completion = await openai.chat.completions.create({
+      model: 'gpt-4o',
+      messages: [
+        {
+          role: 'system',
+          content: 'You are an expert SEO specialist focused on creating intent-based search phrases that real users would type. Always return valid JSON with complete, natural phrases organized by search intent.'
+        },
+        {
+          role: 'user',
+          content: prompt
+        }
+      ],
+      temperature: 0.2, // Lower temperature for more consistent intent focus
+      max_tokens: 2500,
+      response_format: { type: "json_object" }
+    });
+
+    const response = completion.choices[0]?.message?.content;
+    
+    if (response && response.trim()) {
+      let phraseData = parseAIResponse(response, null);
+      
+      // Extract phrases array
+      if (phraseData?.phrases && Array.isArray(phraseData.phrases)) {
+        phraseData = phraseData.phrases;
+      }
+
+      if (Array.isArray(phraseData) && phraseData.length > 0) {
+        const validatedPhrases: any[] = [];
+        
+        phraseData.forEach((phraseObj: any, index: number) => {
+          console.log(`🔍 Validating phrase ${index + 1}: "${phraseObj.phrase}"`);
+          
+          // Validate phrase structure
+          if (!phraseObj.phrase || typeof phraseObj.phrase !== 'string') {
+            console.warn(`❌ Invalid phrase structure at index ${index}`);
+            return;
+          }
+
+          // Validate intent accuracy
+          const intentValidation = validateIntentAccuracy(phraseObj.phrase, phraseObj.intent);
+          
+          if (!intentValidation.isValid) {
+            console.warn(`❌ Intent validation failed for "${phraseObj.phrase}": ${intentValidation.issues.join(', ')}`);
+            
+            // Auto-correct intent based on phrase content
+            const correctedIntent = autoCorrectIntent(phraseObj.phrase);
+            console.log(`🔄 Auto-correcting intent from "${phraseObj.intent}" to "${correctedIntent}"`);
+            phraseObj.intent = correctedIntent;
+            phraseObj.intentConfidence = Math.max(60, intentValidation.confidence);
+          }
+
+          // Ensure phrase quality
+          const words = phraseObj.phrase.trim().split(/\s+/);
+          if (words.length < 6 || words.length > 16) {
+            console.warn(`⚠️ Phrase length issue: ${words.length} words`);
+          }
+
+          // Create validated phrase object
+          const validatedPhrase = {
+            domainId: domain.id,
+            keywordId: keyword.id,
+            phrase: phraseObj.phrase,
+            intent: phraseObj.intent,
+            intentConfidence: Math.min(100, Math.max(50, phraseObj.intentConfidence || 80)),
+            relevanceScore: Math.min(100, Math.max(60, phraseObj.relevanceScore || 85)),
+            sources: realQuestions.length > 0 ? ['Real User Data', 'Intent Analysis'] : ['AI Generated', 'Intent Focused'],
+            trend: 'Rising',
+            isSelected: false,
+            tokenUsage: Math.floor((completion.usage?.total_tokens || 0) / phraseData.length)
+          };
+
+          validatedPhrases.push(validatedPhrase);
+          
+          // Send real-time update with intent validation details
+          sendEvent('phrase-generated', {
+            id: `new-${keyword.id}-${index}`,
+            phrase: validatedPhrase.phrase,
+            intent: validatedPhrase.intent,
+            intentConfidence: validatedPhrase.intentConfidence,
+            relevanceScore: validatedPhrase.relevanceScore,
+            sources: validatedPhrase.sources,
+            trend: validatedPhrase.trend,
+            editable: true,
+            selected: false,
+            parentKeyword: keyword.term,
+            keywordId: keyword.id,
+            wordCount: words.length,
+            intentValidation: {
+              isValid: intentValidation.isValid,
+              confidence: intentValidation.confidence,
+              autoCorrected: phraseObj.intent !== (phraseObj.originalIntent || phraseObj.intent)
+            }
+          });
+          
+          console.log(`✅ Validated phrase: "${validatedPhrase.phrase}" (${validatedPhrase.intent}, ${validatedPhrase.intentConfidence}% confidence)`);
+        });
+
+        console.log(`🎯 Generated ${validatedPhrases.length} validated intent-based phrases for "${keyword.term}"`);
+        return { phrasesToInsert: validatedPhrases, tokenUsage: completion.usage?.total_tokens || 0 };
+      }
+    }
+    
+    throw new Error('No valid phrases generated');
+
+  } catch (error) {
+    console.error(`❌ Intent-based phrase generation failed for ${keyword.term}:`, error);
+    
+    // Enhanced fallback with proper intent distribution
+    const intentBasedFallback = [
+      {
+        phrase: `How to implement ${keyword.term} effectively for better business outcomes`,
+        intent: 'Informational',
+        intentConfidence: 80,
+        relevanceScore: 85
+      },
+      {
+        phrase: `Best ${keyword.term} services near me for professional results`,
+        intent: 'Navigational',
+        intentConfidence: 85,
+        relevanceScore: 88
+      },
+      {
+        phrase: `Hire ${keyword.term} expert for immediate consultation and support`,
+        intent: 'Transactional',
+        intentConfidence: 90,
+        relevanceScore: 82
+      },
+      {
+        phrase: `Compare ${keyword.term} costs and service options available`,
+        intent: 'Commercial Investigation',
+        intentConfidence: 85,
+        relevanceScore: 80
+      },
+      {
+        phrase: `What makes ${keyword.term} essential for business success`,
+        intent: 'Informational',
+        intentConfidence: 75,
+        relevanceScore: 83
+      }
+    ];
+
+    const phrasesToInsert = intentBasedFallback.map(fallback => ({
+      domainId: domain.id,
+      keywordId: keyword.id,
+      phrase: fallback.phrase,
+      intent: fallback.intent,
+      intentConfidence: fallback.intentConfidence,
+      relevanceScore: fallback.relevanceScore,
+      sources: ['Intent-Based Fallback'],
+      trend: 'Rising',
+      isSelected: false,
+      tokenUsage: 0
+    }));
+
+    return { phrasesToInsert, tokenUsage: 0 };
+  }
+};
+
+// ===============================================
+// 5. UPDATED ENHANCED PHRASE GENERATION FUNCTION WITH REAL USER DATA (LEGACY)
+// ===============================================
+
 const generateEnhancedPhrases = async (
   keyword: any,
   domain: any,
@@ -1118,7 +1441,7 @@ const generateEnhancedPhrases = async (
     // Use real data if available, otherwise fallback to original method
     let prompt;
     if (realQuestions.length > 0 || realPhrases.length > 0) {
-      prompt = createRealDataPhrasePrompt(
+      prompt = createLegacyRealDataPhrasePrompt(
         keyword,
         domain,
         realQuestions,
@@ -1128,16 +1451,14 @@ const generateEnhancedPhrases = async (
       );
       console.log(`Using real community data for ${keyword.term}`);
     } else {
-      // Fallback to original prompt if no real data
-      prompt = createAdvancedPhraseGenerationPrompt(
-        keyword.term,
-        domain.url,
-        domain.context || 'General business services',
-        domain.location || 'Global',
-        semanticContext,
-        communityInsightData?.summary,
-        competitorAnalysisData?.competitorList,
-        keywordSearchPatterns?.summary
+      // Fallback to legacy prompt if no real data
+      prompt = createLegacyRealDataPhrasePrompt(
+        keyword,
+        domain,
+        [],
+        [],
+        {},
+        semanticContext
       );
       console.log(`No real community data found for ${keyword.term}, using fallback method`);
     }
@@ -3157,8 +3478,8 @@ Remember: This analysis should reveal not just what users search for, but WHY th
         const keywordCompetitorData = competitorAnalysisData;
         const keywordSearchPatterns = searchPatterns.find(pattern => pattern.keywordId === keyword.id);
 
-        // Use the enhanced phrase generation function
-        const { phrasesToInsert: newPhrases, tokenUsage: phraseTokenUsage } = await generateEnhancedPhrases(
+        // Use the enhanced intent-based phrase generation function
+        const { phrasesToInsert: newPhrases, tokenUsage: phraseTokenUsage } = await generateEnhancedIntentPhrases(
           keyword,
           domain,
           semanticContext,
