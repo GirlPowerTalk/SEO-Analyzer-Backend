@@ -3,18 +3,16 @@
  * 
  * This file contains a single unified function that follows the exact flowchart:
  * 1. Semantic Content Analysis
- * 2. Community Data Mining (USING REAL SERP API for Reddit/Quora)
- * 3. Competitor Research
- * 4. Search Pattern Analysis
- * 5. Creating optimized intent phrases
- * 6. Intent Classification (integrated with phrase generation)
- * 7. Relevance Score (integrated with phrase generation)
+ * 2. Community Data Mining (USING REAL REDDIT API)
+ * 3. Search Pattern Analysis
+ * 4. Creating optimized intent phrases
+ * 5. Intent Classification (integrated with phrase generation)
+ * 6. Relevance Score (integrated with phrase generation)
  * 
  * No duplication - only one function that handles the complete flow.
  * 
- * SERP API INTEGRATION:
- * - Real Reddit data mining using SERP API
- * - Real Quora data mining using SERP API
+ * REDDIT API INTEGRATION:
+ * - Real Reddit data mining using Reddit API
  * - Rate limiting and error handling
  * - Actual community insights from real discussions
  */
@@ -24,76 +22,1521 @@ import { PrismaClient } from '../../generated/prisma';
 import OpenAI from 'openai';
 import { authenticateToken } from '../middleware/auth';
 
-// SERP API configuration
-const SERP_API_KEY = process.env.SERP_API_KEY;
-if (!SERP_API_KEY) throw new Error('SERP_API_KEY not set in environment variables');
+/**
+ * FIXED REDDIT DATA MINING
+ * 
+ * Issues fixed:
+ * 1. Reddit API requires .json endpoint and proper parameters
+ * 2. Better error handling and debugging
+ * 3. Improved relevance scoring
+ * 4. Better fallback mechanisms
+ */
 
-// SERP API helper functions
-const searchSerpApi = async (query: string, engine: 'reddit' | 'quora') => {
-  const baseUrl = 'https://serpapi.com/search';
-  
-  // Use Google search with site restriction for Reddit and Quora
-  const siteRestriction = engine === 'reddit' ? 'site:reddit.com' : 'site:quora.com';
-  const searchQuery = `${query} ${siteRestriction}`;
-  
-  const params = new URLSearchParams({
-    api_key: SERP_API_KEY,
-    engine: 'google',
-    q: searchQuery,
-    gl: 'us',
-    hl: 'en',
-    num: '10'
-  });
+// ===============================================
+// FIXED REDDIT API CONFIGURATION & HELPERS
+// ===============================================
 
+const REDDIT_API_CONFIG = {
+  baseUrl: 'https://www.reddit.com',
+  userAgent: 'SEOAnalysisBot/1.0',
+  rateLimit: 2000, // 2 seconds between requests
+  maxRetries: 3,
+  timeout: 15000,
+  resultsPerQuery: 50 // Increased for better data
+};
+
+// ENHANCED: Better subreddit targeting for quality data
+const getTargetSubreddits = (businessContext: string) => {
+  const contextLower = businessContext.toLowerCase();
+  
+  // Business-specific subreddits
+  const businessSubs = ['entrepreneur', 'smallbusiness', 'business', 'startups', 'freelance'];
+  const adviceSubs = ['AskReddit', 'advice', 'LifeProTips', 'personalfinance'];
+  const techSubs = ['webdev', 'marketing', 'SEO', 'socialmedia', 'design'];
+  
+  // Context-specific targeting
+  if (contextLower.includes('marketing') || contextLower.includes('seo')) {
+    return ['marketing', 'SEO', 'PPC', 'socialmedia', 'entrepreneur', 'smallbusiness'];
+  }
+  if (contextLower.includes('design') || contextLower.includes('web')) {
+    return ['webdev', 'web_design', 'UI_Design', 'freelance', 'entrepreneur'];
+  }
+  if (contextLower.includes('finance') || contextLower.includes('accounting')) {
+    return ['personalfinance', 'entrepreneur', 'smallbusiness', 'investing'];
+  }
+  
+  return [...businessSubs, ...adviceSubs].slice(0, 6);
+};
+
+// ENHANCED: Smarter query generation using semantic data
+const generateStrategicQueries = (semanticData: any, businessContext: string): string[] => {
+  const queries = new Set<string>();
+  
+  // Extract semantic data if available
+  const searchTerms = semanticData?.searchTerms || [];
+  const keyProblems = semanticData?.keyProblems || [];
+  const primaryServices = semanticData?.primaryServices || [];
+  
+  // Base business context queries
+  const baseContext = businessContext.toLowerCase().replace(/[^\w\s]/g, '').trim();
+  
+  // Problem-focused queries (highest value for phrase generation)
+  if (keyProblems.length > 0) {
+    keyProblems.slice(0, 3).forEach((problem: string) => {
+      queries.add(`${problem} help`);
+      queries.add(`struggling with ${problem}`);
+      queries.add(`${problem} solutions`);
+    });
+  }
+  
+  // Service-specific queries
+  if (primaryServices.length > 0) {
+    primaryServices.slice(0, 3).forEach((service: string) => {
+      queries.add(`need ${service}`);
+      queries.add(`${service} recommendations`);
+      queries.add(`best ${service} provider`);
+    });
+  }
+  
+  // Search term queries
+  if (searchTerms.length > 0) {
+    searchTerms.slice(0, 3).forEach((term: string) => {
+      queries.add(`${term} advice`);
+      queries.add(`${term} tips`);
+    });
+  }
+  
+  // Fallback queries if semantic data is limited
+  if (queries.size < 5) {
+    queries.add(`${baseContext} problems`);
+    queries.add(`${baseContext} help`);
+    queries.add(`need ${baseContext}`);
+    queries.add(`${baseContext} advice`);
+    queries.add(`best ${baseContext}`);
+  }
+  
+  // Question-focused queries (great for phrase generation)
+  queries.add(`how to ${baseContext}`);
+  queries.add(`what is best ${baseContext}`);
+  queries.add(`where to find ${baseContext}`);
+  
+  return Array.from(queries).slice(0, 12);
+};
+
+// ENHANCED: Better Reddit search with multiple strategies
+const searchRedditAPI = async (query: string, subreddit?: string, options: { sort?: string; time?: string; limit?: number } = {}) => {
+  const { sort = 'top', time = 'year', limit = 50 } = options;
+  
   try {
-    const response = await fetch(`${baseUrl}?${params}`);
-    if (!response.ok) {
-      const errorText = await response.text();
-      console.error(`SERP API error ${response.status}:`, errorText);
-      throw new Error(`SERP API error: ${response.status} - ${errorText}`);
+    console.log(`🔍 Reddit API: "${query}" in ${subreddit ? `r/${subreddit}` : 'all Reddit'}`);
+    
+    let searchUrl: string;
+    if (subreddit) {
+      searchUrl = `${REDDIT_API_CONFIG.baseUrl}/r/${subreddit}/search.json?q=${encodeURIComponent(query)}&sort=${sort}&t=${time}&limit=${limit}&restrict_sr=on&type=link`;
+    } else {
+      searchUrl = `${REDDIT_API_CONFIG.baseUrl}/search.json?q=${encodeURIComponent(query)}&sort=${sort}&t=${time}&limit=${limit}&type=link`;
     }
-    return await response.json();
+    
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), REDDIT_API_CONFIG.timeout);
+    
+    const response = await fetch(searchUrl, {
+      headers: {
+        'User-Agent': REDDIT_API_CONFIG.userAgent,
+        'Accept': 'application/json',
+      },
+      signal: controller.signal
+    });
+    
+    clearTimeout(timeoutId);
+    
+    if (response.status === 429) {
+      const waitTime = 3000; // 3 seconds for rate limit
+      console.log(`⏳ Rate limited, waiting ${waitTime}ms...`);
+      await new Promise(resolve => setTimeout(resolve, waitTime));
+      return { posts: [], isEmpty: true, rateLimited: true };
+    }
+    
+    if (!response.ok) {
+      throw new Error(`Reddit API HTTP ${response.status}`);
+    }
+    
+    const data = await response.json();
+    
+    if (!data?.data?.children || !Array.isArray(data.data.children)) {
+      return { posts: [], isEmpty: true, error: 'Invalid data structure' };
+    }
+    
+    if (data.data.children.length === 0) {
+      return { posts: [], isEmpty: true };
+    }
+    
+    console.log(`✅ Found ${data.data.children.length} results`);
+    return {
+      posts: data.data.children.map((child: any) => child.data),
+      isEmpty: false
+    };
+    
   } catch (error) {
-    console.error(`SERP API search error for ${engine}:`, error);
-    return null;
+    console.error(`❌ Reddit API error: ${error instanceof Error ? error.message : 'Unknown error'}`);
+    return { posts: [], error: error instanceof Error ? error.message : 'Unknown error', failed: true };
   }
 };
 
-const extractRedditData = (serpData: any) => {
-  if (!serpData || !serpData.organic_results) return [];
+// ===============================================
+// IMPROVED DATA EXTRACTION WITH BETTER FILTERING
+// ===============================================
+
+// ENHANCED: Much better data extraction with quality scoring
+const extractRedditDataEnhanced = (redditData: any, businessContext: string) => {
+  if (!redditData?.posts || !Array.isArray(redditData.posts)) {
+    return [];
+  }
   
-  return serpData.organic_results
-    .filter((result: any) => result.link && result.link.includes('reddit.com'))
-    .map((result: any) => ({
-      title: result.title || '',
-      content: result.snippet || '',
-      subreddit: extractSubredditFromUrl(result.link) || '',
-      url: result.link || '',
-      score: 0,
-      comments: 0,
-      author: '',
-      created: ''
-    }));
+  console.log(`📊 Processing ${redditData.posts.length} Reddit posts...`);
+  
+  const validPosts = redditData.posts
+    .filter((post: any) => {
+      // Basic validation
+      const hasTitle = post.title && post.title.length > 10;
+      const hasContent = (post.selftext && post.selftext.length > 20) || post.url;
+      const notDeleted = !['[deleted]', '[removed]'].includes(post.title);
+      const hasEngagement = (post.score || 0) > 5 || (post.num_comments || 0) > 3;
+      
+      return hasTitle && hasContent && notDeleted && hasEngagement;
+    })
+    .map((post: any) => {
+      const title = post.title.trim();
+      const content = (post.selftext || '').trim();
+      const fullText = `${title} ${content}`.toLowerCase();
+      
+      // ENHANCED: Multi-factor relevance scoring
+      const relevanceScore = calculateAdvancedRelevanceScore(fullText, businessContext, {
+        score: post.score || 0,
+        comments: post.num_comments || 0,
+        subreddit: post.subreddit
+      });
+      
+      return {
+        title,
+        content,
+        subreddit: post.subreddit,
+        url: `https://reddit.com${post.permalink}`,
+        score: post.score || 0,
+        comments: post.num_comments || 0,
+        created: new Date((post.created_utc || 0) * 1000).toISOString(),
+        relevanceScore,
+        platform: 'reddit',
+        fullText,
+        // ENHANCED: Extract actionable insights
+        hasQuestion: /\b(how|what|where|when|why|which|should|can|will)\b.*\?/.test(fullText),
+        hasProblem: /\b(problem|issue|challenge|trouble|difficulty|struggle)\b/.test(fullText),
+        hasSolution: /\b(solution|fix|solve|help|advice|tip|guide)\b/.test(fullText),
+        hasComparison: /\b(best|better|vs|versus|compare|alternative)\b/.test(fullText)
+      };
+    })
+    .filter((item: any) => item.relevanceScore > 3) // Higher threshold
+    .sort((a: any, b: any) => {
+      // Sort by relevance score, then engagement
+      if (b.relevanceScore !== a.relevanceScore) {
+        return b.relevanceScore - a.relevanceScore;
+      }
+      return (b.score + b.comments * 2) - (a.score + a.comments * 2);
+    })
+    .slice(0, 30); // Keep top 30 most relevant posts
+
+  console.log(`✅ Extracted ${validPosts.length} high-quality posts`);
+  return validPosts;
 };
 
-const extractQuoraData = (serpData: any) => {
-  if (!serpData || !serpData.organic_results) return [];
+// ENHANCED: Advanced relevance scoring with multiple factors
+const calculateAdvancedRelevanceScore = (text: string, businessContext: string, metadata: any): number => {
+  const lowerText = text.toLowerCase();
+  const lowerContext = businessContext.toLowerCase();
+  let score = 0;
   
-  return serpData.organic_results
-    .filter((result: any) => result.link && result.link.includes('quora.com'))
-    .map((result: any) => ({
-      title: result.title || '',
-      content: result.snippet || '',
-      url: result.link || '',
-      author: '',
-      answers: 0,
-      views: 0
-    }));
+  // 1. Direct context matching (high weight)
+  const contextWords = lowerContext.split(/\s+/).filter(word => word.length > 2);
+  const tokens = lowerText.split(/[^a-z0-9_]+/);
+  contextWords.forEach(word => {
+    const safeWord = word.replace(/[^a-z0-9_]/g, '');
+    if (!safeWord || safeWord.length <= 2) return;
+    const wordCount = tokens.reduce((acc: number, t: string) => acc + (t === safeWord ? 1 : 0), 0);
+    score += wordCount * 4;
+  });
+  
+  // 2. Business intent signals (high value for phrase generation)
+  const businessSignals = [
+    'need help', 'looking for', 'recommend', 'advice', 'tips', 'guide',
+    'best way', 'how to', 'what should', 'where can', 'who does',
+    'problem with', 'issue with', 'struggling', 'difficulty'
+  ];
+  businessSignals.forEach(signal => {
+    if (lowerText.includes(signal)) score += 6;
+  });
+  
+  // 3. Question format (excellent for phrase generation)
+  if (/\b(how|what|where|when|why|which|should|can|will|do|does|is|are)\b.*\?/.test(lowerText)) {
+    score += 8;
+  }
+  
+  // 4. Commercial intent signals
+  const commercialSignals = [
+    'price', 'cost', 'budget', 'expensive', 'cheap', 'worth',
+    'hire', 'buy', 'purchase', 'service', 'company', 'professional'
+  ];
+  commercialSignals.forEach(signal => {
+    if (lowerText.includes(signal)) score += 3;
+  });
+  
+  // 5. Problem-solution pairs (great for generating helpful phrases)
+  const problemSolutionPairs = [
+    ['problem', 'solution'], ['issue', 'fix'], ['challenge', 'overcome'],
+    ['trouble', 'help'], ['difficult', 'easy'], ['confusing', 'clear']
+  ];
+  problemSolutionPairs.forEach(([problem, solution]) => {
+    if (lowerText.includes(problem) && lowerText.includes(solution)) {
+      score += 5;
+    }
+  });
+  
+  // 6. Engagement quality bonus
+  const engagementScore = (metadata.score || 0) + (metadata.comments || 0) * 2;
+  if (engagementScore > 50) score += 4;
+  else if (engagementScore > 20) score += 2;
+  else if (engagementScore > 10) score += 1;
+  
+  // 7. Content quality indicators
+  const textLength = text.length;
+  if (textLength > 200 && textLength < 1000) score += 3; // Sweet spot for quality content
+  if (textLength > 100) score += 1;
+  
+  // 8. Subreddit relevance bonus
+  const relevantSubs = ['business', 'entrepreneur', 'smallbusiness', 'advice', 'AskReddit'];
+  if (relevantSubs.includes(metadata.subreddit)) score += 2;
+  
+  return Math.max(score, 0);
 };
+
+// ===============================================
+// IMPROVED QUERY GENERATION
+// ===============================================
+
+// FIXED: Better strategic queries generation using concise semantic data
+const generateStrategicQueriesLegacy = (semanticData: any, businessContext: string, domain: string): string[] => {
+  // Use semantic data if available, otherwise fall back to business context
+  const searchTerms = semanticData?.searchTerms || [];
+  const keyProblems = semanticData?.keyProblems || [];
+  const primaryServices = semanticData?.primaryServices || [];
+  const location = semanticData?.location || '';
+  
+  // Create concise, targeted queries
+  const queries = [];
+  
+  // Use semantic search terms if available
+  if (searchTerms.length > 0) {
+    searchTerms.slice(0, 5).forEach((term: string) => {
+      queries.push(`${term} problems`);
+      queries.push(`best ${term}`);
+      queries.push(`how to ${term}`);
+    });
+  }
+  
+  // Use key problems for problem-focused queries
+  if (keyProblems.length > 0) {
+    keyProblems.slice(0, 3).forEach((problem: string) => {
+      queries.push(`${problem} solutions`);
+      queries.push(`fix ${problem}`);
+    });
+  }
+  
+  // Use primary services for service-focused queries
+  if (primaryServices.length > 0) {
+    primaryServices.slice(0, 3).forEach((service: string) => {
+      queries.push(`${service} help`);
+      queries.push(`${service} tips`);
+    });
+  }
+  
+  // Add location-specific queries if available
+  if (location && location !== 'Global') {
+    queries.push(`${businessContext} ${location}`);
+    queries.push(`${location} ${businessContext} services`);
+  }
+  
+  // Fallback queries if semantic data is insufficient
+  if (queries.length < 5) {
+    const cleanContext = businessContext.toLowerCase().replace(/[^\w\s]/g, ' ').trim();
+    queries.push(`${cleanContext} problems`);
+    queries.push(`best ${cleanContext}`);
+    queries.push(`how to ${cleanContext}`);
+    queries.push(`${cleanContext} help`);
+    queries.push(`${cleanContext} tips`);
+  }
+  
+  // Ensure queries are concise (max 50 characters)
+  return queries
+    .filter(query => query.length <= 50)
+    .slice(0, 15); // Limit to 15 queries
+};
+
+// ===============================================
+// ENHANCED RELEVANCE SCORING
+// ===============================================
+
+// FIXED: Enhanced relevance scoring
+const calculateEnhancedRelevanceScore = (text: string, businessContext: string): number => {
+  const lowerText = text.toLowerCase();
+  const lowerContext = businessContext.toLowerCase();
+  
+  let score = 0;
+  
+  // FIXED: More comprehensive scoring
+  
+  // 1. Exact context match (high value)
+  if (lowerText.includes(lowerContext)) score += 10;
+  
+  // 2. Individual context words
+  const contextWords = lowerContext.split(/\s+/).filter(word => word.length > 2);
+  contextWords.forEach(word => {
+    if (lowerText.includes(word)) {
+      score += 3;
+    }
+  });
+  
+  // 3. Question format bonus (common in communities)
+  if (lowerText.match(/\b(how|what|why|when|where|which|should|can|will|is|are)\b.*\?/)) {
+    score += 4;
+  }
+  
+  // 4. Problem/solution indicators
+  const problemSolutionWords = ['problem', 'issue', 'challenge', 'solution', 'help', 'advice', 'tips', 'guide', 'how to'];
+  problemSolutionWords.forEach(word => {
+    if (lowerText.includes(word)) score += 2;
+  });
+  
+  // 5. Engagement indicators
+  const engagementWords = ['best', 'top', 'recommend', 'suggest', 'experience', 'review', 'comparison', 'vs'];
+  engagementWords.forEach(word => {
+    if (lowerText.includes(word)) score += 1;
+  });
+  
+  // 6. Content quality bonus
+  if (text.length > 50) score += 1;
+  if (text.length > 100) score += 1;
+  if (text.length > 200) score += 2;
+  
+  // 7. Specific domain-related terms (customize based on your domain)
+  const domainTerms = ['business', 'service', 'company', 'professional', 'expert', 'quality', 'price', 'cost'];
+  domainTerms.forEach(term => {
+    if (lowerText.includes(term)) score += 1;
+  });
+  
+  return Math.max(score, 0);
+};
+
+// ===============================================
+// ENHANCED COMMUNITY MINING FUNCTION
+// ===============================================
+
+const performEnhancedCommunityMining = async (businessContext: string, domain: any, semanticData?: any) => {
+  console.log(`🚀 Enhanced community mining: ${businessContext}`);
+  
+  const strategicQueries = generateStrategicQueries(semanticData, businessContext);
+  const targetSubreddits = getTargetSubreddits(businessContext);
+  
+  console.log(`📋 Generated ${strategicQueries.length} strategic queries`);
+  console.log(`🎯 Targeting ${targetSubreddits.length} relevant subreddits`);
+  
+  const allRedditData = [];
+  let successfulQueries = 0;
+  
+  // Strategy: Try queries across multiple subreddits for better data coverage
+  for (const query of strategicQueries.slice(0, 8)) {
+    try {
+      console.log(`🔍 Mining: "${query}"`);
+      
+      // Try general search first
+      let redditData = await searchRedditAPI(query, undefined, {
+        sort: 'top',
+        time: 'year',
+        limit: 25
+      });
+      
+      if (!redditData.failed && !redditData.isEmpty) {
+        const results = extractRedditDataEnhanced(redditData, businessContext);
+        if (results.length > 0) {
+          allRedditData.push(...results);
+          successfulQueries++;
+          console.log(`✅ General search: ${results.length} quality results`);
+        }
+      }
+      
+      // If general search didn't yield much, try targeted subreddits
+      if (redditData.isEmpty || (redditData.posts && redditData.posts.length < 10)) {
+        for (const subreddit of targetSubreddits.slice(0, 3)) {
+          await new Promise(resolve => setTimeout(resolve, 1000)); // Rate limiting
+          
+          const subredditData = await searchRedditAPI(query, subreddit, {
+            sort: 'top',
+            time: 'year',
+            limit: 15
+          });
+          
+          if (!subredditData.failed && !subredditData.isEmpty) {
+            const results = extractRedditDataEnhanced(subredditData, businessContext);
+            if (results.length > 0) {
+              allRedditData.push(...results);
+              console.log(`✅ r/${subreddit}: ${results.length} results for "${query}"`);
+              break; // Found good data, move to next query
+            }
+          }
+        }
+      }
+      
+      // Rate limiting between queries
+      await new Promise(resolve => setTimeout(resolve, REDDIT_API_CONFIG.rateLimit));
+      
+    } catch (error) {
+      console.error(`❌ Error mining "${query}":`, error);
+    }
+  }
+  
+  // ENHANCED: Better deduplication and quality filtering
+  const uniqueRedditData = allRedditData
+    .filter((item: any, index: number, arr: any[]) => {
+      // Remove duplicates by URL and similar titles
+      const isDuplicate = arr.findIndex((other: any, otherIndex: number) => {
+        if (otherIndex >= index) return false;
+        return other.url === item.url || 
+               (other.title === item.title && Math.abs(other.title.length - item.title.length) < 10);
+      }) !== -1;
+      return !isDuplicate;
+    })
+    .sort((a: any, b: any) => {
+      // Prioritize by relevance, then engagement
+      if (b.relevanceScore !== a.relevanceScore) {
+        return b.relevanceScore - a.relevanceScore;
+      }
+      return (b.score + b.comments * 2) - (a.score + a.comments * 2);
+    })
+    .slice(0, 25); // Keep top 25 highest quality posts
+  
+  const dataQuality = {
+    totalQueries: strategicQueries.length,
+    successfulQueries,
+    failedQueries: strategicQueries.length - successfulQueries,
+    redditResults: uniqueRedditData.length,
+    totalResults: uniqueRedditData.length,
+    averageRelevance: uniqueRedditData.length > 0 ? 
+      uniqueRedditData.reduce((sum: number, item: any) => sum + item.relevanceScore, 0) / uniqueRedditData.length : 0,
+    qualityRating: uniqueRedditData.length > 15 ? 'High' : 
+                   uniqueRedditData.length > 8 ? 'Medium' : 'Low',
+    hasQuestions: uniqueRedditData.filter((item: any) => item.hasQuestion).length,
+    hasProblems: uniqueRedditData.filter((item: any) => item.hasProblem).length,
+    hasSolutions: uniqueRedditData.filter((item: any) => item.hasSolution).length
+  };
+  
+  console.log(`📈 Mining Results:`, {
+    quality: dataQuality.qualityRating,
+    posts: dataQuality.redditResults,
+    avgRelevance: dataQuality.averageRelevance.toFixed(1),
+    questions: dataQuality.hasQuestions,
+    problems: dataQuality.hasProblems,
+    solutions: dataQuality.hasSolutions
+  });
+  
+  return {
+    redditData: uniqueRedditData,
+    dataQuality,
+    allData: uniqueRedditData
+  };
+};
+
+// ===============================================
+// 1. FIXED INTENT-BASED PHRASE GENERATION PROMPT
+// ===============================================
+
+const createOptimizedRealDataPhrasePrompt = (
+  keyword: any,
+  domain: any,
+  realQuestions: any[],
+  realPhrases: any[],
+  userLanguagePatterns: any,
+  semanticContext: string
+) => `
+Generate 5 natural search phrases for: "${keyword.term}"
+
+REAL USER DATA:
+${realQuestions.slice(0, 5).map((q: any) => `• "${q.question}"`).join('\n')}
+
+USER LANGUAGE: ${userLanguagePatterns.solutionSeekers?.slice(0, 3).join(', ') || 'help, find, best'}
+
+INTENT RULES:
+• Informational (40%): how to, what is, why, guide, tips
+• Navigational (20%): best, top, near me, professional
+• Transactional (25%): hire, buy, get, book, contact
+• Commercial (15%): compare, vs, cost, review
+
+REQUIREMENTS:
+- Any length is acceptable
+- Natural conversational tone
+- Include "${keyword.term}" naturally
+- Proper grammar and punctuation
+- Real user language patterns
+- Prioritize adapting real Reddit questions and language
+
+JSON FORMAT:
+{
+  "phrases": [
+    {
+      "phrase": "How to find reliable ${keyword.term} services that actually work",
+      "intent": "Informational",
+      "intentConfidence": 85,
+      "relevanceScore": 90,
+      "conversionPotential": 75,
+      "voiceSearchOptimized": true,
+      "basedOnData": "User language"
+    }
+  ]
+}
+
+Generate exactly 5 complete, natural phrases.`;
+
+// ===============================================
+// 2. ENHANCED INTENT VALIDATION SYSTEM
+// ===============================================
+
+const validateIntentAccuracy = (phrase: string, declaredIntent: string) => {
+  const intentPatterns = {
+    'Informational': {
+      required: ['how', 'what', 'why', 'when', 'where', 'guide', 'tutorial', 'tips', 'learn', 'understand', 'explain'],
+      forbidden: ['hire', 'buy', 'book', 'order', 'contact', 'get quote'],
+      minConfidence: 70
+    },
+    'Navigational': {
+      required: ['best', 'top', 'find', 'locate', 'near me', 'professional', 'certified', 'company', 'service'],
+      forbidden: ['how to', 'what is', 'why', 'compare', 'vs'],
+      minConfidence: 75
+    },
+    'Transactional': {
+      required: ['hire', 'buy', 'get', 'book', 'order', 'contact', 'call', 'quote', 'consultation', 'appointment'],
+      forbidden: ['how to', 'what is', 'guide', 'tutorial'],
+      minConfidence: 80
+    },
+    'Commercial Investigation': {
+      required: ['compare', 'vs', 'versus', 'best', 'review', 'cost', 'price', 'which', 'alternatives'],
+      forbidden: ['how to', 'hire now', 'book today'],
+      minConfidence: 70
+    }
+  };
+
+  const lowerPhrase = phrase.toLowerCase();
+  const pattern = intentPatterns[declaredIntent as keyof typeof intentPatterns];
+  
+  if (!pattern) return { isValid: false, confidence: 0, issues: ['Invalid intent category'] };
+
+  // Check for required patterns
+  const hasRequired = pattern.required.some(req => lowerPhrase.includes(req));
+  
+  // Check for forbidden patterns
+  const hasForbidden = pattern.forbidden.some(forb => lowerPhrase.includes(forb));
+  
+  // Calculate confidence
+  let confidence = hasRequired ? 70 : 20;
+  if (hasForbidden) confidence -= 30;
+  
+  // Additional scoring
+  const requiredMatches = pattern.required.filter(req => lowerPhrase.includes(req)).length;
+  confidence += requiredMatches * 10;
+  
+  const issues = [];
+  if (!hasRequired) issues.push(`Missing required ${declaredIntent} signals`);
+  if (hasForbidden) issues.push(`Contains forbidden patterns for ${declaredIntent}`);
+  if (confidence < pattern.minConfidence) issues.push(`Low intent confidence: ${confidence}%`);
+
+  return {
+    isValid: confidence >= pattern.minConfidence && !hasForbidden && hasRequired,
+    confidence: Math.min(100, Math.max(0, confidence)),
+    issues,
+    requiredMatches,
+    forbiddenMatches: pattern.forbidden.filter(forb => lowerPhrase.includes(forb)).length
+  };
+};
+
+// ===============================================
+// 4. AUTO-CORRECT INTENT FUNCTION
+// ===============================================
+
+const autoCorrectIntent = (phrase: string) => {
+  const lowerPhrase = phrase.toLowerCase();
+  
+  // Strong transactional signals
+  if (/\b(hire|buy|get|book|order|contact|call|purchase|quote|consultation|appointment)\b/.test(lowerPhrase)) {
+    return 'Transactional';
+  }
+  
+  // Strong comparison signals
+  if (/\b(compare|vs|versus|which|alternatives|cost|price|review|worth)\b/.test(lowerPhrase)) {
+    return 'Commercial Investigation';
+  }
+  
+  // Strong navigational signals
+  if (/\b(best|top|find|locate|near me|professional|certified|company|service)\b/.test(lowerPhrase) && 
+      !/\b(how|what|why|guide|tutorial)\b/.test(lowerPhrase)) {
+    return 'Navigational';
+  }
+  
+  // Default to informational
+  return 'Informational';
+};
+
+// ===============================================
+// ENHANCED PHRASE GENERATION LOGIC
+// ===============================================
+
+// Helper functions for improved phrase quality
+const calculateIntentConfidence = (phrase: string, intent: string) => {
+  const intentSignals: Record<string, string[]> = {
+    'Informational': ['how', 'what', 'why', 'guide', 'learn', 'understand', 'explain', 'tell me'],
+    'Navigational': ['best', 'top', 'find', 'locate', 'near me', 'professional', 'certified', 'trusted'],
+    'Transactional': ['buy', 'hire', 'book', 'get', 'order', 'contact', 'call', 'start', 'try'],
+    'Commercial Investigation': ['compare', 'vs', 'review', 'cost', 'price', 'worth', 'which', 'alternatives']
+  };
+  
+  const signals = intentSignals[intent] || [];
+  const matches = signals.filter((signal: string) => phrase.toLowerCase().includes(signal)).length;
+  return Math.min(95, 60 + (matches * 8)); // Base 60% + 8% per signal
+};
+
+const validatePhraseQuality = (phrase: string) => {
+  const issues = [];
+  
+  // Word count check removed: any length is valid
+  
+  // Intent signal strength
+  const hasStrongIntent = /\b(how to|best|top|guide|help|find|buy|hire|compare|review)\b/i.test(phrase);
+  if (!hasStrongIntent) {
+    issues.push('Weak intent signals detected');
+  }
+  
+  // Natural language flow check
+  if (phrase.includes(' and ') && phrase.includes(' or ')) {
+    issues.push('Complex phrase structure may not be natural');
+  }
+  
+  return { isValid: issues.length === 0, issues };
+};
+
+const extractEntities = (phrase: string, context: string) => {
+  const entities = [];
+  
+  // Extract location entities
+  const locationMatch = phrase.match(/\b(in|near|at)\s+([A-Z][a-z]+(?:\s+[A-Z][a-z]+)*)\b/);
+  if (locationMatch) {
+    entities.push(locationMatch[2]);
+  }
+  
+  // Extract professional entities
+  const professionalMatch = phrase.match(/\b(expert|specialist|consultant|professional|advisor)\b/);
+  if (professionalMatch) {
+    entities.push(professionalMatch[1]);
+  }
+  
+  // Extract action entities
+  const actionMatch = phrase.match(/\b(guide|service|solution|strategy|method)\b/);
+  if (actionMatch) {
+    entities.push(actionMatch[1]);
+  }
+  
+  return entities;
+};
+
+// ===============================================
+// ENHANCED PHRASE GENERATION WITH USER DATA
+// ===============================================
+
+// 1. EXTRACT REAL QUESTIONS AND PHRASES FROM COMMUNITY DATA
+const extractRealUserQuestions = (communityData: any) => {
+  if (!communityData?.sources?.dataPoints) {
+    return { realQuestions: [], realPhrases: [], userLanguagePatterns: {} };
+  }
+  
+  const dataPoints = communityData.sources.dataPoints;
+  const realQuestions: any[] = [];
+  const realPhrases: any[] = [];
+  
+  dataPoints.forEach((item: any) => {
+    const combinedText = `${item.title} ${item.content}`;
+    
+    // Extract high-value questions (with question marks)
+    const questions = combinedText.match(/[^.!]*\?[^.!]*/g) || [];
+    questions.forEach((q: string) => {
+      const clean = q.trim().replace(/^\W+|\W+$/g, '');
+      if (clean.length > 15 && clean.length < 120) {
+        realQuestions.push({
+          question: clean,
+          relevanceScore: item.relevanceScore,
+          engagement: item.score + item.comments,
+          hasCommercialIntent: /\b(best|price|cost|hire|buy|service)\b/.test(clean.toLowerCase()),
+          hasInformationalIntent: /\b(how|what|why|where|when)\b/.test(clean.toLowerCase()),
+          platform: 'reddit'
+        });
+      }
+    });
+    
+    // Extract problem statements and help requests
+    const helpPatterns = [
+      /(?:need help with|looking for|advice on|tips for|guide to) ([^.!?]{10,80})/gi,
+      /(?:how (?:do|can|to)) ([^.!?]{8,60})/gi,
+      /(?:what (?:is|are) the best) ([^.!?]{8,60})/gi,
+      /(?:where can i (?:find|get)) ([^.!?]{8,60})/gi,
+      /(?:struggling with|having trouble with|issues with) ([^.!?]{8,60})/gi
+    ];
+    
+    helpPatterns.forEach(pattern => {
+      const matches = [...combinedText.matchAll(pattern)];
+      matches.forEach(match => {
+        if (match[0] && match[0].trim().length > 10) {
+          realPhrases.push({
+            phrase: match[0].trim(),
+            context: match[1]?.trim() || '',
+            relevanceScore: item.relevanceScore,
+            engagement: item.score + item.comments,
+            type: 'help_request'
+          });
+        }
+      });
+    });
+  });
+  
+  // Sort by engagement and relevance, keep top results
+  realQuestions.sort((a, b) => (b.engagement + b.relevanceScore) - (a.engagement + a.relevanceScore));
+  realPhrases.sort((a, b) => (b.engagement + b.relevanceScore) - (a.engagement + a.relevanceScore));
+  
+  // Extract authentic language patterns
+  const userLanguagePatterns = extractAdvancedLanguagePatterns(dataPoints);
+  
+  return {
+    realQuestions: realQuestions.slice(0, 15),
+    realPhrases: realPhrases.slice(0, 20),
+    userLanguagePatterns
+  };
+};
+
+const extractAdvancedLanguagePatterns = (dataPoints: any[]) => {
+  const patterns = {
+    questionStarters: new Set<string>(),
+    problemDescriptors: new Set<string>(),
+    solutionSeekers: new Set<string>(),
+    qualityIndicators: new Set<string>(),
+    urgencyMarkers: new Set<string>()
+  };
+  
+  dataPoints.forEach((item: any) => {
+    const text = `${item.title} ${item.content}`.toLowerCase();
+    
+    // Extract question starters
+    const questionStarters = text.match(/\b(how do i|what is|where can i|when should i|why does|which is|should i|can someone)\b/g) || [];
+    questionStarters.forEach(starter => patterns.questionStarters.add(starter));
+    
+    // Extract problem language
+    const problemWords = text.match(/\b(struggling with|having trouble|problem with|issue with|can't figure out|need help with|stuck on)\b/g) || [];
+    problemWords.forEach(word => patterns.problemDescriptors.add(word));
+    
+    // Extract solution-seeking language
+    const solutionWords = text.match(/\b(looking for|need to find|want to|trying to|hoping to|seeking|searching for)\b/g) || [];
+    solutionWords.forEach(word => patterns.solutionSeekers.add(word));
+    
+    // Extract quality indicators
+    const qualityWords = text.match(/\b(best|top|excellent|great|amazing|reliable|trusted|proven|effective)\b/g) || [];
+    qualityWords.forEach(word => patterns.qualityIndicators.add(word));
+    
+    // Extract urgency markers
+    const urgencyWords = text.match(/\b(urgent|asap|quickly|fast|immediate|now|today|soon)\b/g) || [];
+    urgencyWords.forEach(word => patterns.urgencyMarkers.add(word));
+  });
+  
+  return {
+    questionStarters: Array.from(patterns.questionStarters).slice(0, 8),
+    problemDescriptors: Array.from(patterns.problemDescriptors).slice(0, 8),
+    solutionSeekers: Array.from(patterns.solutionSeekers).slice(0, 8),
+    qualityIndicators: Array.from(patterns.qualityIndicators).slice(0, 8),
+    urgencyMarkers: Array.from(patterns.urgencyMarkers).slice(0, 5)
+  };
+};
+
+// 2. EXTRACT AUTHENTIC USER LANGUAGE PATTERNS
+const extractLanguagePatterns = (dataPoints: any[]) => {
+  const patterns = {
+    problemDescriptors: new Set<string>(),
+    solutionSeekers: new Set<string>(),
+    qualityIndicators: new Set<string>(),
+    urgencyMarkers: new Set<string>(),
+    comparisonLanguage: new Set<string>(),
+    emotionalTriggers: new Set<string>()
+  };
+  
+  dataPoints.forEach((item: any) => {
+    const text = `${item.title} ${item.content}`.toLowerCase();
+    
+    // Problem descriptors
+    const problemWords = text.match(/\b(struggling with|having trouble|issues with|problems with|difficult to|hard to|can't figure out|frustrated with|stuck with)\b/g) || [];
+    problemWords.forEach((word: string) => patterns.problemDescriptors.add(word));
+    
+    // Solution seekers
+    const solutionWords = text.match(/\b(looking for|need help|seeking advice|want to find|trying to|help me|show me how|teach me|guide me)\b/g) || [];
+    solutionWords.forEach((word: string) => patterns.solutionSeekers.add(word));
+    
+    // Quality indicators
+    const qualityWords = text.match(/\b(best|top|excellent|amazing|outstanding|reliable|trusted|proven|effective|successful)\b/g) || [];
+    qualityWords.forEach((word: string) => patterns.qualityIndicators.add(word));
+    
+    // Urgency markers
+    const urgencyWords = text.match(/\b(urgent|asap|emergency|immediate|quickly|fast|soon|now|today)\b/g) || [];
+    urgencyWords.forEach((word: string) => patterns.urgencyMarkers.add(word));
+    
+    // Comparison language
+    const comparisonWords = text.match(/\b(vs|versus|compared to|better than|worse than|alternative to|instead of|rather than)\b/g) || [];
+    comparisonWords.forEach((word: string) => patterns.comparisonLanguage.add(word));
+    
+    // Emotional triggers
+    const emotionalWords = text.match(/\b(worried|concerned|confused|overwhelmed|excited|hopeful|disappointed|satisfied)\b/g) || [];
+    emotionalWords.forEach((word: string) => patterns.emotionalTriggers.add(word));
+  });
+  
+  return {
+    problemDescriptors: Array.from(patterns.problemDescriptors).slice(0, 10),
+    solutionSeekers: Array.from(patterns.solutionSeekers).slice(0, 10),
+    qualityIndicators: Array.from(patterns.qualityIndicators).slice(0, 10),
+    urgencyMarkers: Array.from(patterns.urgencyMarkers).slice(0, 5),
+    comparisonLanguage: Array.from(patterns.comparisonLanguage).slice(0, 8),
+    emotionalTriggers: Array.from(patterns.emotionalTriggers).slice(0, 8)
+  };
+};
+
+// 3. ENHANCED PHRASE GENERATION PROMPT WITH REAL DATA (LEGACY VERSION)
+const createLegacyRealDataPhrasePrompt = (
+  keyword: any,
+  domain: any,
+  realQuestions: any[],
+  realPhrases: any[],
+  userLanguagePatterns: any,
+  semanticContext: string
+) => `
+# AUTHENTIC USER LANGUAGE PHRASE GENERATOR v5.0
+## Real Community Data Integration
+
+**TARGET ANALYSIS:**
+• Keyword: "${keyword.term}"
+• Domain: ${domain.url}
+• Context: ${domain.context}
+
+**REAL USER QUESTIONS FROM REDDIT:**
+${realQuestions.slice(0, 10).map((q: any) => 
+  `• "${q.question}" [${q.platform.toUpperCase()}] (Engagement: ${q.engagement})`
+).join('\n')}
+
+**REAL USER PHRASES AND PROBLEMS:**
+${realPhrases.slice(0, 15).map((p: any) => 
+  `• "${p.phrase}" [${p.platform.toUpperCase()}]`
+).join('\n')}
+
+**AUTHENTIC USER LANGUAGE PATTERNS:**
+Problem Language: ${userLanguagePatterns.problemDescriptors?.join(', ') || 'None'}
+Solution Seeking: ${userLanguagePatterns.solutionSeekers?.join(', ') || 'None'}
+Quality Words: ${userLanguagePatterns.qualityIndicators?.join(', ') || 'None'}
+Urgency Terms: ${userLanguagePatterns.urgencyMarkers?.join(', ') || 'None'}
+Comparison Language: ${userLanguagePatterns.comparisonLanguage?.join(', ') || 'None'}
+
+## PHRASE GENERATION REQUIREMENTS
+
+**CRITICAL RULE:** Generate COMPLETE PHRASES that sound like REAL USER QUESTIONS and problems, not marketing copy.
+
+**Method:**
+1. Take the real user questions and adapt them to our keyword
+2. Use the actual language patterns from the community data
+3. Maintain the authentic, conversational tone
+4. Keep the natural question structure and flow
+
+**Example Transformation:**
+Real Question: "How do I find a reliable marketing agency that won't waste my money?"
+Adapted for "SEO services": "How do I find reliable SEO services that actually deliver results?"
+
+**Quality Criteria:**
+✓ Sounds like something a real person would type into Google
+✓ Uses authentic community language patterns
+✓ Addresses real problems found in the data
+✓ Natural conversational flow
+✓ Any length is acceptable; prioritize clarity and authenticity
+✓ Clear intent signals
+
+**CRITICAL OUTPUT FORMAT:**
+You MUST return a JSON array with exactly 5 complete phrase objects. Each object MUST have a "phrase" field containing a complete sentence.
+
+Return this exact JSON structure:
+
+{
+  "phrases": [
+    {
+      "phrase": "How to implement ${keyword.term} effectively in the workplace",
+      "intent": "Informational",
+      "intentConfidence": 85,
+      "relevanceScore": 92,
+      "conversionPotential": 78,
+      "voiceSearchOptimized": true,
+      "basedOnData": "User language"
+    }
+  ]
+}
+
+**IMPORTANT:** Each "phrase" field must be a complete, natural sentence that someone would actually search for. Do NOT return individual words or incomplete phrases.
+`;
+
+// 4. QUALITY VALIDATION FOR NATURAL PHRASES
+const validatePhraseNaturalness = (phrase: string) => {
+  const naturalityChecks = {
+    hasQuestionWords: /^(how|what|where|when|why|which|who|is|are|can|should|will|do|does)/i.test(phrase),
+    conversationalFlow: !/\b(optimization|maximization|utilization)\b/i.test(phrase),
+    noKeywordStuffing: !/(seo|optimization|services|solutions|expert|professional){2,}/i.test(phrase),
+    humanLikeLanguage: /\b(help|find|choose|get|need|want|looking for|trying to)\b/i.test(phrase)
+  };
+  
+  const score = Object.values(naturalityChecks).filter(Boolean).length * 25;
+  
+  return {
+    score,
+    isNatural: score >= 60,
+    suggestions: {
+      addQuestionWord: !naturalityChecks.hasQuestionWords,
+      simplifyLanguage: !naturalityChecks.conversationalFlow,
+      reduceKeywords: !naturalityChecks.noKeywordStuffing,
+      addHumanLanguage: !naturalityChecks.humanLikeLanguage
+    }
+  };
+};
+
+// ===============================================
+// 3. IMPROVED PHRASE GENERATION WITH INTENT VALIDATION
+// ===============================================
+
+const generateEnhancedIntentPhrases = async (
+  keyword: any,
+  domain: any,
+  semanticContext: string,
+  communityInsightData: any,
+  keywordSearchPatterns: any,
+  sendEvent: any
+) => {
+  try {
+    console.log(`🎯 Generating intent-based phrases for: ${keyword.term}`);
+    
+    // Extract user data
+    const { realQuestions, realPhrases, userLanguagePatterns } = extractRealUserQuestions(communityInsightData);
+    
+    // Emit extracted Reddit posts for this keyword during phrase generation
+    try {
+      const posts = communityInsightData?.sources?.dataPoints;
+      if (Array.isArray(posts) && posts.length > 0) {
+        sendEvent('debug', {
+          type: 'reddit',
+          stage: 'phrase_generation',
+          keyword: keyword.term,
+          posts
+        });
+      }
+    } catch {}
+    
+    // Use intent-focused prompt
+    const prompt = createOptimizedRealDataPhrasePrompt(
+      keyword,
+      domain,
+      realQuestions,
+      realPhrases,
+      userLanguagePatterns,
+      semanticContext
+    );
+
+    const completion = await openai.chat.completions.create({
+      model: 'gpt-4o', // Keep full model for phrase generation quality
+      messages: [
+        {
+          role: 'system',
+          content: 'Generate natural search phrases. Focus on conversational language and proper grammar. Return valid JSON only.'
+        },
+        {
+          role: 'user',
+          content: prompt
+        }
+      ],
+      temperature: 0.3, // Slightly higher for more natural variation
+      max_tokens: 1500, // Reduced from 2500
+      response_format: { type: "json_object" }
+    });
+
+    const response = completion.choices[0]?.message?.content;
+    
+    // NEW: emit debug raw AI response for phrase generation
+    try {
+      if (response && typeof sendEvent === 'function') {
+        sendEvent('debug', {
+          type: 'ai',
+          stage: 'phrase_generation',
+          keyword: keyword.term,
+          responseRaw: response
+        });
+      }
+    } catch {}
+    
+    if (response && response.trim()) {
+      let phraseData = parseAIResponse(response, null);
+      
+      // Extract phrases array
+      if (phraseData?.phrases && Array.isArray(phraseData.phrases)) {
+        phraseData = phraseData.phrases;
+      }
+
+      if (Array.isArray(phraseData) && phraseData.length > 0) {
+        const validatedPhrases: any[] = [];
+        
+        phraseData.forEach((phraseObj: any, index: number) => {
+          console.log(`🔍 Validating phrase ${index + 1}: "${phraseObj.phrase}"`);
+          
+          // Validate phrase structure
+          if (!phraseObj.phrase || typeof phraseObj.phrase !== 'string') {
+            console.warn(`❌ Invalid phrase structure at index ${index}`);
+            return;
+          }
+
+          // Validate intent accuracy
+          const intentValidation = validateIntentAccuracy(phraseObj.phrase, phraseObj.intent);
+          
+          if (!intentValidation.isValid) {
+            console.warn(`❌ Intent validation failed for "${phraseObj.phrase}": ${intentValidation.issues.join(', ')}`);
+            
+            // Auto-correct intent based on phrase content
+            const correctedIntent = autoCorrectIntent(phraseObj.phrase);
+            console.log(`🔄 Auto-correcting intent from "${phraseObj.intent}" to "${correctedIntent}"`);
+            phraseObj.intent = correctedIntent;
+            phraseObj.intentConfidence = Math.max(60, intentValidation.confidence);
+          }
+
+          // Ensure phrase quality
+          const words = phraseObj.phrase.trim().split(/\s+/);
+          if (words.length < 6 || words.length > 16) {
+            console.warn(`⚠️ Phrase length issue: ${words.length} words`);
+          }
+
+          // Create validated phrase object
+          const validatedPhrase = {
+            domainId: domain.id,
+            keywordId: keyword.id,
+            phrase: phraseObj.phrase,
+            intent: phraseObj.intent,
+            intentConfidence: Math.min(100, Math.max(50, phraseObj.intentConfidence || 80)),
+            relevanceScore: Math.min(100, Math.max(60, phraseObj.relevanceScore || 85)),
+            sources: realQuestions.length > 0 ? ['User Data', 'Intent Analysis'] : ['AI Generated', 'Intent Focused'],
+            trend: 'Rising',
+            isSelected: false,
+            tokenUsage: Math.floor((completion.usage?.total_tokens || 0) / phraseData.length)
+          };
+
+          validatedPhrases.push(validatedPhrase);
+          
+          // Send real-time update with intent validation details
+          sendEvent('phrase-generated', {
+            id: `new-${keyword.id}-${index}`,
+            phrase: validatedPhrase.phrase,
+            intent: validatedPhrase.intent,
+            intentConfidence: validatedPhrase.intentConfidence,
+            relevanceScore: validatedPhrase.relevanceScore,
+            sources: validatedPhrase.sources,
+            trend: validatedPhrase.trend,
+            editable: true,
+            selected: false,
+            parentKeyword: keyword.term,
+            keywordId: keyword.id,
+            wordCount: words.length,
+            intentValidation: {
+              isValid: intentValidation.isValid,
+              confidence: intentValidation.confidence,
+              autoCorrected: phraseObj.intent !== (phraseObj.originalIntent || phraseObj.intent)
+            }
+          });
+          
+          console.log(`✅ Validated phrase: "${validatedPhrase.phrase}" (${validatedPhrase.intent}, ${validatedPhrase.intentConfidence}% confidence)`);
+        });
+
+        console.log(`🎯 Generated ${validatedPhrases.length} validated intent-based phrases for "${keyword.term}"`);
+        return { phrasesToInsert: validatedPhrases, tokenUsage: completion.usage?.total_tokens || 0 };
+      }
+    }
+    
+    throw new Error('No valid phrases generated');
+
+  } catch (error) {
+    console.error(`❌ Intent-based phrase generation failed for ${keyword.term}:`, error);
+    
+    // Enhanced fallback with proper intent distribution
+    const intentBasedFallback = [
+      {
+        phrase: `How to choose the right ${keyword.term} for my business needs`,
+        intent: 'Informational',
+        intentConfidence: 85,
+        relevanceScore: 88
+      },
+      {
+        phrase: `Best ${keyword.term} services near me with good reviews`,
+        intent: 'Navigational',
+        intentConfidence: 90,
+        relevanceScore: 85
+      },
+      {
+        phrase: `What does professional ${keyword.term} cost in ${domain.location || '2024'}`,
+        intent: 'Commercial Investigation',
+        intentConfidence: 85,
+        relevanceScore: 82
+      },
+      {
+        phrase: `Hire experienced ${keyword.term} consultant for immediate results`,
+        intent: 'Transactional',
+        intentConfidence: 92,
+        relevanceScore: 86
+      },
+      {
+        phrase: `Why is ${keyword.term} important for small business growth`,
+        intent: 'Informational',
+        intentConfidence: 80,
+        relevanceScore: 84
+      }
+    ];
+
+    const phrasesToInsert = intentBasedFallback.map(fallback => ({
+      domainId: domain.id,
+      keywordId: keyword.id,
+      phrase: fallback.phrase,
+      intent: fallback.intent,
+      intentConfidence: fallback.intentConfidence,
+      relevanceScore: fallback.relevanceScore,
+      sources: ['Intent-Based Fallback'],
+      trend: 'Rising',
+      isSelected: false,
+      tokenUsage: 0
+    }));
+
+    return { phrasesToInsert, tokenUsage: 0 };
+  }
+};
+
+// ===============================================
+// 5. UPDATED ENHANCED PHRASE GENERATION FUNCTION WITH USER DATA (LEGACY)
+// ===============================================
+
+const generateEnhancedPhrases = async (
+  keyword: any,
+  domain: any,
+  semanticContext: string,
+  communityInsightData: any,
+  keywordSearchPatterns: any,
+  sendEvent: any
+) => {
+  try {
+    // Extract user data from community insights
+    const { realQuestions, realPhrases, userLanguagePatterns } = extractRealUserQuestions(communityInsightData);
+    
+    console.log(`Extracted ${realQuestions.length} real questions and ${realPhrases.length} real phrases for ${keyword.term}`);
+    
+    // Use user data if available, otherwise fallback to original method
+    let prompt;
+    if (realQuestions.length > 0 || realPhrases.length > 0) {
+      prompt = createLegacyRealDataPhrasePrompt(
+        keyword,
+        domain,
+        realQuestions,
+        realPhrases,
+        userLanguagePatterns,
+        semanticContext
+      );
+      console.log(`Using community data for ${keyword.term}`);
+    } else {
+      // Fallback to legacy prompt if no real data
+      prompt = createLegacyRealDataPhrasePrompt(
+        keyword,
+        domain,
+        [],
+        [],
+        {},
+        semanticContext
+      );
+      console.log(`No community data found for ${keyword.term}, using fallback method`);
+    }
+
+    const completion = await openai.chat.completions.create({
+      model: 'gpt-4o',
+      messages: [
+        {
+          role: 'system',
+          content: 'You are an expert at converting user questions into search phrases. Maintain authentic, conversational tone. Return valid JSON arrays only.'
+        },
+        {
+          role: 'user',
+          content: prompt
+        }
+      ],
+      temperature: 0.3, // Lower temperature for more consistent, authentic results
+      max_tokens: 2000,
+      response_format: { type: "json_object" }
+    });
+
+    const response = completion.choices[0]?.message?.content;
+    if (response && response.trim()) {
+      let phraseData = parseAIResponse(response, null);
+      
+      console.log('Raw AI response structure:', {
+        hasData: !!phraseData,
+        isArray: Array.isArray(phraseData),
+        hasPhrases: phraseData && typeof phraseData === 'object' && 'phrases' in phraseData,
+        phrasesLength: phraseData?.phrases?.length || 0
+      });
+      
+      // Handle different response formats
+      if (phraseData && typeof phraseData === 'object') {
+        if (phraseData.phrases && Array.isArray(phraseData.phrases)) {
+          phraseData = phraseData.phrases;
+          console.log(`Extracted ${phraseData.length} phrases from phrases array`);
+        } else if (Array.isArray(phraseData)) {
+          console.log(`Response is already an array with ${phraseData.length} items`);
+        } else {
+          // Try to find any array in the response
+          const arrays = Object.values(phraseData).filter(Array.isArray);
+          if (arrays.length > 0) {
+            phraseData = arrays[0];
+            console.log(`Found array in response with ${phraseData.length} items`);
+          } else {
+            console.warn('No array found in response, using fallback');
+            phraseData = null;
+          }
+        }
+      }
+
+      if (Array.isArray(phraseData) && phraseData.length > 0) {
+        const phrasesToInsert: any[] = [];
+        
+        phraseData.forEach((phraseObj: any, phraseIndex: number) => {
+          console.log(`Processing phrase object ${phraseIndex}:`, phraseObj);
+          
+          // Handle different possible response formats
+          let phraseText = '';
+          if (typeof phraseObj === 'string') {
+            phraseText = phraseObj;
+          } else if (phraseObj?.phrase && typeof phraseObj.phrase === 'string') {
+            phraseText = phraseObj.phrase;
+          } else if (phraseObj?.text && typeof phraseObj.text === 'string') {
+            phraseText = phraseObj.text;
+          } else {
+            console.warn(`Invalid phrase object at index ${phraseIndex}:`, phraseObj);
+            return;
+          }
+
+          // Enhanced phrase validation for naturalness
+          const words = phraseText.trim().split(/\s+/);
+          let optimizedPhrase = phraseText;
+          
+          // No minimum word count; accept any non-empty phrase
+          if (phraseText.trim().length === 0) {
+            console.warn(`Empty phrase at index ${phraseIndex}`);
+            return;
+          }
+          
+          // Ensure natural question flow
+          if (!optimizedPhrase.match(/^(how|what|where|when|why|which|who|is|are|can|should|will|do|does)/i)) {
+            if (words.length < 12) {
+              optimizedPhrase = `How to ${optimizedPhrase.toLowerCase()}`;
+            }
+          }
+          
+          // Validate word count
+          if (words.length < 8) {
+            optimizedPhrase = `Complete guide to ${optimizedPhrase} for better results`;
+          } else if (words.length > 15) {
+            optimizedPhrase = words.slice(0, 15).join(' ');
+          }
+
+          // Validate naturalness
+          const naturalnessCheck = validatePhraseNaturalness(optimizedPhrase);
+          
+          const phrase = {
+            domainId: domain.id,
+            keywordId: keyword.id,
+            phrase: optimizedPhrase,
+            intent: phraseObj.intent || 'Informational',
+            intentConfidence: Math.min(100, Math.max(50, phraseObj.intentConfidence || 85)),
+            relevanceScore: Math.min(100, Math.max(50, phraseObj.relevanceScore || 85)),
+            sources: realQuestions.length > 0 ? ['User Questions', 'Community Data'] : ['AI Generated'],
+            trend: 'Rising',
+            isSelected: false,
+            tokenUsage: Math.floor((completion.usage?.total_tokens || 0) / phraseData.length)
+          };
+
+          phrasesToInsert.push(phrase);
+          
+          // Send real-time phrase update with enhanced metadata
+          sendEvent('phrase-generated', {
+            id: `new-${keyword.id}-${phraseIndex}`,
+            phrase: phrase.phrase,
+            intent: phrase.intent,
+            intentConfidence: phrase.intentConfidence,
+            relevanceScore: phrase.relevanceScore,
+            sources: phrase.sources,
+            trend: phrase.trend,
+            editable: true,
+            selected: false,
+            parentKeyword: keyword.term,
+            keywordId: keyword.id,
+            wordCount: phrase.phrase.trim().split(/\s+/).length,
+            basedOnRealData: realQuestions.length > 0 || realPhrases.length > 0,
+            naturalness: phraseObj.naturalness || naturalnessCheck.score
+          });
+        });
+
+        return { phrasesToInsert, tokenUsage: completion.usage?.total_tokens || 0 };
+      } else {
+        throw new Error('Invalid phrase data structure received from AI');
+      }
+    } else {
+      throw new Error('Empty response from OpenAI API');
+    }
+
+  } catch (error) {
+    console.error(`Enhanced phrase generation with real data failed for ${keyword.term}:`, error);
+    
+    // Enhanced fallback with user patterns if available
+    const { userLanguagePatterns } = extractRealUserQuestions(communityInsightData);
+    
+    // Ensure userLanguagePatterns is an object with the expected properties
+    const patterns = Array.isArray(userLanguagePatterns) ? {
+      problemDescriptors: [],
+      solutionSeekers: [],
+      qualityIndicators: [],
+      urgencyMarkers: [],
+      comparisonLanguage: [],
+      emotionalTriggers: []
+    } : userLanguagePatterns;
+    
+    const fallbackPhrases = [
+      {
+        phrase: `How to choose the right ${keyword.term} for my business needs`,
+        intent: 'Informational',
+        intentConfidence: 85,
+        relevanceScore: 88
+      },
+      {
+        phrase: `Best ${keyword.term} services near me with good reviews`,
+        intent: 'Navigational',
+        intentConfidence: 90,
+        relevanceScore: 85
+      },
+      {
+        phrase: `What does professional ${keyword.term} cost in ${domain.location || '2024'}`,
+        intent: 'Commercial Investigation',
+        intentConfidence: 85,
+        relevanceScore: 82
+      },
+      {
+        phrase: `Hire experienced ${keyword.term} consultant for immediate results`,
+        intent: 'Transactional',
+        intentConfidence: 92,
+        relevanceScore: 86
+      },
+      {
+        phrase: `Why is ${keyword.term} important for small business growth`,
+        intent: 'Informational',
+        intentConfidence: 80,
+        relevanceScore: 84
+      }
+    ];
+
+    const phrasesToInsert: any[] = [];
+    fallbackPhrases.forEach((fallbackPhrase, phraseIndex) => {
+      const phraseData = {
+        domainId: domain.id,
+        keywordId: keyword.id,
+        phrase: fallbackPhrase.phrase,
+        intent: fallbackPhrase.intent,
+        intentConfidence: fallbackPhrase.intentConfidence,
+        relevanceScore: fallbackPhrase.relevanceScore,
+        sources: ['AI Generated - Enhanced Fallback with User Patterns'],
+        trend: 'Rising',
+        isSelected: false,
+        tokenUsage: 0
+      };
+
+      phrasesToInsert.push(phraseData);
+    });
+
+    return { phrasesToInsert, tokenUsage: 0 };
+  }
+};
+
+
 
 const extractSubredditFromUrl = (url: string): string => {
   const match = url.match(/reddit\.com\/r\/([^\/]+)/);
   return match ? match[1] : '';
+};
+
+// Add this helper function for relevance scoring
+const calculateRelevanceScore = (text: string, businessContext: string): number => {
+  const lowerText = text.toLowerCase();
+  const lowerContext = businessContext.toLowerCase();
+  const contextWords = lowerContext.split(/\s+/);
+  
+  let score = 0;
+  
+  // Exact context match
+  if (lowerText.includes(lowerContext)) score += 10;
+  
+  // Individual word matches
+  contextWords.forEach(word => {
+    if (word.length > 2 && lowerText.includes(word)) {
+      score += 2;
+    }
+  });
+  
+  // Related terms for women empowerment and mentorship
+  const relatedTerms = [
+    'women', 'woman', 'girl', 'female', 'ladies', 'sister',
+    'empower', 'empowerment', 'mentor', 'mentorship', 'leadership',
+    'career', 'professional', 'business', 'success', 'growth',
+    'advice', 'tips', 'help', 'support', 'community', 'network',
+    'confidence', 'skills', 'development', 'opportunity', 'challenge'
+  ];
+  
+  relatedTerms.forEach(term => {
+    if (lowerText.includes(term)) {
+      score += 1;
+    }
+  });
+  
+  // Quality indicators
+  if (lowerText.includes('problem') || lowerText.includes('issue')) score += 3;
+  if (lowerText.includes('solution') || lowerText.includes('help')) score += 3;
+  if (lowerText.includes('how to') || lowerText.includes('best')) score += 2;
+  if (lowerText.includes('experience') || lowerText.includes('story')) score += 2;
+  if (lowerText.includes('advice') || lowerText.includes('tips')) score += 2;
+  
+  // Length bonus for substantial content
+  if (text.length > 50) score += 1;
+  if (text.length > 100) score += 1;
+  if (text.length > 200) score += 1;
+  
+  // Bonus for question format (common in community discussions)
+  if (lowerText.includes('?') || lowerText.includes('what') || lowerText.includes('how') || lowerText.includes('why')) {
+    score += 1;
+  }
+  
+  // Ensure minimum score for any community content
+  return Math.max(score, 1); // Minimum score of 1 for any community content
 };
 
 const router = Router();
@@ -111,6 +1554,125 @@ const retryOperation = async (operation: () => Promise<any>, maxRetries = 3, del
       if (i === maxRetries - 1) throw error;
       await new Promise(resolve => setTimeout(resolve, delay * (i + 1)));
     }
+  }
+};
+
+// Helper function to clean and parse JSON responses from AI
+const parseAIResponse = (response: string, fallbackData: any = null) => {
+  if (!response || response.trim() === '') {
+    console.warn('Empty AI response received, using fallback data');
+    return fallbackData;
+  }
+
+  try {
+    let cleanResponse = response.trim();
+    
+    // Remove markdown code blocks more aggressively
+    const jsonBlockRegex = /```(?:json)?\s*([\s\S]*?)\s*```/g;
+    const match = jsonBlockRegex.exec(cleanResponse);
+    if (match) {
+      cleanResponse = match[1].trim();
+    }
+    
+    // Remove any text before the first { or [
+    const firstBrace = cleanResponse.indexOf('{');
+    const firstBracket = cleanResponse.indexOf('[');
+    const startIndex = Math.min(
+      firstBrace >= 0 ? firstBrace : Infinity,
+      firstBracket >= 0 ? firstBracket : Infinity
+    );
+    
+    if (startIndex !== Infinity) {
+      cleanResponse = cleanResponse.substring(startIndex);
+    }
+    
+    // Find the last complete JSON object/array
+    let braceCount = 0;
+    let bracketCount = 0;
+    let inString = false;
+    let escapeNext = false;
+    let lastValidEnd = -1;
+    
+    for (let i = 0; i < cleanResponse.length; i++) {
+      const char = cleanResponse[i];
+      
+      if (escapeNext) {
+        escapeNext = false;
+        continue;
+      }
+      
+      if (char === '\\') {
+        escapeNext = true;
+        continue;
+      }
+      
+      if (char === '"') {
+        inString = !inString;
+        continue;
+      }
+      
+      if (inString) continue;
+      
+      if (char === '{') braceCount++;
+      else if (char === '}') {
+        braceCount--;
+        if (braceCount === 0 && bracketCount === 0) {
+          lastValidEnd = i;
+        }
+      }
+      else if (char === '[') bracketCount++;
+      else if (char === ']') {
+        bracketCount--;
+        if (braceCount === 0 && bracketCount === 0) {
+          lastValidEnd = i;
+        }
+      }
+    }
+    
+    if (lastValidEnd > 0) {
+      cleanResponse = cleanResponse.substring(0, lastValidEnd + 1);
+    }
+    
+    // Clean up common JSON issues
+    cleanResponse = cleanResponse
+      .replace(/,(\s*[}\]])/g, '$1') // Remove trailing commas
+      .replace(/([}\]])(\s*)([}\]])/g, '$1$2$3') // Fix bracket spacing
+      .replace(/\n\s*/g, ' ') // Remove newlines and extra spaces
+      .replace(/\s+/g, ' ') // Normalize spaces
+      .trim();
+    
+    const parsed = JSON.parse(cleanResponse);
+    console.log('Successfully parsed AI response');
+    return parsed;
+    
+  } catch (parseError) {
+    console.warn('JSON parsing failed, attempting repair...', parseError);
+    
+    // Try to extract and parse individual objects from the response
+    try {
+      // Look for array patterns
+      if (response.includes('[') && response.includes(']')) {
+        const arrayMatches = response.match(/\[[\s\S]*?\]/g);
+        if (arrayMatches && arrayMatches.length > 0) {
+          const lastArray = arrayMatches[arrayMatches.length - 1];
+          return JSON.parse(lastArray);
+        }
+      }
+      
+      // Look for object patterns
+      if (response.includes('{') && response.includes('}')) {
+        const objectMatches = response.match(/\{[\s\S]*?\}/g);
+        if (objectMatches && objectMatches.length > 0) {
+          const lastObject = objectMatches[objectMatches.length - 1];
+          return JSON.parse(lastObject);
+        }
+      }
+    } catch (repairError) {
+      console.warn('JSON repair also failed:', repairError);
+    }
+    
+    console.warn('Using fallback data due to JSON parsing failure');
+    return fallbackData || { error: 'Failed to parse AI response', originalResponse: response.substring(0, 500) };
   }
 };
 
@@ -252,11 +1814,28 @@ router.post('/:domainId/step3/generate', authenticateToken, async (req, res) => 
       return;
     }
 
+    // Balanced approach: Group keywords by priority for optimal processing
+    const keywordPriority = {
+      high: keywordsToProcess.filter(kw => (kw.volume || 0) > 1000),
+      medium: keywordsToProcess.filter(kw => (kw.volume || 0) > 100 && (kw.volume || 0) <= 1000),
+      low: keywordsToProcess.filter(kw => (kw.volume || 0) <= 100)
+    };
+
+    console.log(`Keyword priority distribution: High=${keywordPriority.high.length}, Medium=${keywordPriority.medium.length}, Low=${keywordPriority.low.length}`);
+    
+    // Process high-priority keywords with enhanced analysis (2-3 keywords max)
+    const highValueKeywords = keywordPriority.high.slice(0, 3);
+    // Process medium-priority keywords with balanced approach (5-7 keywords max)
+    const mediumValueKeywords = keywordPriority.medium.slice(0, 7);
+    // Process low-priority keywords with fast track (remaining)
+    const lowValueKeywords = keywordPriority.low;
+    
+    const totalKeywords = highValueKeywords.length + mediumValueKeywords.length + lowValueKeywords.length;
+
     // Initialize generation steps according to flowchart
     const generatingSteps = [
       { name: 'Semantic Content Analysis', status: 'pending', progress: 0, description: 'Analyzing brand voice, theme, and target audience' },
-      { name: 'Community Data Mining', status: 'pending', progress: 0, description: 'Extracting real insights from Reddit and Quora using SERP API' },
-      { name: 'Competitor Research', status: 'pending', progress: 0, description: 'Researching competitors mentioned in community discussions' },
+      { name: 'Community Data Mining', status: 'pending', progress: 0, description: 'Extracting real insights from Reddit using Reddit API' },
       { name: 'Search Pattern Analysis', status: 'pending', progress: 0, description: 'Analyzing user search behaviors' },
       { name: 'Creating optimized intent phrases', status: 'pending', progress: 0, description: 'Generating optimized search phrases' },
       { name: 'Intent Classification', status: 'pending', progress: 0, description: 'Classifying generated phrases by intent' },
@@ -265,14 +1844,11 @@ router.post('/:domainId/step3/generate', authenticateToken, async (req, res) => 
 
     sendEvent('steps', generatingSteps);
 
-    const totalKeywords = keywordsToProcess.length;
     let totalTokenUsage = 0;
 
     // Initialize data storage arrays
     let communityInsightData: any = null;
-    let competitorAnalysisData: any = null;
     const communityInsights: any[] = [];
-    const competitorAnalysis: any[] = [];
     const searchPatterns: any[] = [];
     const newSearchPatterns: any[] = []; // Separate array for new patterns to insert
 
@@ -292,9 +1868,17 @@ router.post('/:domainId/step3/generate', authenticateToken, async (req, res) => 
     });
 
     let semanticContext = '';
+    let parsedSemanticData = null;
+    
     if (existingSemanticAnalysis) {
       console.log('Semantic analysis already exists, skipping...');
       semanticContext = existingSemanticAnalysis.contentSummary;
+      // Try to parse existing semantic data
+      try {
+        parsedSemanticData = JSON.parse(existingSemanticAnalysis.contentSummary);
+      } catch (e) {
+        console.log('Could not parse existing semantic data, will use fallback');
+      }
       sendEvent('progress', { 
         phase: 'semantic_analysis',
         message: 'Semantic Content Analysis - Using existing data',
@@ -304,167 +1888,52 @@ router.post('/:domainId/step3/generate', authenticateToken, async (req, res) => 
     } else {
       try {
       const semanticPrompt = `
-You are an expert brand strategist and digital anthropologist with 15+ years of experience analyzing online communities and brand positioning. Your task is to conduct a comprehensive brand intelligence analysis.
+Extract search-friendly business data for Reddit mining:
 
-DOMAIN ANALYSIS TARGET:
-URL: ${domain.url}
-Business Context: ${domain.context || 'Context not provided - analyze from available data'}
-Geographic Focus: ${domain.location || 'Global market'}
+DOMAIN: ${domain.url}
+CONTEXT: ${domain.context || 'General business'}
+LOCATION: ${domain.location || 'Global'}
 
-ANALYSIS FRAMEWORK:
-Perform a multi-layered brand intelligence analysis using the following systematic approach:
-
-## 1. BRAND VOICE & TONE ARCHITECTURE
-- **Voice Personality**: Identify core personality traits (e.g., authoritative, approachable, innovative)
-- **Tonal Range**: Map emotional spectrum from formal to casual communication
-- **Communication Style**: Analyze sentence structure, vocabulary complexity, and rhetorical devices
-- **Brand Archetype**: Determine primary brand archetype (Hero, Sage, Creator, etc.)
-- **Linguistic Patterns**: Identify recurring phrases, terminology, and communication conventions
-
-## 2. TARGET AUDIENCE SEGMENTATION
-- **Primary Demographics**: Age, gender, income, education, location
-- **Psychographics**: Values, interests, lifestyle patterns, pain points
-- **Digital Behavior**: Platform preferences, content consumption habits, engagement patterns
-- **Purchase Journey**: Decision-making process, influencing factors, conversion triggers
-- **Community Dynamics**: How audiences interact, share, and advocate
-
-## 3. INDUSTRY POSITIONING & THEMES
-- **Market Category**: Primary and secondary industry classifications
-- **Competitive Landscape**: Position relative to competitors and market leaders
-- **Value Proposition**: Unique selling points and differentiation factors
-- **Thematic Pillars**: Core topics and subject matter expertise
-- **Trend Alignment**: How brand aligns with industry and cultural trends
-
-## 4. CONTENT STRATEGY & MESSAGING
-- **Content Formats**: Preferred content types and presentation styles
-- **Messaging Hierarchy**: Primary, secondary, and supporting messages
-- **Storytelling Approach**: Narrative techniques and content themes
-- **Visual Identity Cues**: Implied design and aesthetic preferences
-- **Engagement Mechanisms**: How content drives interaction and conversion
-
-## 5. COMMUNITY ECOSYSTEM ANALYSIS
-- **Community Type**: Nature of audience gathering (professional, enthusiast, customer-based)
-- **Belonging Signals**: What makes someone part of this community
-- **Shared Language**: Industry jargon, insider terminology, cultural references
-- **Social Dynamics**: Leadership structures, influence patterns, knowledge sharing
-- **Territory Mapping**: Where this community exists online and offline
-
-## 6. STRATEGIC FAQ INTELLIGENCE
-Generate 15-20 high-value questions covering:
-- **Service/Product FAQs**: Core offering questions
-- **Industry Education**: Knowledge-building questions
-- **Decision Support**: Comparison and evaluation questions
-- **Implementation**: How-to and process questions
-- **Troubleshooting**: Problem-solving scenarios
-
-CRITICAL INSTRUCTIONS:
-- Base analysis on domain inference, industry knowledge, and contextual clues
-- Provide specific, actionable insights rather than generic observations
-- Consider seasonal, cultural, and market timing factors
-- Flag any assumptions made due to limited information
-- Prioritize insights that directly impact content strategy and community engagement
-
-OUTPUT FORMAT:
-Return a well-structured JSON object with the following schema:
+Generate concise JSON (max 30 words per field):
 
 {
-  "brandVoice": {
-    "personality": [],
-    "toneSpectrum": "",
-    "communicationStyle": "",
-    "archetype": "",
-    "linguisticPatterns": []
-  },
-  "targetAudience": {
-    "primaryDemographics": {},
-    "psychographics": {},
-    "digitalBehavior": {},
-    "purchaseJourney": [],
-    "communityDynamics": ""
-  },
-  "industryThemes": {
-    "marketCategory": "",
-    "competitivePosition": "",
-    "valueProposition": [],
-    "thematicPillars": [],
-    "trendAlignment": []
-  },
-  "contentStrategy": {
-    "preferredFormats": [],
-    "messagingHierarchy": {},
-    "storytellingApproach": "",
-    "visualCues": [],
-    "engagementMechanisms": []
-  },
-  "communityContext": {
-    "communityType": "",
-    "belongingSignals": [],
-    "sharedLanguage": [],
-    "socialDynamics": "",
-    "territoryMapping": []
-  },
-  "strategicFAQs": {
-    "serviceQuestions": [],
-    "industryEducation": [],
-    "decisionSupport": [],
-    "implementation": [],
-    "troubleshooting": []
-  },
-  "confidenceLevel": "",
-  "assumptions": [],
-  "recommendedValidation": []
+  "coreBusiness": "What the business does",
+  "primaryServices": ["service1", "service2", "service3"],
+  "targetAudience": "Main customer type", 
+  "industry": "Industry category",
+  "keyProblems": ["problem1", "problem2", "problem3"],
+  "searchTerms": ["term1", "term2", "term3"],
+  "location": "${domain.location || 'Global'}"
 }
 
-QUALITY STANDARDS:
-Ensure each insight is:
-✓ Specific and actionable
-✓ Grounded in brand strategy principles
-✓ Relevant to community data mining objectives
-✓ Useful for phrase generation and targeting
-✓ Differentiated from generic industry analysis
+Focus on terms people actually search for.
 `;
 
       const completion = await openai.chat.completions.create({
-        model: 'gpt-4o',
+        model: 'gpt-4o-mini', // Use mini for faster, cheaper processing
         messages: [{ role: 'user', content: semanticPrompt }],
-        temperature: 0.3,
-        max_tokens: 1500
+        temperature: 0.2,
+        max_tokens: 800, // Reduced from 1500
+        response_format: { type: "json_object" }
       });
 
       const response = completion.choices[0]?.message?.content;
+      
       if (response) {
-        let semanticData;
+        // NEW: emit debug raw AI response for semantic analysis
         try {
-          // Clean the response to remove markdown formatting
-          let cleanResponse = response.trim();
-          if (cleanResponse.startsWith('```json')) {
-            cleanResponse = cleanResponse.replace(/^```json\s*/, '').replace(/\s*```$/, '');
-          } else if (cleanResponse.startsWith('```')) {
-            cleanResponse = cleanResponse.replace(/^```\s*/, '').replace(/\s*```$/, '');
-          }
-          
-          // Try to fix common JSON issues
-          cleanResponse = cleanResponse.replace(/,\s*}/g, '}'); // Remove trailing commas
-          cleanResponse = cleanResponse.replace(/,\s*]/g, ']'); // Remove trailing commas in arrays
-          
-          // If the JSON is incomplete, try to extract what we can
-          if (!cleanResponse.endsWith('}') && !cleanResponse.endsWith(']')) {
-            // Find the last complete object or array
-            const lastBrace = cleanResponse.lastIndexOf('}');
-            const lastBracket = cleanResponse.lastIndexOf(']');
-            const lastComplete = Math.max(lastBrace, lastBracket);
-            
-            if (lastComplete > 0) {
-              cleanResponse = cleanResponse.substring(0, lastComplete + 1);
-            }
-          }
-          
-          semanticData = JSON.parse(cleanResponse);
-          semanticContext = JSON.stringify(semanticData);
-        } catch {
-          semanticContext = response;
-        }
+          sendEvent('debug', {
+            type: 'ai',
+            stage: 'semantic_analysis',
+            responseRaw: response
+          });
+        } catch {}
+        const semanticData = parseAIResponse(response, { error: 'Failed to parse semantic data' });
+        semanticContext = semanticData ? JSON.stringify(semanticData) : response;
         totalTokenUsage += completion.usage?.total_tokens || 0;
+        
+        // Store semantic data for community mining
+        parsedSemanticData = typeof semanticData === 'object' ? semanticData : null;
       }
     } catch (error) {
       console.error('Error in semantic content analysis:', error);
@@ -502,11 +1971,11 @@ Ensure each insight is:
     // STEP 2: COMMUNITY DATA MINING (PER DOMAIN)
     // ========================================
     sendEvent('step-update', { index: 1, status: 'running', progress: 0 });
-    sendEvent('progress', { 
-      phase: 'community_mining',
-      message: 'Community Data Mining - Extracting insights from Reddit and Quora for domain',
-      progress: 25
-    });
+          sendEvent('progress', { 
+        phase: 'community_mining',
+        message: 'Community Data Mining - Extracting insights from Reddit for domain',
+        progress: 25
+      });
 
     // Check if community insight already exists
     const existingCommunityInsight = await prisma.communityInsight.findFirst({
@@ -516,6 +1985,18 @@ Ensure each insight is:
     if (existingCommunityInsight) {
       console.log('Community insight already exists, using existing data...');
       communityInsightData = existingCommunityInsight;
+      // Emit debug reddit posts from existing insight if available
+      try {
+        const sourcesObj = (existingCommunityInsight as any)?.sources as any;
+        const posts = Array.isArray(sourcesObj?.dataPoints) ? sourcesObj.dataPoints : [];
+        if (posts.length > 0) {
+          sendEvent('debug', {
+            type: 'reddit',
+            stage: 'community_mining',
+            posts
+          });
+        }
+      } catch {}
       sendEvent('progress', { 
         phase: 'community_mining',
         message: 'Community Data Mining - Using existing data',
@@ -525,504 +2006,264 @@ Ensure each insight is:
     } else {
       console.log(`Starting community mining for domain: ${domain.url}`);
       
-      try {
-      // REAL SERP API COMMUNITY MINING
-      console.log(`Starting SERP API community mining for domain: ${domain.url}`);
-      
-      // Create search queries based on domain context, semantic context, and location
+      // Create more targeted search queries
+      const businessContext = domain.context || domain.url.replace(/https?:\/\//, '').replace(/www\./, '');
       const searchQueries = [
-        `${domain.context || domain.url} problems solutions`,
-        `${domain.context || domain.url} best practices`,
-        `${domain.context || domain.url} how to implement`,
-        `${domain.context || domain.url} questions answers`,
-        `${domain.context || domain.url} ${domain.location || 'Global'}`
+        `${businessContext} problems issues reddit`,
+        `${businessContext} solutions help reddit`,
+        `${businessContext} advice tips reddit`,
+        `best ${businessContext} recommendations reddit`
       ];
 
       const allRedditData = [];
-      const allQuoraData = [];
 
-      // Mine Reddit data using SERP API
-      for (const query of searchQueries.slice(0, 3)) { // Limit to 3 queries to avoid rate limits
+      try {
+        console.log(`🚀 Starting enhanced community mining for domain: ${domain.url}`);
+        
+        const businessContext = domain.context || domain.url.replace(/https?:\/\//, '').replace(/www\./, '').split('.')[0];
+        
+        // Use the enhanced community mining function with semantic data
+        const miningResults = await performEnhancedCommunityMining(businessContext, domain, parsedSemanticData);
+        
+        const { redditData: allRedditData, dataQuality } = miningResults;
+        const successfulQueries = dataQuality.successfulQueries;
+        const failedQueries = dataQuality.failedQueries;
+
+        // Use the data from enhanced mining results (already processed)
+        const uniqueRedditData = allRedditData;
+
+        // NEW: emit debug Reddit posts
         try {
-          const redditQuery = `${query} site:reddit.com`;
-          console.log(`Searching Reddit with query: ${redditQuery}`);
-          
-          const serpData = await searchSerpApi(redditQuery, 'reddit');
-          const redditResults = extractRedditData(serpData);
-          
-          allRedditData.push(...redditResults);
-          console.log(`Found ${redditResults.length} Reddit results for query: ${query}`);
-          
-          // Rate limiting
-          await new Promise(resolve => setTimeout(resolve, 1000));
-        } catch (error) {
-          console.error(`Error mining Reddit for query "${query}":`, error);
-        }
-      }
+          sendEvent('debug', {
+            type: 'reddit',
+            posts: uniqueRedditData
+          });
+        } catch {}
 
-      // Mine Quora data using SERP API
-      for (const query of searchQueries.slice(0, 3)) { // Limit to 3 queries to avoid rate limits
-        try {
-          const quoraQuery = `${query} site:quora.com`;
-          console.log(`Searching Quora with query: ${quoraQuery}`);
-          
-          const serpData = await searchSerpApi(quoraQuery, 'quora');
-          const quoraResults = extractQuoraData(serpData);
-          
-          allQuoraData.push(...quoraResults);
-          console.log(`Found ${quoraResults.length} Quora results for query: ${query}`);
-          
-          // Rate limiting
-          await new Promise(resolve => setTimeout(resolve, 1000));
-        } catch (error) {
-          console.error(`Error mining Quora for query "${query}":`, error);
-        }
-      }
+        console.log(`📈 Data Quality Assessment:`, dataQuality);
+        console.log(`🎯 Final community data: ${uniqueRedditData.length} Reddit posts`);
 
-      // Combine and analyze the real community data
-      const combinedCommunityData = [
-        ...allRedditData.map(post => ({
-          platform: 'reddit',
-          title: post.title,
-          content: post.content,
-          subreddit: post.subreddit,
-          url: post.url,
-          type: 'community_post'
-        })),
-        ...allQuoraData.map(question => ({
-          platform: 'quora',
-          title: question.title,
-          content: question.content,
-          url: question.url,
-          type: 'community_question'
-        }))
-      ];
-
-      // Use AI to analyze the real community data
-      const communityAnalysisPrompt = `
-# Expert Community Data Analysis Framework
-
-## Core Intelligence Mission
-Analyze authentic community discussions from Reddit and Quora to extract actionable insights about user behaviors, pain points, solutions, and market intelligence for strategic decision-making.
-
-## Input Parameters
-**Target Domain:** ${domain.url}  
-**Business Context:** ${domain.context || 'General business services'}  
-**Semantic Context:** ${semanticContext}  
-**Geographic Focus:** ${domain.location || 'Global'}  
-**Community Data Sources:** ${combinedCommunityData.length} posts/questions  
-**Data Volume:** ${combinedCommunityData.length} total posts
-
-## Advanced Community Intelligence Framework
-
-### 1. Multi-Platform Data Analysis
-
-#### Reddit Intelligence Extraction:
-- **Subreddit Context Analysis:** Which communities are discussing related topics
-- **Discussion Thread Patterns:** Problem-solution conversation flows
-- **User Expertise Levels:** Identifying novice vs expert contributors
-- **Sentiment Evolution:** How opinions develop through comment threads
-- **Viral Content Indicators:** Posts that generate high engagement
-
-#### Quora Intelligence Extraction:
-- **Question Quality Assessment:** Depth and specificity of user inquiries
-- **Answer Authority Analysis:** Credibility and expertise signals
-- **Knowledge Gap Identification:** Frequently asked but poorly answered questions
-- **Solution Effectiveness Patterns:** Which answers get most upvotes/views
-- **Expert Contributor Insights:** Professional perspectives and recommendations
-
-### 2. Strategic Pain Point Intelligence
-
-#### Problem Categorization Framework:
-- **Functional Pain Points:** Features, performance, usability issues
-- **Emotional Pain Points:** Frustration, anxiety, confidence concerns
-- **Economic Pain Points:** Cost, ROI, budget constraint discussions
-- **Social Pain Points:** Status, peer pressure, community acceptance issues
-- **Process Pain Points:** Workflow, integration, implementation challenges
-
-#### Pain Point Prioritization Matrix:
-- **Frequency Score:** How often the pain point is mentioned
-- **Intensity Score:** Emotional weight and urgency in discussions
-- **Solution Gap Score:** How poorly current solutions address the pain
-- **Market Impact Score:** Potential business opportunity size
-
-### 3. Solution Intelligence Mining
-
-#### Solution Effectiveness Analysis:
-- **Recommended Solutions:** What community members actually suggest
-- **Success Story Patterns:** Solutions that worked for users
-- **Implementation Challenges:** Obstacles users face when adopting solutions
-- **Alternative Approach Discovery:** Creative workarounds and hacks
-- **Tool and Service Mentions:** Specific products/services recommended
-
-#### Community Wisdom Extraction:
-- **Best Practices:** Consistently recommended approaches
-- **Anti-Patterns:** Solutions users warn against
-- **Implementation Tips:** Practical advice for successful execution
-- **Resource Recommendations:** Books, courses, tools, experts mentioned
-- **Success Metrics:** How users measure solution effectiveness
-
-### 4. Market Intelligence & Trends
-
-#### Trend Pattern Recognition:
-- **Emerging Topics:** New discussions gaining momentum
-- **Declining Interests:** Topics losing community attention
-- **Seasonal Patterns:** Time-based discussion volume changes
-- **Technology Adoption Curves:** How users discuss new vs established solutions
-- **Market Maturity Indicators:** Sophistication level of community discussions
-
-#### Competitive Intelligence from Community:
-- **Brand Mentions:** Companies/services discussed positively/negatively
-- **Feature Comparisons:** Head-to-head capability discussions
-- **Migration Stories:** Why users switched between solutions
-- **Pricing Discussions:** Cost-related community conversations
-- **Support Experience Sharing:** Customer service quality insights
-
-## Output Specification
-
-Generate comprehensive analysis in this exact JSON structure:
-
-{
-  "sources": {
-    "redditSources": [
-      {
-        "url": "[Reddit URL]",
-        "subreddit": "[Subreddit name]",
-        "title": "[Post title]",
-        "relevanceScore": "[1-10]",
-        "keyInsights": ["[insight 1]", "[insight 2]"]
-      }
-    ],
-    "quoraSources": [
-      {
-        "url": "[Quora URL]",
-        "title": "[Question title]",
-        "answerQuality": "[High/Medium/Low]",
-        "relevanceScore": "[1-10]",
-        "keyInsights": ["[insight 1]", "[insight 2]"]
-      }
-    ],
-    "totalAnalyzed": "${combinedCommunityData.length}",
-    "dataQuality": "[High/Medium/Low with explanation]"
-  },
-  "summary": {
-    "primaryQuestions": [
-      {
-        "question": "[User question or concern]",
-        "frequency": "[How often mentioned]",
-        "platforms": ["[reddit/quora]"],
-        "userTypes": ["[beginner/intermediate/expert]"],
-        "urgencyLevel": "[High/Medium/Low]"
-      }
-    ],
-    "criticalPainPoints": [
-      {
-        "painPoint": "[Specific user problem]",
-        "category": "[Functional/Emotional/Economic/Social/Process]",
-        "frequency": "[How often mentioned]",
-        "intensityScore": "[1-10]",
-        "currentSolutions": ["[existing solution 1]", "[existing solution 2]"],
-        "solutionGaps": ["[gap 1]", "[gap 2]"],
-        "marketOpportunity": "[High/Medium/Low with explanation]"
-      }
-    ],
-    "recommendedSolutions": [
-      {
-        "solution": "[Community-recommended solution]",
-        "endorsementLevel": "[Strong/Moderate/Weak]",
-        "successStories": "[Number of positive mentions]",
-        "implementationChallenges": ["[challenge 1]", "[challenge 2]"],
-        "userTypes": ["[who recommends this solution]"],
-        "alternatives": ["[alternative solution 1]", "[alternative solution 2]"]
-      }
-    ],
-    "sentimentAnalysis": {
-      "overallSentiment": "[Positive/Neutral/Negative with score 1-10]",
-      "sentimentByTopic": {
-        "[Topic/Category]": {
-          "sentiment": "[Positive/Neutral/Negative]",
-          "confidence": "[High/Medium/Low]",
-          "keyThemes": ["[theme 1]", "[theme 2]"]
-        }
-      },
-      "emotionalTriggers": ["[trigger 1]", "[trigger 2]", "..."],
-      "satisfactionGaps": ["[gap 1]", "[gap 2]", "..."]
-    },
-    "emergingTrends": [
-      {
-        "trend": "[Trend description]",
-        "momentum": "[Growing/Stable/Declining]",
-        "timeframe": "[When this trend is happening]",
-        "implications": ["[implication 1]", "[implication 2]"],
-        "opportunities": ["[opportunity 1]", "[opportunity 2]"]
-      }
-    ]
-  },
-  "communityInsights": {
-    "userPersonas": [
-      {
-        "persona": "[User type/persona name]",
-        "characteristics": ["[characteristic 1]", "[characteristic 2]"],
-        "primaryNeeds": ["[need 1]", "[need 2]"],
-        "painPoints": ["[pain point 1]", "[pain point 2]"],
-        "preferredSolutions": ["[solution 1]", "[solution 2]"],
-        "decisionFactors": ["[factor 1]", "[factor 2]"],
-        "communityBehavior": "[How they engage in discussions]"
-      }
-    ],
-    "knowledgeGaps": [
-      {
-        "topic": "[Knowledge gap topic]",
-        "gapDescription": "[What users don't understand]",
-        "questionFrequency": "[How often asked]",
-        "answerQuality": "[Quality of current answers]",
-        "contentOpportunity": "[Type of content needed]",
-        "expertiseLevel": "[Level of expertise needed to address]"
-      }
-    ],
-    "communityLanguage": {
-      "commonTerminology": ["[term 1]", "[term 2]", "..."],
-      "jargonPatterns": ["[jargon 1]", "[jargon 2]", "..."],
-      "emotionalLanguage": ["[emotional phrase 1]", "[emotional phrase 2]", "..."],
-      "authoritySignals": ["[authority indicator 1]", "[authority indicator 2]", "..."],
-      "trustIndicators": ["[trust signal 1]", "[trust signal 2]", "..."]
-    },
-    "engagementPatterns": {
-      "highEngagementTriggers": ["[trigger 1]", "[trigger 2]", "..."],
-      "discussionStarters": ["[starter 1]", "[starter 2]", "..."],
-      "controversialTopics": ["[topic 1]", "[topic 2]", "..."],
-      "consensusAreas": ["[area 1]", "[area 2]", "..."],
-      "expertiseIndicators": ["[indicator 1]", "[indicator 2]", "..."]
-    },
-    "actionableIntelligence": [
-      {
-        "insight": "[Key actionable insight]",
-        "evidence": "[Supporting evidence from community data]",
-        "businessImplication": "[What this means for business strategy]",
-        "recommendedAction": "[Specific action to take]",
-        "priority": "[High/Medium/Low]",
-        "implementation": "[How to implement this insight]"
-      }
-    ]
-  }
-}
-
-## Advanced Analysis Methodologies
-
-### 1. Sentiment Layering Analysis
-- **Surface Sentiment:** Explicit positive/negative expressions
-- **Deep Sentiment:** Underlying frustration, satisfaction, anxiety patterns
-- **Contextual Sentiment:** How sentiment varies by topic, platform, user type
-- **Temporal Sentiment:** How opinions evolve over time and discussion threads
-
-### 2. Authority and Credibility Mapping
-- **Expertise Indicators:** How to identify knowledgeable community members
-- **Trust Signals:** What makes community members believe recommendations
-- **Influence Patterns:** Who shapes community opinions and how
-- **Verification Methods:** How community validates information and claims
-
-### 3. Problem-Solution Network Analysis
-- **Problem Clustering:** Related issues that appear together
-- **Solution Pathway Mapping:** Common paths from problem to resolution
-- **Success Factor Analysis:** What makes solutions work or fail
-- **Alternative Discovery:** Unconventional approaches that work
-
-### 4. Market Intelligence Synthesis
-- **Competitive Landscape:** Real user perception of market players
-- **Price Sensitivity Analysis:** How cost factors into community decisions
-- **Feature Priority Mapping:** Which capabilities matter most to users
-- **Innovation Gap Identification:** Unmet needs ripe for new solutions
-
-## Quality Assurance Framework
-
-Ensure analysis meets these standards:
-- [ ] All insights supported by specific community evidence
-- [ ] User quotes accurately represent community voice
-- [ ] Pain points prioritized by actual frequency and intensity
-- [ ] Solutions validated by community success stories
-- [ ] Trends backed by observable pattern changes
-- [ ] Market opportunities grounded in unmet community needs
-- [ ] Actionable intelligence specific and implementable
-
-## Strategic Implementation Guidelines
-
-**For Product Development:** Use pain point analysis to prioritize feature development
-**For Content Strategy:** Leverage knowledge gaps to create high-value educational content
-**For Market Positioning:** Apply community language and trust signals to messaging
-**For Customer Acquisition:** Target user personas with their specific needs and preferences
-**For Competitive Strategy:** Exploit solution gaps and market opportunities identified
-
-## Data Quality Considerations
-
-When analyzing community data:
-- **Recency Bias:** Weight recent discussions more heavily for trends
-- **Platform Differences:** Account for different user behaviors on Reddit vs Quora
-- **Sample Representativeness:** Consider if community sample reflects broader market
-- **Confirmation Bias:** Look for contradictory evidence and minority opinions
-- **Context Preservation:** Maintain nuance and avoid oversimplification
-
-Remember: Community intelligence should reveal authentic user needs, behaviors, and market dynamics that can't be captured through traditional market research. Focus on extracting actionable insights that can inform strategic decisions and competitive advantages.
-
-## COMMUNITY DATA SAMPLES (${combinedCommunityData.length} total posts):
-${combinedCommunityData.slice(0, 20).map(item => 
-  `${item.platform}: ${item.title}`
-).join('\n')}${combinedCommunityData.length > 20 ? `\n... and ${combinedCommunityData.length - 20} more posts` : ''}
-`;
-
-      const completion = await openai.chat.completions.create({
-        model: 'gpt-4o',
-        messages: [{ role: 'user', content: communityAnalysisPrompt }],
-        temperature: 0.3,
-        max_tokens: 3000
-      });
-
-      const response = completion.choices[0]?.message?.content;
-      if (response && response.trim()) {
-        // Check if response was truncated
-        if (completion.usage?.completion_tokens === 3000) {
-          console.warn(`Response may be truncated for domain - used ${completion.usage.completion_tokens} tokens`);
-        }
-        let communityData;
-        try {
-          // Clean the response to remove markdown formatting
-          let cleanResponse = response.trim();
-          if (cleanResponse.startsWith('```json')) {
-            cleanResponse = cleanResponse.replace(/^```json\s*/, '').replace(/\s*```$/, '');
-          } else if (cleanResponse.startsWith('```')) {
-            cleanResponse = cleanResponse.replace(/^```\s*/, '').replace(/\s*```$/, '');
-          }
-          
-          // Try to fix common JSON issues
-          cleanResponse = cleanResponse.replace(/,\s*}/g, '}'); // Remove trailing commas
-          cleanResponse = cleanResponse.replace(/,\s*]/g, ']'); // Remove trailing commas in arrays
-          
-          // More robust JSON parsing for incomplete responses
-          let parsed = false;
-          let attempts = 0;
-          const maxAttempts = 5;
-          
-          while (!parsed && attempts < maxAttempts) {
-            try {
-              communityData = JSON.parse(cleanResponse);
-              parsed = true;
-            } catch (parseError) {
-              attempts++;
-              
-              // If JSON is incomplete, try to find the last complete object
-              if (cleanResponse.includes('"') && !cleanResponse.endsWith('}') && !cleanResponse.endsWith(']')) {
-                // Find the last complete object by looking for balanced braces
-                let braceCount = 0;
-                let bracketCount = 0;
-                let lastValidPosition = -1;
-                
-                for (let i = 0; i < cleanResponse.length; i++) {
-                  if (cleanResponse[i] === '{') braceCount++;
-                  else if (cleanResponse[i] === '}') braceCount--;
-                  else if (cleanResponse[i] === '[') bracketCount++;
-                  else if (cleanResponse[i] === ']') bracketCount--;
-                  
-                  // If we have balanced braces/brackets, this is a valid position
-                  if (braceCount === 0 && bracketCount === 0) {
-                    lastValidPosition = i;
-                  }
-                }
-                
-                if (lastValidPosition > 0) {
-                  cleanResponse = cleanResponse.substring(0, lastValidPosition + 1);
-                } else {
-                  // Fallback: try to close the JSON structure
-                  if (cleanResponse.includes('"sources"') && !cleanResponse.includes('"summary"')) {
-                    cleanResponse = cleanResponse.replace(/,\s*$/, '') + ',"summary":{"commonQuestions":[],"painPoints":[],"popularSolutions":[],"userSentiment":{"positive":"","negative":""},"trendingTopics":[]},"communityInsights":{"engagement":"Limited data","demographics":"Not available","preferences":"Not available"}}';
-                  } else if (cleanResponse.includes('"summary"') && !cleanResponse.includes('"communityInsights"')) {
-                    cleanResponse = cleanResponse.replace(/,\s*$/, '') + ',"communityInsights":{"engagement":"Limited data","demographics":"Not available","preferences":"Not available"}}';
-                  } else {
-                    // Last resort: try to close with minimal structure
-                    cleanResponse = cleanResponse.replace(/,\s*$/, '') + '}';
-                  }
-                }
-              } else {
-                // If we can't fix it, break out of the loop
-                break;
-              }
-            }
-          }
-          
-          if (!parsed) {
-            throw new Error('Failed to parse JSON after multiple attempts');
-          }
-          
-          // Add real data count
-          communityData.realDataCount = {
-            reddit: allRedditData.length,
-            quora: allQuoraData.length,
-            total: combinedCommunityData.length
-          };
-        } catch (parseError) {
-          console.error(`Error parsing community data for domain: ${domain.url}:`, parseError);
-          console.error(`Raw response:`, response);
-          
-          // Create fallback data structure instead of throwing error
-          communityData = {
-            sources: [],
-            summary: {
-              commonQuestions: [],
-              painPoints: [],
-              popularSolutions: [],
-              userSentiment: { positive: '', negative: '' },
-              trendingTopics: []
-            },
-            communityInsights: {
-              engagement: 'Limited data available',
-              demographics: 'Not available',
-              preferences: 'Not available'
-            }
-          };
-          
-          console.log(`Using fallback community data for domain due to parsing error`);
-        }
-
-        // Store community insight data for domain
+        // Store enhanced community data with quality metrics
         communityInsightData = {
           domainId: domain.id,
           sources: {
-            reddit: allRedditData.length,
-            quora: allQuoraData.length,
-            total: combinedCommunityData.length,
-            data: combinedCommunityData
+            reddit: uniqueRedditData.length,
+            total: uniqueRedditData.length,
+            quality: dataQuality.qualityRating,
+            searchQueries: dataQuality.totalQueries,
+            successRate: (dataQuality.successfulQueries / dataQuality.totalQueries * 100).toFixed(1) + '%',
+            dataPoints: [...uniqueRedditData].slice(0, 50),
+            qualityMetrics: dataQuality
           },
-          summary: typeof communityData.summary === 'string' ? communityData.summary : JSON.stringify(communityData.summary || 'Community analysis completed'),
-          tokenUsage: completion.usage?.total_tokens || 0
+          summary: JSON.stringify({
+            primaryQuestions: uniqueRedditData
+              .slice(0, 10)
+              .map((item: any) => item.title),
+            criticalPainPoints: uniqueRedditData
+              .filter((item: any) => item.content.toLowerCase().includes('problem') || item.content.toLowerCase().includes('issue'))
+              .slice(0, 5)
+              .map((item: any) => item.content.substring(0, 100) + '...'),
+            recommendedSolutions: uniqueRedditData
+              .filter((item: any) => item.title.toLowerCase().includes('how') || item.title.toLowerCase().includes('best'))
+              .slice(0, 5)
+              .map((item: any) => item.title),
+            marketOpportunities: [
+              `High-quality community engagement opportunities`,
+              `Content gaps identified in competitor discussions`,
+              `User pain points requiring solutions`,
+              `Emerging trends in ${businessContext} discussions`
+            ],
+            languagePatterns: [...new Set([
+              ...uniqueRedditData.flatMap((item: any) => 
+                item.title.toLowerCase().match(/\b(?:how to|best|top|guide|tips|help|solution|problem|issue|fix|improve|optimize)\b/g) || []
+              )
+            ])].slice(0, 15)
+          }),
+          tokenUsage: 0 // Will be updated during AI analysis
         };
 
-        totalTokenUsage += completion.usage?.total_tokens || 0;
-        
-        console.log(`Successfully mined ${combinedCommunityData.length} real community insights for domain: ${domain.url}`);
-      } else {
-        console.warn(`Empty or null response for domain, using fallback data`);
-        // Use fallback data when AI returns empty response
+        // If we have quality community data, proceed with AI analysis
+        if (dataQuality.qualityRating !== 'Low' && uniqueRedditData.length > 5) {
+          try {
+            const enhancedCommunityAnalysisPrompt = `
+Extract actionable insights from community data:
+
+BUSINESS: ${domain.url} - ${domain.context || businessContext}
+MARKET: ${domain.location || 'Global'}
+DATA: ${uniqueRedditData.length} Reddit posts, Quality: ${dataQuality.qualityRating}
+
+TOP DISCUSSIONS:
+${uniqueRedditData
+  .slice(0, 5)
+  .map((item: any, idx: number) => `${idx + 1}. "${item.title}" - ${item.content.substring(0, 100)}...`)
+  .join('\n')}
+
+Extract user psychology, search behavior, and market gaps:
+
+{
+  "userIntelligence": {
+    "painPoints": ["specific user frustration", "another frustration"],
+    "searchLanguage": ["how users actually search", "common phrases"],
+    "decisionFactors": ["what influences choices", "trust signals"]
+  },
+  "searchBehaviorIntelligence": {
+    "naturalPatterns": [
+      {
+        "pattern": "actual user search phrase",
+        "intent": "Informational",
+        "frequency": "High"
+      }
+    ],
+    "problemLanguage": ["how users describe problems"],
+    "solutionSeeking": ["how users ask for help"]
+  },
+  "marketOpportunities": {
+    "contentGaps": ["missing information users need"],
+    "serviceGaps": ["unmet user needs"],
+    "competitorWeaknesses": ["what users complain about"]
+  },
+  "actionableInsights": {
+    "seoStrategy": ["primary keyword opportunities"],
+    "contentStrategy": ["high-priority topics to create"]
+  }
+}
+
+Focus on specific, actionable insights from the data.`;
+
+            const completion = await openai.chat.completions.create({
+              model: 'gpt-4o-mini',
+              messages: [
+                {
+                  role: 'system',
+                  content: 'Extract actionable community insights. Return valid JSON only.'
+                },
+                {
+                  role: 'user',
+                  content: enhancedCommunityAnalysisPrompt
+                }
+              ],
+              temperature: 0.2,
+              max_tokens: 1500, // Reduced from 3000
+              response_format: { type: "json_object" }
+            });
+
+            const response = completion.choices[0]?.message?.content;
+            
+            if (response && response.trim()) {
+              // NEW: emit debug raw AI response for community analysis
+              try {
+                sendEvent('debug', {
+                  type: 'ai',
+                  stage: 'community_analysis',
+                  responseRaw: response
+                });
+              } catch {}
+              const communityAnalysisData = parseAIResponse(response, {
+                userIntelligence: { primaryPersonas: [], psychologyInsights: {} },
+                searchBehaviorIntelligence: { naturalLanguagePatterns: [], problemFramingLanguage: {}, solutionSeekingBehavior: {} },
+                competitiveIntelligence: { brandPerceptions: {}, marketGaps: {}, competitorWeaknesses: [] },
+                marketOpportunities: { contentOpportunities: [], serviceInnovations: [], positioningOpportunities: [] },
+                actionableInsights: { immediateActions: [], contentStrategy: {}, seoStrategy: {} },
+                dataValidation: { confidenceLevel: 'Medium', dataLimitations: [], recommendedValidation: [], nextSteps: [] }
+              });
+
+              // Enhanced community insight data structure
+              communityInsightData = {
+                domainId: domain.id,
+                sources: {
+                  reddit: uniqueRedditData.length,
+                  total: uniqueRedditData.length,
+                  quality: dataQuality.qualityRating,
+                  searchQueries: dataQuality.totalQueries,
+                  successRate: (dataQuality.successfulQueries / dataQuality.totalQueries * 100).toFixed(1) + '%',
+                  dataPoints: [...uniqueRedditData].slice(0, 50),
+                  qualityMetrics: dataQuality,
+                  enhancedAnalysis: communityAnalysisData
+                },
+                summary: JSON.stringify({
+                  userIntelligence: communityAnalysisData.userIntelligence,
+                  searchBehavior: communityAnalysisData.searchBehaviorIntelligence,
+                  competitiveInsights: communityAnalysisData.competitiveIntelligence,
+                  marketOpportunities: communityAnalysisData.marketOpportunities,
+                  actionableStrategy: communityAnalysisData.actionableInsights,
+                  confidenceLevel: communityAnalysisData.dataValidation?.confidenceLevel || 'Medium'
+                }),
+                tokenUsage: completion.usage?.total_tokens || 0
+              };
+
+              totalTokenUsage += completion.usage?.total_tokens || 0;
+              console.log(`✅ Enhanced community analysis completed with ${dataQuality.qualityRating} quality rating`);
+
+            } else {
+              throw new Error('Empty response from community analysis');
+            }
+          } catch (error) {
+            console.error(`Enhanced community analysis failed:`, error);
+            // Use existing community insight data structure
+          }
+        } else {
+          console.warn(`Low quality community data (${dataQuality.qualityRating}), using enhanced fallback`);
+          
+          // Enhanced fallback with strategic assumptions
+          communityInsightData = {
+            domainId: domain.id,
+            sources: { 
+              reddit: allRedditData?.length || 0, 
+              total: allRedditData?.length || 0,
+              quality: 'Low',
+              fallback: true,
+              reason: 'Insufficient community data retrieved',
+              enhancedFallback: true
+            },
+            summary: JSON.stringify({
+              userIntelligence: {
+                primaryPersonas: [{
+                  personaName: `${businessContext} Seekers`,
+                  painPoints: [`Finding reliable ${businessContext} information`, `Choosing the right ${businessContext} approach`],
+                  searchLanguage: [`how to ${businessContext}`, `best ${businessContext}`, `${businessContext} guide`],
+                  decisionFactors: ['quality', 'price', 'reliability', 'expertise'],
+                  trustIndicators: ['professional credentials', 'positive reviews', 'proven results'],
+                  successMetrics: ['improved outcomes', 'time savings', 'cost effectiveness']
+                }]
+              },
+              searchBehavior: {
+                naturalLanguagePatterns: [
+                  { pattern: `how to improve ${businessContext}`, frequency: 'High', intent: 'Informational' },
+                  { pattern: `best ${businessContext} services`, frequency: 'High', intent: 'Navigational' },
+                  { pattern: `${businessContext} cost and pricing`, frequency: 'Medium', intent: 'Commercial' }
+                ]
+              },
+              marketOpportunities: {
+                contentOpportunities: [
+                  { topic: `${businessContext} beginner guide`, userNeed: 'education', competitiveGap: 'complex existing content' },
+                  { topic: `${businessContext} comparison guide`, userNeed: 'decision support', competitiveGap: 'biased comparisons' }
+                ]
+              }
+            }),
+            tokenUsage: 0
+          };
+        }
+
+      } catch (error) {
+        console.error(`Enhanced community mining failed for domain ${domain.url}:`, error);
+        // Use the existing fallback logic but enhanced
         communityInsightData = {
           domainId: domain.id,
           sources: { 
-            reddit: allRedditData.length, 
-            quora: allQuoraData.length, 
-            total: combinedCommunityData.length,
-            data: combinedCommunityData,
-            fallback: true
+            reddit: 0, 
+            total: 0,
+            error: error instanceof Error ? error.message : 'Community mining failed',
+            fallback: true,
+            enhanced: false
           },
-          summary: `Community data analysis for domain ${domain.url} based on ${combinedCommunityData.length} real community posts from Reddit and Quora`,
+          summary: JSON.stringify({
+            userIntelligence: { error: 'Failed to extract user intelligence' },
+            searchBehavior: { error: 'Failed to analyze search behavior' },
+            marketOpportunities: { error: 'Failed to identify opportunities' }
+          }),
           tokenUsage: 0
         };
       }
-    } catch (error) {
-      console.error(`Error mining community data for domain: ${domain.url}:`, error);
-      // Create fallback community insight data
-      communityInsightData = {
-        domainId: domain.id,
-        sources: { error: 'Failed to mine community data', reddit: 0, quora: 0, total: 0 },
-        summary: `No community data available for domain ${domain.url} due to error: ${error instanceof Error ? error.message : 'Unknown error'}`,
-        tokenUsage: 0
-      };
-    }
 
       // Store community insight for domain
       try {
@@ -1046,436 +2287,22 @@ ${combinedCommunityData.slice(0, 20).map(item =>
       sendEvent('step-update', { index: 1, status: 'completed', progress: 100 });
     }
 
+
+
     // ========================================
-    // STEP 3: COMPETITOR RESEARCH (PER DOMAIN)
+    // STEP 3: SEARCH PATTERN ANALYSIS (PER KEYWORD)
     // ========================================
     sendEvent('step-update', { index: 2, status: 'running', progress: 0 });
-    sendEvent('progress', { 
-      phase: 'competitor_research',
-      message: 'Competitor Research - Researching competitors from community discussions',
-      progress: 33
-    });
-
-    // Check if competitor analysis already exists
-    const existingCompetitorAnalysis = await prisma.competitorAnalysis.findFirst({
-      where: { domainId: domain.id }
-    });
-
-    if (existingCompetitorAnalysis) {
-      console.log('Competitor analysis already exists, using existing data...');
-      competitorAnalysisData = existingCompetitorAnalysis;
-      sendEvent('progress', { 
-        phase: 'competitor_research',
-        message: 'Competitor Research - Using existing data',
-        progress: 100
-      });
-      sendEvent('step-update', { index: 2, status: 'completed', progress: 100 });
-    } else {
-      try {
-      // Get community data for domain
-      const communityContext = communityInsightData ? communityInsightData.summary : 'No community data available';
-
-      const competitorPrompt = `
-# Expert Community-Driven Competitor Intelligence Framework
-
-## Core Intelligence Mission
-Conduct deep competitive analysis based on authentic community discussions, extracting real competitor insights from actual user conversations rather than theoretical market analysis. Focus on discovering competitive landscape through the lens of actual user experiences and recommendations.
-
-## Input Parameters
-**Target Domain:** ${domain.url}  
-**Business Context:** ${domain.context || 'General business services'}  
-**Geographic Market:** ${domain.location || 'Global'}  
-**Semantic Universe:** ${semanticContext}  
-**Community Intelligence Data:** ${communityContext}
-
-## Advanced Competitive Intelligence Framework
-
-### 1. Community-Based Competitor Discovery
-
-#### Direct Competitor Identification:
-- **Brand Mentions:** Companies/services explicitly named in discussions
-- **Recommendation Patterns:** Alternatives suggested by community members
-- **Comparison Contexts:** "X vs Y" discussions and debates
-- **Problem-Solution Mapping:** Services mentioned for solving similar problems
-- **User Migration Stories:** "I switched from X to Y because..." narratives
-
-#### Indirect Competitor Analysis:
-- **Alternative Solutions:** Different approaches to solving same problems
-- **Adjacent Market Players:** Services in related but different categories
-- **DIY/Internal Alternatives:** In-house solutions users mention
-- **Emerging Disruptors:** New players getting community attention
-- **Substitute Products:** Non-obvious alternatives users consider
-
-### 2. Community Sentiment Intelligence
-
-#### Competitor Strength Indicators:
-- **Positive Mentions:** Frequency and context of praise
-- **Recommendation Confidence:** How strongly users advocate
-- **Feature Appreciation:** Specific capabilities users love
-- **Reliability Testimonials:** Uptime, consistency, dependability stories
-- **Success Stories:** Concrete results and outcomes shared
-
-#### Weakness Detection Signals:
-- **Complaint Patterns:** Recurring issues and frustrations
-- **Migration Triggers:** Why users left competitors
-- **Feature Gap Mentions:** "I wish X had Y" discussions
-- **Support Issues:** Customer service and help problems
-- **Pricing Complaints:** Cost-related dissatisfaction
-
-### 3. Market Positioning Intelligence
-
-#### Positioning Analysis Framework:
-- **Value Proposition Clarity:** How competitors are perceived to solve problems
-- **Target Audience Identification:** Who recommends/uses each competitor
-- **Use Case Specialization:** Specific scenarios where competitors excel
-- **Market Segment Focus:** Enterprise, SMB, consumer, niche markets
-- **Geographic Strengths:** Regional or local competitive advantages
-
-#### Differentiation Pattern Recognition:
-- **Unique Selling Points:** What makes each competitor distinct
-- **Feature Differentiation:** Capabilities that set competitors apart
-- **Service Model Variations:** Different approaches to service delivery
-- **Pricing Strategy Insights:** How competitors position on value/cost
-- **Brand Personality Distinctions:** How users perceive competitor brands
-
-## Community Language Mining for Competitive Intelligence
-
-### User Perception Analysis:
-1. **Authority Signals:** Which competitors are seen as industry leaders
-2. **Trust Indicators:** Companies users feel most comfortable recommending
-3. **Innovation Recognition:** Who's seen as cutting-edge or traditional
-4. **Reliability Reputation:** Which competitors are seen as dependable
-5. **Value Perception:** Cost-benefit analysis from user perspectives
-
-### Competitive Context Mapping:
-1. **Decision Frameworks:** How users compare and choose between options
-2. **Evaluation Criteria:** What factors matter most in user decisions
-3. **Deal Breakers:** Features/issues that eliminate competitors from consideration
-4. **Success Metrics:** How users measure competitor performance
-5. **Loyalty Drivers:** What keeps users committed to specific competitors
-
-## Output Specification
-
-Generate comprehensive competitive intelligence in this exact JSON structure:
-
-{
-  "competitors": {
-    "directCompetitors": [
-      {
-        "name": "[Company/Service Name]",
-        "url": "[Website URL if mentioned]",
-        "mentionFrequency": "[Low/Medium/High]",
-        "userSentiment": "[Positive/Neutral/Negative with score 1-10]",
-        "primaryStrengths": ["[strength 1]", "[strength 2]", "..."],
-        "knownWeaknesses": ["[weakness 1]", "[weakness 2]", "..."],
-        "targetAudience": "[Who uses this competitor]",
-        "pricingPosition": "[Premium/Mid-market/Budget/Unknown]",
-        "keyDifferentiators": ["[differentiator 1]", "[differentiator 2]", "..."],
-        "communityQuotes": ["[actual user quote 1]", "[user quote 2]", "..."]
-      }
-    ],
-    "indirectCompetitors": [
-      {
-        "name": "[Alternative Solution/Company]",
-        "category": "[Type of alternative]",
-        "threatLevel": "[High/Medium/Low]",
-        "userAdoption": "[How frequently mentioned as alternative]",
-        "advantages": ["[advantage 1]", "[advantage 2]", "..."],
-        "limitations": ["[limitation 1]", "[limitation 2]", "..."],
-        "migrationTriggers": ["[why users choose this alternative]", "..."]
-      }
-    ]
-  },
-  "analysis": {
-    "marketLandscape": {
-      "dominantPlayers": ["[top competitor 1]", "[top competitor 2]", "..."],
-      "emergingThreats": ["[emerging competitor 1]", "[emerging competitor 2]", "..."],
-      "marketGaps": ["[underserved need 1]", "[underserved need 2]", "..."],
-      "consolidationTrends": ["[trend 1]", "[trend 2]", "..."]
-    },
-    "competitivePositioning": {
-      "premiumSegment": {
-        "leaders": ["[competitor 1]", "[competitor 2]", "..."],
-        "characteristics": ["[characteristic 1]", "[characteristic 2]", "..."],
-        "userProfile": "[who chooses premium options]"
-      },
-      "midMarket": {
-        "leaders": ["[competitor 1]", "[competitor 2]", "..."],
-        "characteristics": ["[characteristic 1]", "[characteristic 2]", "..."],
-        "userProfile": "[who chooses mid-market options]"
-      },
-      "budgetSegment": {
-        "leaders": ["[competitor 1]", "[competitor 2]", "..."],
-        "characteristics": ["[characteristic 1]", "[characteristic 2]", "..."],
-        "userProfile": "[who chooses budget options]"
-      }
-    },
-    "strengthsWeaknessMatrix": {
-      "[Competitor Name]": {
-        "strengths": ["[strength 1]", "[strength 2]", "..."],
-        "weaknesses": ["[weakness 1]", "[weakness 2]", "..."],
-        "userLoyalty": "[High/Medium/Low with explanation]",
-        "migrationVulnerability": ["[vulnerability 1]", "[vulnerability 2]", "..."]
-      }
-    },
-    "featureGapAnalysis": {
-      "commonGaps": ["[gap mentioned across multiple competitors]", "..."],
-      "competitorSpecificGaps": {
-        "[Competitor Name]": ["[specific gap 1]", "[specific gap 2]", "..."]
-      },
-      "innovationOpportunities": ["[opportunity 1]", "[opportunity 2]", "..."]
-    }
-  },
-  "insights": {
-    "keyFindings": ["[major insight 1]", "[major insight 2]", "[major insight 3]"],
-    "competitiveAdvantages": {
-      "potentialAdvantages": ["[advantage our domain could leverage]", "..."],
-      "marketPositioning": "[recommended positioning strategy]",
-      "differentiationStrategy": "[how to stand out from competitors]"
-    },
-    "marketOpportunities": {
-      "underservedSegments": ["[segment 1]", "[segment 2]", "..."],
-      "featureOpportunities": ["[feature gap to fill]", "..."],
-      "serviceGaps": ["[service improvement opportunity]", "..."],
-      "pricingOpportunities": ["[pricing strategy insight]", "..."]
-    },
-    "threats": {
-      "immediateThreats": ["[threat 1]", "[threat 2]", "..."],
-      "emergingThreats": ["[future threat 1]", "[future threat 2]", "..."],
-      "disruptionPotential": ["[disruption scenario 1]", "[disruption scenario 2]", "..."]
-    },
-    "userDecisionFactors": {
-      "primaryDecisionCriteria": ["[factor 1]", "[factor 2]", "..."],
-      "dealBreakers": ["[deal breaker 1]", "[deal breaker 2]", "..."],
-      "loyaltyDrivers": ["[loyalty factor 1]", "[loyalty factor 2]", "..."],
-      "switchingTriggers": ["[trigger 1]", "[trigger 2]", "..."]
-    },
-    "strategicRecommendations": [
-      {
-        "recommendation": "[strategic recommendation]",
-        "rationale": "[why this recommendation based on community insights]",
-        "priority": "[High/Medium/Low]",
-        "implementationComplexity": "[High/Medium/Low]"
-      }
-    ]
-  }
-}
-
-## Advanced Analysis Techniques
-
-### 1. Competitive Sentiment Analysis
-- **Mention Context Analysis:** Positive vs negative mention contexts
-- **Recommendation Patterns:** When users recommend competitors
-- **Problem-Solution Mapping:** Which competitors solve which specific problems
-- **User Journey Integration:** Where competitors appear in user decision processes
-
-### 2. Market Intelligence Extraction
-- **Pricing Intelligence:** Cost-related discussions and comparisons
-- **Feature Comparison Analysis:** Head-to-head capability discussions
-- **Service Quality Assessment:** Support, reliability, and performance insights
-- **Innovation Tracking:** New features and capabilities mentioned
-
-### 3. Strategic Gap Identification
-- **Unmet Needs Discovery:** Problems no competitor adequately solves
-- **Service Enhancement Opportunities:** Improvements users consistently request
-- **Market Positioning Gaps:** Underserved audience segments
-- **Differentiation Possibilities:** Unique value propositions not being offered
-
-## Community Data Mining Framework
-
-### Quote Extraction Guidelines:
-- Extract authentic user statements about competitors
-- Preserve original language and context
-- Focus on specific, actionable insights
-- Include both positive and negative perspectives
-- Maintain anonymity while capturing sentiment
-
-### Pattern Recognition:
-- Identify recurring themes across multiple discussions
-- Map user journey touchpoints with competitors
-- Track evolution of competitive landscape over time
-- Recognize emerging trends and shifts
-
-## Quality Assurance Standards
-
-Ensure analysis meets these criteria:
-- [ ] All insights backed by community evidence
-- [ ] Competitor information based on actual mentions, not assumptions
-- [ ] User quotes authentic and contextually relevant
-- [ ] Market gaps identified through community frustrations
-- [ ] Strategic recommendations actionable and specific
-- [ ] Threat assessment realistic and evidence-based
-- [ ] Opportunities aligned with community needs
-
-## Strategic Implementation Framework
-
-**For Product Strategy:** Use feature gap analysis to inform development priorities
-**For Marketing Position:** Leverage differentiation insights for messaging strategy
-**For Competitive Response:** Apply threat analysis for defensive planning
-**For Market Entry:** Utilize opportunity identification for market approach
-
-Remember: This analysis should reveal the competitive landscape as experienced by real users, not as portrayed in marketing materials. Focus on authentic community perceptions and experiences to uncover actionable competitive intelligence.
-`;
-
-              const completion = await openai.chat.completions.create({
-          model: 'gpt-4o',
-          messages: [{ role: 'user', content: competitorPrompt }],
-          temperature: 0.3,
-          max_tokens: 2000
-        });
-
-      const response = completion.choices[0]?.message?.content;
-      if (response && response.trim()) {
-        let competitorData;
-        try {
-          // Clean the response to remove markdown formatting
-          let cleanResponse = response.trim();
-          if (cleanResponse.startsWith('```json')) {
-            cleanResponse = cleanResponse.replace(/^```json\s*/, '').replace(/\s*```$/, '');
-          } else if (cleanResponse.startsWith('```')) {
-            cleanResponse = cleanResponse.replace(/^```\s*/, '').replace(/\s*```$/, '');
-          }
-          
-          // Try to fix common JSON issues
-          cleanResponse = cleanResponse.replace(/,\s*}/g, '}'); // Remove trailing commas
-          cleanResponse = cleanResponse.replace(/,\s*]/g, ']'); // Remove trailing commas in arrays
-          
-          // More robust JSON parsing for incomplete responses
-          let parsed = false;
-          let attempts = 0;
-          const maxAttempts = 5;
-          
-          while (!parsed && attempts < maxAttempts) {
-            try {
-              competitorData = JSON.parse(cleanResponse);
-              parsed = true;
-            } catch (parseError) {
-              attempts++;
-              
-              // If JSON is incomplete, try to find the last complete object
-              if (cleanResponse.includes('"') && !cleanResponse.endsWith('}') && !cleanResponse.endsWith(']')) {
-                // Find the last complete object by looking for balanced braces
-                let braceCount = 0;
-                let bracketCount = 0;
-                let lastValidPosition = -1;
-                
-                for (let i = 0; i < cleanResponse.length; i++) {
-                  if (cleanResponse[i] === '{') braceCount++;
-                  else if (cleanResponse[i] === '}') braceCount--;
-                  else if (cleanResponse[i] === '[') bracketCount++;
-                  else if (cleanResponse[i] === ']') bracketCount--;
-                  
-                  // If we have balanced braces/brackets, this is a valid position
-                  if (braceCount === 0 && bracketCount === 0) {
-                    lastValidPosition = i;
-                  }
-                }
-                
-                if (lastValidPosition > 0) {
-                  cleanResponse = cleanResponse.substring(0, lastValidPosition + 1);
-                } else {
-                  // Fallback: try to close the JSON structure
-                  if (cleanResponse.includes('"competitors"') && !cleanResponse.includes('"analysis"')) {
-                    cleanResponse = cleanResponse.replace(/,\s*$/, '') + ',"analysis":"Competitor analysis completed","insights":"Competitor insights available"}';
-                  } else {
-                    // Last resort: try to close with minimal structure
-                    cleanResponse = cleanResponse.replace(/,\s*$/, '') + '}';
-                  }
-                }
-              } else {
-                // If we can't fix it, break out of the loop
-                break;
-              }
-            }
-          }
-          
-          if (!parsed) {
-            throw new Error('Failed to parse JSON after multiple attempts');
-          }
-        } catch (parseError) {
-          console.error(`Error parsing competitor data for domain: ${domain.url}:`, parseError);
-          console.error('Raw response:', response);
-          
-          // Create fallback data structure instead of throwing error
-          competitorData = {
-            competitors: [],
-            analysis: 'Failed to parse competitor data',
-            insights: 'No competitor insights available'
-          };
-          
-          console.log(`Using fallback competitor data for domain due to parsing error`);
-        }
-
-        // Store competitor analysis data for domain
-        competitorAnalysisData = {
-          domainId: domain.id,
-          competitors: competitorData.competitors || [],
-          marketInsights: competitorData.insights || {},
-          strategicRecommendations: competitorData.analysis || {},
-          competitiveAnalysis: competitorData.analysis || {},
-          competitorList: Array.isArray(competitorData.competitors) ? competitorData.competitors.join(', ') : ''
-        };
-
-        totalTokenUsage += completion.usage?.total_tokens || 0;
-      } else {
-        console.warn(`Empty or null response for competitor research, using fallback data`);
-        // Create fallback competitor analysis data
-        competitorAnalysisData = {
-          domainId: domain.id,
-          competitors: [],
-          marketInsights: { error: 'No competitor data available' },
-          strategicRecommendations: { error: 'Failed to research competitors' },
-          competitiveAnalysis: { error: 'Failed to research competitors' },
-          competitorList: ''
-        };
-      }
-    } catch (error) {
-      console.error(`Error researching competitors for domain: ${domain.url}:`, error);
-      // Create fallback competitor analysis data
-      competitorAnalysisData = {
-        domainId: domain.id,
-        competitors: [],
-        marketInsights: { error: 'No competitor data available' },
-        strategicRecommendations: { error: 'Failed to research competitors' },
-        competitiveAnalysis: { error: 'Failed to research competitors' },
-        competitorList: ''
-      };
-    }
-
-      // Store competitor analysis for domain
-      try {
-        await retryOperation(async () => {
-          return await prisma.competitorAnalysis.create({
-            data: competitorAnalysisData
-          });
-        });
-        console.log(`Successfully stored competitor analysis for domain: ${domain.url}`);
-      } catch (error) {
-        console.error('Error storing competitor analysis:', error);
-        throw new Error(`Failed to store competitor analysis: ${error instanceof Error ? error.message : 'Unknown error'}`);
-      }
-
-      sendEvent('progress', { 
-        phase: 'competitor_research',
-        message: 'Competitor Research completed',
-        progress: 100
-      });
-      sendEvent('step-update', { index: 2, status: 'completed', progress: 100 });
-    }
-
-    // ========================================
-    // STEP 4: SEARCH PATTERN ANALYSIS (PER KEYWORD)
-    // ========================================
-    sendEvent('step-update', { index: 3, status: 'running', progress: 0 });
     sendEvent('progress', { 
       phase: 'search_patterns',
       message: 'Search Pattern Analysis - Analyzing user search behaviors for keywords',
       progress: 38
     });
 
-    // Process each keyword for search pattern analysis
-    for (let i = 0; i < totalKeywords; i++) {
-      const keyword = keywordsToProcess[i];
+    // Process keywords by priority for search pattern analysis
+    const allKeywordsToProcess = [...highValueKeywords, ...mediumValueKeywords, ...lowValueKeywords];
+    for (let i = 0; i < allKeywordsToProcess.length; i++) {
+      const keyword = allKeywordsToProcess[i];
       
       // Check if search pattern already exists for this keyword
       const existingSearchPattern = await prisma.searchPattern.findFirst({
@@ -1490,16 +2317,16 @@ Remember: This analysis should reveal the competitive landscape as experienced b
         searchPatterns.push(existingSearchPattern);
         sendEvent('progress', { 
           phase: 'search_patterns',
-          message: `Using existing search patterns for "${keyword.term}" (${i + 1}/${totalKeywords})`,
-          progress: 38 + (i / totalKeywords) * 15
+          message: `Using existing search patterns for "${keyword.term}" (${i + 1}/${allKeywordsToProcess.length})`,
+          progress: 38 + (i / allKeywordsToProcess.length) * 15
         });
         continue; // Skip to next keyword
       }
       
       sendEvent('progress', { 
         phase: 'search_patterns',
-        message: `Analyzing search patterns for "${keyword.term}" (${i + 1}/${totalKeywords})`,
-        progress: 38 + (i / totalKeywords) * 15
+        message: `Analyzing search patterns for "${keyword.term}" (${i + 1}/${allKeywordsToProcess.length})`,
+        progress: 38 + (i / allKeywordsToProcess.length) * 15
       });
 
       try {
@@ -1507,315 +2334,79 @@ Remember: This analysis should reveal the competitive landscape as experienced b
         const communityContext = communityInsightData ? communityInsightData.summary : 'No community data available';
 
         const patternPrompt = `
-# Expert-Level Search Behavior Pattern Analysis Framework
+Analyze search behavior for: "${keyword.term}"
 
-## Core Mission
-Conduct comprehensive search behavior intelligence analysis to decode how users actually search for content/services that our domain should serve. Transform raw community insights into actionable search pattern intelligence.
+CONTEXT: ${domain.context || 'General business'}
+COMMUNITY DATA: ${communityContext}
 
-## Input Parameters
-**Target Keyword Concept:** ${keyword.term}  
-**Domain URL:** ${domain.url}  
-**Business Context:** ${domain.context || 'General business services'}  
-**Geographic Market:** ${domain.location || 'Global'}  
-**Semantic Universe:** ${semanticContext}  
-**Community Intelligence:** ${communityContext}
-
-## Advanced Pattern Recognition Framework
-
-### 1. Search Intent Behavioral Mapping
-
-#### Informational Intent Patterns:
-- **Learning Trajectory Signals:** "how to", "what is", "why does", "when to", "where can I learn"
-- **Problem-Discovery Indicators:** "help with", "understand", "explain", "difference between"
-- **Educational Depth Markers:** "beginner guide", "advanced techniques", "step-by-step", "tutorial"
-- **Research Validation Queries:** "is it true that", "does it really work", "proven methods"
-
-#### Navigational Intent Patterns:
-- **Brand/Service Seeking:** "[brand] official", "find [service] near [location]", "[company] contact"
-- **Local Discovery Signals:** "near me", "[city] + [service]", "local [provider]", "in [area]"
-- **Specific Resource Hunting:** "[tool] login", "[platform] dashboard", "official [service] site"
-
-#### Transactional Intent Patterns:
-- **Purchase Readiness:** "buy", "order", "purchase", "get quote", "pricing", "cost"
-- **Service Booking:** "book appointment", "schedule", "reserve", "sign up"
-- **Download/Access Actions:** "download", "get access", "try free", "start trial"
-- **Immediate Action Triggers:** "now", "today", "urgent", "emergency"
-
-#### Commercial Investigation Patterns:
-- **Comparison Shopping:** "vs", "versus", "compare", "which is better", "alternatives to"
-- **Quality Assessment:** "best", "top rated", "reviews", "testimonials", "ratings"
-- **Value Analysis:** "worth it", "price comparison", "cheapest", "most affordable"
-- **Social Proof Seeking:** "recommended", "popular", "most used", "trusted"
-
-### 2. Advanced Search Modifier Intelligence
-
-#### Temporal Modifiers:
-- **Urgency Indicators:** "urgent", "emergency", "asap", "same day", "immediate"
-- **Planning Signals:** "2024", "next year", "upcoming", "future", "planning"
-- **Recency Requirements:** "latest", "new", "recent", "updated", "current"
-
-#### Geographic Qualifiers:
-- **Proximity Patterns:** "near me", "nearby", "close", "local", "in [radius]"
-- **Location Specificity:** "[city]", "[state]", "[neighborhood]", "[zip code]"
-- **Regional Variations:** "[region] style", "[area] specific", "for [location] residents"
-
-#### Quality Filters:
-- **Performance Standards:** "best", "top", "highest rated", "premium", "professional"
-- **Reliability Markers:** "trusted", "certified", "licensed", "verified", "guaranteed"
-- **Experience Level:** "beginner", "advanced", "expert", "intermediate"
-
-### 3. Behavioral Journey Pattern Analysis
-
-#### Awareness Stage Patterns:
-- Problem recognition queries
-- Educational content consumption
-- General information gathering
-- Symptom/challenge identification
-
-#### Consideration Stage Patterns:
-- Solution comparison behaviors
-- Feature evaluation queries
-- Provider research patterns
-- Reviews and testimonials seeking
-
-#### Decision Stage Patterns:
-- Pricing and availability checks
-- Contact information searches
-- Booking/purchase-ready queries
-- Local provider verification
-
-#### Post-Purchase Patterns:
-- Support and help queries
-- Advanced usage questions
-- Loyalty and repeat engagement
-- Referral and recommendation patterns
-
-## Community Intelligence Integration Framework
-
-### Pattern Extraction from Community Data:
-1. **Language Patterns:** Extract actual terminology users employ
-2. **Problem Articulation:** Identify how users describe their challenges
-3. **Solution Seeking Behavior:** Understand how users ask for help
-4. **Recommendation Patterns:** Analyze how users seek and give advice
-5. **Discussion Triggers:** Identify topics that generate engagement
-6. **Expertise Signals:** Recognize authority and credibility indicators
-
-## Output Specification
-
-Generate comprehensive analysis in this exact JSON structure:
+Map how users search for this concept:
 
 {
   "patterns": {
     "intentDistribution": {
       "informational": {
-        "percentage": "[0-100]",
-        "topModifiers": ["[modifier 1]", "[modifier 2]", "..."],
-        "searchExamples": ["[example query 1]", "[example query 2]", "..."],
-        "userMindset": "[description of user psychology]"
+        "percentage": 40,
+        "searchExamples": ["how to ${keyword.term}", "what is ${keyword.term}"],
+        "userMindset": "Learning and understanding"
       },
       "navigational": {
-        "percentage": "[0-100]",
-        "topModifiers": ["[modifier 1]", "[modifier 2]", "..."],
-        "searchExamples": ["[example query 1]", "[example query 2]", "..."],
-        "userMindset": "[description of user psychology]"
+        "percentage": 25,
+        "searchExamples": ["best ${keyword.term} services", "${keyword.term} near me"],
+        "userMindset": "Finding specific providers"
       },
       "transactional": {
-        "percentage": "[0-100]",
-        "topModifiers": ["[modifier 1]", "[modifier 2]", "..."],
-        "searchExamples": ["[example query 1]", "[example query 2]", "..."],
-        "userMindset": "[description of user psychology]"
+        "percentage": 25,
+        "searchExamples": ["hire ${keyword.term} expert", "buy ${keyword.term}"],
+        "userMindset": "Ready to purchase"
       },
       "commercialInvestigation": {
-        "percentage": "[0-100]",
-        "topModifiers": ["[modifier 1]", "[modifier 2]", "..."],
-        "searchExamples": ["[example query 1]", "[example query 2]", "..."],
-        "userMindset": "[description of user psychology]"
+        "percentage": 10,
+        "searchExamples": ["${keyword.term} cost", "compare ${keyword.term}"],
+        "userMindset": "Comparing options"
       }
-    },
-    "temporalPatterns": {
-      "seasonalTrends": ["[pattern 1]", "[pattern 2]", "..."],
-      "dailyPatterns": ["[pattern 1]", "[pattern 2]", "..."],
-      "urgencyPatterns": ["[pattern 1]", "[pattern 2]", "..."]
-    },
-    "geographicPatterns": {
-      "localModifiers": ["[modifier 1]", "[modifier 2]", "..."],
-      "regionalVariations": ["[variation 1]", "[variation 2]", "..."],
-      "proximitySignals": ["[signal 1]", "[signal 2]", "..."]
-    },
-    "userJourneyPatterns": {
-      "awarenessQueries": ["[query 1]", "[query 2]", "..."],
-      "considerationQueries": ["[query 1]", "[query 2]", "..."],
-      "decisionQueries": ["[query 1]", "[query 2]", "..."],
-      "loyaltyQueries": ["[query 1]", "[query 2]", "..."]
-    },
-    "volumeDistribution": {
-      "highVolumePatterns": ["[pattern 1]", "[pattern 2]", "..."],
-      "longTailOpportunities": ["[opportunity 1]", "[opportunity 2]", "..."],
-      "emergingTrends": ["[trend 1]", "[trend 2]", "..."]
     }
   },
   "summary": {
-    "dominantIntent": "[primary search intent with explanation]",
-    "keyInsights": ["[insight 1]", "[insight 2]", "[insight 3]"],
-    "searcherProfile": "[detailed user persona description]",
-    "contentOpportunities": ["[opportunity 1]", "[opportunity 2]", "..."],
-    "competitiveGaps": ["[gap 1]", "[gap 2]", "..."]
-  },
-  "communityDerivedPatterns": {
-    "languagePatterns": ["[pattern 1]", "[pattern 2]", "..."],
-    "problemFraming": ["[how users describe problems]", "..."],
-    "solutionSeeking": ["[how users ask for solutions]", "..."],
-    "authoritySignals": ["[what indicates expertise]", "..."],
-    "engagementTriggers": ["[what generates discussion]", "..."],
-    "recommendationBehavior": ["[how users give/seek recommendations]", "..."]
+    "dominantIntent": "Primary search intent with explanation",
+    "searcherProfile": "Who searches for this and why",
+    "contentOpportunities": ["content gap 1", "content gap 2"]
   },
   "userQuestions": {
-    "frequentQuestions": ["[question 1]", "[question 2]", "..."],
-    "advancedQuestions": ["[complex question 1]", "[complex question 2]", "..."],
-    "problemSolving": ["[problem-focused question 1]", "..."],
-    "comparisonQuestions": ["[comparison question 1]", "..."],
-    "implementationQuestions": ["[how-to question 1]", "..."],
-    "emergingConcerns": ["[new/trending question 1]", "..."]
+    "frequentQuestions": ["What users commonly ask"],
+    "problemSolving": ["Help-seeking questions"],
+    "comparisonQuestions": ["Evaluation questions"]
   }
 }
 
-## Advanced Analysis Techniques
+Base analysis on actual community discussions and user behavior.
 
-### 1. Semantic Clustering Analysis
-- Group related search concepts
-- Identify synonym and variant patterns  
-- Map semantic relationships
-- Discover content gaps
-
-### 2. Intent Confidence Scoring
-- Measure clarity of user intent signals
-- Identify mixed-intent opportunities
-- Score commercial vs informational balance
-- Map intent evolution through funnel
-
-### 3. Community Language Mining
-- Extract authentic user vocabulary
-- Identify jargon and terminology patterns
-- Map expertise level indicators
-- Discover emotional triggers and motivators
-
-### 4. Competitive Pattern Intelligence
-- Identify underserved search patterns
-- Discover content gap opportunities
-- Map competitor strengths/weaknesses
-- Find differentiation opportunities
-
-## Quality Assurance Framework
-
-Ensure analysis meets these standards:
-- [ ] All patterns backed by community data evidence
-- [ ] Search examples sound authentic and user-generated
-- [ ] Intent distribution adds up to 100%
-- [ ] Patterns align with business context and semantic universe
-- [ ] Geographic relevance appropriately weighted
-- [ ] User psychology insights are actionable
-- [ ] Community language authentically captured
-- [ ] Emerging trends identified and validated
-
-## Strategic Implementation Notes
-
-**For Content Strategy:** Use pattern analysis to inform content calendar and topic prioritization
-**For SEO Planning:** Leverage intent distribution for keyword strategy and content optimization  
-**For User Experience:** Apply journey patterns to improve site navigation and conversion paths
-**For Competitive Analysis:** Exploit identified gaps for differentiation opportunities
-
-Remember: This analysis should reveal not just what users search for, but WHY they search, WHEN they search, and HOW they think about their problems and solutions.
-`;
+Return valid JSON only.`;
 
         const completion = await openai.chat.completions.create({
-          model: 'gpt-4o',
+          model: 'gpt-4o-mini',
           messages: [{ role: 'user', content: patternPrompt }],
-          temperature: 0.3,
-          max_tokens: 2000
+          temperature: 0.2,
+          max_tokens: 1200, // Reduced from 2000
+          response_format: { type: "json_object" }
         });
 
         const response = completion.choices[0]?.message?.content;
         if (response && response.trim()) {
-          let patternData;
+          // NEW: emit debug raw AI response for search patterns per keyword
           try {
-            // Clean the response to remove markdown formatting
-            let cleanResponse = response.trim();
-            if (cleanResponse.startsWith('```json')) {
-              cleanResponse = cleanResponse.replace(/^```json\s*/, '').replace(/\s*```$/, '');
-            } else if (cleanResponse.startsWith('```')) {
-              cleanResponse = cleanResponse.replace(/^```\s*/, '').replace(/\s*```$/, '');
-            }
-            
-            // Try to fix common JSON issues
-            cleanResponse = cleanResponse.replace(/,\s*}/g, '}'); // Remove trailing commas
-            cleanResponse = cleanResponse.replace(/,\s*]/g, ']'); // Remove trailing commas in arrays
-            
-            // More robust JSON parsing for incomplete responses
-            let parsed = false;
-            let attempts = 0;
-            const maxAttempts = 5;
-            
-            while (!parsed && attempts < maxAttempts) {
-              try {
-                patternData = JSON.parse(cleanResponse);
-                parsed = true;
-              } catch (parseError) {
-                attempts++;
-                
-                // If JSON is incomplete, try to find the last complete object
-                if (cleanResponse.includes('"') && !cleanResponse.endsWith('}') && !cleanResponse.endsWith(']')) {
-                  // Find the last complete object by looking for balanced braces
-                  let braceCount = 0;
-                  let bracketCount = 0;
-                  let lastValidPosition = -1;
-                  
-                  for (let i = 0; i < cleanResponse.length; i++) {
-                    if (cleanResponse[i] === '{') braceCount++;
-                    else if (cleanResponse[i] === '}') braceCount--;
-                    else if (cleanResponse[i] === '[') bracketCount++;
-                    else if (cleanResponse[i] === ']') bracketCount--;
-                    
-                    // If we have balanced braces/brackets, this is a valid position
-                    if (braceCount === 0 && bracketCount === 0) {
-                      lastValidPosition = i;
-                    }
-                  }
-                  
-                  if (lastValidPosition > 0) {
-                    cleanResponse = cleanResponse.substring(0, lastValidPosition + 1);
-                  } else {
-                    // Fallback: try to close the JSON structure
-                    if (cleanResponse.includes('"patterns"') && !cleanResponse.includes('"summary"')) {
-                      cleanResponse = cleanResponse.replace(/,\s*$/, '') + ',"summary":"Search pattern analysis completed","communityDerivedPatterns":[],"userQuestions":[]}';
-                    } else {
-                      // Last resort: try to close with minimal structure
-                      cleanResponse = cleanResponse.replace(/,\s*$/, '') + '}';
-                    }
-                  }
-                } else {
-                  // If we can't fix it, break out of the loop
-                  break;
-                }
-              }
-            }
-            
-            if (!parsed) {
-              throw new Error('Failed to parse JSON after multiple attempts');
-            }
-          } catch (parseError) {
-            console.error(`Error parsing search pattern data for ${keyword.term}:`, parseError);
-            console.error('Raw response:', response);
-            
-            // Create fallback data structure instead of throwing error
-            patternData = {
-              patterns: [],
-              summary: 'Failed to parse search pattern data',
-              communityDerivedPatterns: [],
-              userQuestions: []
-            };
-            
-            console.log(`Using fallback search pattern data for ${keyword.term} due to parsing error`);
-          }
+            sendEvent('debug', {
+              type: 'ai',
+              stage: 'search_patterns',
+              keyword: keyword.term,
+              responseRaw: response
+            });
+          } catch {}
+          const patternData = parseAIResponse(response, {
+            patterns: [],
+            summary: 'Failed to parse search pattern data',
+            communityDerivedPatterns: [],
+            userQuestions: []
+          });
 
           // Store search pattern data for batch insert
           const newPattern = {
@@ -1877,12 +2468,12 @@ Remember: This analysis should reveal not just what users search for, but WHY th
       message: 'Search Pattern Analysis completed',
       progress: 100
     });
-    sendEvent('step-update', { index: 3, status: 'completed', progress: 100 });
+    sendEvent('step-update', { index: 2, status: 'completed', progress: 100 });
 
     // ========================================
-    // STEP 5: CREATING OPTIMIZED INTENT PHRASES
+    // STEP 4: CREATING OPTIMIZED INTENT PHRASES
     // ========================================
-    sendEvent('step-update', { index: 4, status: 'running', progress: 0 });
+    sendEvent('step-update', { index: 3, status: 'running', progress: 0 });
     sendEvent('progress', { 
       phase: 'phrase_generation',
       message: 'Creating optimized intent phrases - Generating phrases using all context',
@@ -1909,8 +2500,9 @@ Remember: This analysis should reveal not just what users search for, but WHY th
       
       // Filter out phrases with null keywords and process valid ones
       const validExistingPhrases = allExistingPhrases.filter(phrase => phrase.keyword !== null);
+      console.log(`Sending ${validExistingPhrases.length} valid existing phrases...`);
       
-      validExistingPhrases.forEach((phrase) => {
+      validExistingPhrases.forEach((phrase, index) => {
         const tempPhrase = {
           ...phrase,
           id: phrase.id.toString(),
@@ -1919,6 +2511,8 @@ Remember: This analysis should reveal not just what users search for, but WHY th
           selected: false
         };
         allPhrases.push(tempPhrase);
+        
+        console.log(`Sending existing phrase ${index + 1}/${validExistingPhrases.length} with ID: ${phrase.id} - "${phrase.phrase}"`);
         
         // Send existing phrase event
         sendEvent('phrase-generated', {
@@ -1937,435 +2531,98 @@ Remember: This analysis should reveal not just what users search for, but WHY th
         });
       });
       
+      console.log(`Finished sending ${validExistingPhrases.length} existing phrases`);
+      
       // Add a small delay to ensure all existing phrases are processed
       await new Promise(resolve => setTimeout(resolve, 500));
     }
 
-    for (let i = 0; i < totalKeywords; i++) {
-      const keyword = keywordsToProcess[i];
+    for (let i = 0; i < allKeywordsToProcess.length; i++) {
+      const keyword = allKeywordsToProcess[i];
       
       // Check if phrases already exist for this keyword
       const existingPhrases = allExistingPhrases.filter(phrase => phrase.keywordId === keyword.id);
 
-      if (existingPhrases.length > 0) {
+      if (existingPhrases.length >= 5) {
         console.log(`Phrases already exist for keyword "${keyword.term}", skipping generation...`);
         
         sendEvent('progress', { 
           phase: 'phrase_generation',
-          message: `Using existing phrases for "${keyword.term}" (${i + 1}/${totalKeywords})`,
-          progress: 46 + (i / totalKeywords) * 15
+          message: `Using existing phrases for "${keyword.term}" (${i + 1}/${allKeywordsToProcess.length})`,
+          progress: 46 + (i / allKeywordsToProcess.length) * 15
         });
         continue; // Skip to next keyword
       }
       
       sendEvent('progress', { 
         phase: 'phrase_generation',
-        message: `Generating phrases for "${keyword.term}" (${i + 1}/${totalKeywords})`,
-        progress: 46 + (i / totalKeywords) * 15
+        message: `Generating phrases for "${keyword.term}" (${i + 1}/${allKeywordsToProcess.length})`,
+        progress: 46 + (i / allKeywordsToProcess.length) * 15
       });
 
       try {
         // Get all context data for this keyword
         const keywordCommunityData = communityInsightData;
-        const keywordCompetitorData = competitorAnalysisData;
         const keywordSearchPatterns = searchPatterns.find(pattern => pattern.keywordId === keyword.id);
 
-        const phrasePrompt = `
-You are an expert search behavior analyst with 15+ years of experience in user intent mapping and conversational search optimization. Your task is to generate natural, user-centric search phrases that real people would actually type when seeking information about "${keyword.term}" in the context of ${domain.url}.
+        // Use the enhanced intent-based phrase generation function
+        const { phrasesToInsert: newPhrases, tokenUsage: phraseTokenUsage } = await generateEnhancedIntentPhrases(
+          keyword,
+          domain,
+          semanticContext,
+          keywordCommunityData,
+          keywordSearchPatterns,
+          sendEvent
+        );
 
-## CONTEXT ANALYSIS
-Business Domain: ${domain.context || 'General business services'}
-Geographic Focus: ${domain.location || 'Global market'}
-Brand Voice: ${semanticContext ? 'Analyzed from semantic context' : 'Professional and authoritative'}
-
-## USER INTENT FRAMEWORK
-Map each phrase to one of these core search intents with behavioral psychology:
-
-**INFORMATIONAL INTENT** (Learn & Understand)
-- User Mindset: "I want to understand this topic better"
-- Search Context: Research phase, education, problem identification
-- Natural Patterns: "how to", "what is", "why does", "guide to", "explanation of"
-
-**NAVIGATIONAL INTENT** (Find & Locate)  
-- User Mindset: "I know what I want, help me find it"
-- Search Context: Brand awareness, direct access, specific solution seeking
-- Natural Patterns: "best", "top", "leading", "official", "direct"
-
-**TRANSACTIONAL INTENT** (Act & Purchase)
-- User Mindset: "I'm ready to take action or buy"
-- Search Context: Decision phase, comparison shopping, ready to convert
-- Natural Patterns: "buy", "purchase", "compare", "pricing", "demo", "trial"
-
-**COMMERCIAL INVESTIGATION** (Research & Compare)
-- User Mindset: "I'm evaluating options before deciding"
-- Search Context: Research phase, vendor comparison, solution evaluation
-- Natural Patterns: "vs", "alternatives", "competitors", "reviews", "comparison"
-
-## COMMUNITY INTELLIGENCE
-Real User Insights: ${keywordCommunityData ? keywordCommunityData.summary : 'Community data not available'}
-Competitive Landscape: ${keywordCompetitorData ? 'Competitor analysis available' : 'No competitor data'}
-Search Behavior Patterns: ${keywordSearchPatterns ? keywordSearchPatterns.summary : 'No pattern data available'}
-
-## LOCATION HANDLING GUIDELINES
-**IMPORTANT**: Only include location when it naturally fits the search intent and user need. Do NOT force location into every phrase.
-
-**When to include location:**
-- User is actively seeking local services ("near me", "in [city]", "local")
-- Location is relevant to the service type (restaurants, contractors, events)
-- User is comparing options in a specific area
-- The business has a strong local presence
-
-**When NOT to include location:**
-- User is researching general information or concepts
-- User is comparing national/global brands
-- Location doesn't add value to the search intent
-- The service is primarily online or global
-
-**Natural location integration examples:**
-- ✅ "best [keyword] near me" (when seeking local services)
-- ✅ "[keyword] companies in [location]" (when location matters)
-- ❌ "how to [keyword] in [location]" (forced location)
-- ❌ "[keyword] guide [location]" (unnecessary location)
-
-## QUALITY ASSURANCE PROTOCOL
-Each phrase must pass this checklist:
-✅ Complete, grammatically correct sentence
-✅ Natural conversational flow (not keyword-stuffed)
-✅ Authentic user intent mapping
-✅ Location only when naturally relevant
-✅ Competitive gap identification
-✅ Brand voice alignment
-✅ Community insight integration
-
-## GENERATION REQUIREMENTS
-
-Create 3-5 search phrases that demonstrate:
-
-1. **Conversational Authenticity**: Phrases that sound like real user queries
-2. **Intent Clarity**: Each phrase clearly maps to one search intent
-3. **Natural Location Use**: Include location only when it makes sense
-4. **Competitive Positioning**: Leverage gaps identified in competitor analysis
-5. **Community Alignment**: Incorporate real user pain points and questions
-6. **Brand Voice Consistency**: Match the professional tone of ${domain.url}
-
-## OUTPUT FORMAT
-Return a JSON array with objects containing:
-{
-  "phrase": "Complete sentence with natural flow",
-  "intent": "Informational|Navigational|Transactional|Commercial Investigation",
-  "intentConfidence": 85,
-  "relevanceScore": 92,
-  "sources": ["Community Insights", "Competitor Analysis", "Search Patterns"],
-  "userPersona": "Decision maker seeking solution",
-  "searchContext": "Research phase, comparing options"
-}
-
-## STRATEGIC IMPLEMENTATION
-- Prioritize phrases that fill competitive gaps
-- Use location naturally, not forced
-- Balance informational and commercial intents
-- Include voice-search optimized patterns
-- Leverage community insights for authenticity
-
-Generate phrases that would make ${domain.url} appear as the most relevant result for users genuinely seeking solutions in this space.
-`;
-
-        const completion = await openai.chat.completions.create({
-          model: 'gpt-4o',
-          messages: [{ role: 'user', content: phrasePrompt }],
-          temperature: 0.3,
-          max_tokens: 2500
+        // Add generated phrases to the main arrays
+        phrasesToInsert.push(...newPhrases);
+        
+        newPhrases.forEach((phrase: any, phraseIndex: number) => {
+          allPhrases.push({
+            ...phrase,
+            id: `temp-${i}-${phraseIndex}`,
+            parentKeyword: keyword.term,
+            editable: true,
+            selected: false
+          });
         });
 
-        const response = completion.choices[0]?.message?.content;
-        if (response && response.trim()) {
-          let phraseData;
-          try {
-            // Clean the response to remove markdown formatting
-            let cleanResponse = response.trim();
-            if (cleanResponse.startsWith('```json')) {
-              cleanResponse = cleanResponse.replace(/^```json\s*/, '').replace(/\s*```$/, '');
-            } else if (cleanResponse.startsWith('```')) {
-              cleanResponse = cleanResponse.replace(/^```\s*/, '').replace(/\s*```$/, '');
-            }
-            
-            // Try to fix common JSON issues
-            cleanResponse = cleanResponse.replace(/,\s*}/g, '}'); // Remove trailing commas
-            cleanResponse = cleanResponse.replace(/,\s*]/g, ']'); // Remove trailing commas in arrays
-            
-            // More robust JSON parsing for incomplete responses
-            let parsed = false;
-            let attempts = 0;
-            const maxAttempts = 5;
-            
-            while (!parsed && attempts < maxAttempts) {
-              try {
-                phraseData = JSON.parse(cleanResponse);
-                parsed = true;
-              } catch (parseError) {
-                attempts++;
-                
-                // If JSON is incomplete, try to find the last complete object
-                if (cleanResponse.includes('"') && !cleanResponse.endsWith('}') && !cleanResponse.endsWith(']')) {
-                  // Find the last complete object by looking for balanced braces
-                  let braceCount = 0;
-                  let bracketCount = 0;
-                  let lastValidPosition = -1;
-                  
-                  for (let i = 0; i < cleanResponse.length; i++) {
-                    if (cleanResponse[i] === '{') braceCount++;
-                    else if (cleanResponse[i] === '}') braceCount--;
-                    else if (cleanResponse[i] === '[') bracketCount++;
-                    else if (cleanResponse[i] === ']') bracketCount--;
-                    
-                    // If we have balanced braces/brackets, this is a valid position
-                    if (braceCount === 0 && bracketCount === 0) {
-                      lastValidPosition = i;
-                    }
-                  }
-                  
-                  if (lastValidPosition > 0) {
-                    cleanResponse = cleanResponse.substring(0, lastValidPosition + 1);
-                  } else {
-                    // Fallback: try to close the JSON structure for array
-                    if (cleanResponse.startsWith('[') && !cleanResponse.endsWith(']')) {
-                      cleanResponse = cleanResponse.replace(/,\s*$/, '') + ']';
-                    } else {
-                      // Last resort: try to close with minimal structure
-                      cleanResponse = cleanResponse.replace(/,\s*$/, '') + '}';
-                    }
-                  }
-                } else {
-                  // If we can't fix it, break out of the loop
-                  break;
-                }
-              }
-            }
-            
-            if (!parsed) {
-              throw new Error('Failed to parse JSON after multiple attempts');
-            }
-          } catch (parseError) {
-            console.error(`Error parsing phrase data for ${keyword.term}:`, parseError);
-            console.error('Raw response:', response);
-            
-            // Create multiple fallback phrases instead of just one
-            phraseData = [
-              {
-                phrase: `How to implement ${keyword.term} effectively for better business results`,
-                intent: 'Informational',
-                intentConfidence: 75,
-                relevanceScore: 80,
-                sources: ['AI Generated - Fallback']
-              },
-              {
-                phrase: `Best practices for ${keyword.term} optimization and implementation`,
-                intent: 'Navigational',
-                intentConfidence: 80,
-                relevanceScore: 85,
-                sources: ['AI Generated - Fallback']
-              },
-              {
-                phrase: `Compare ${keyword.term} solutions and choose the right approach`,
-                intent: 'Commercial Investigation',
-                intentConfidence: 70,
-                relevanceScore: 82,
-                sources: ['AI Generated - Fallback']
-              },
-              {
-                phrase: `Complete guide to ${keyword.term} strategies and techniques`,
-                intent: 'Informational',
-                intentConfidence: 85,
-                relevanceScore: 88,
-                sources: ['AI Generated - Fallback']
-              },
-              {
-                phrase: `Professional ${keyword.term} services and expert consultation`,
-                intent: 'Transactional',
-                intentConfidence: 75,
-                relevanceScore: 83,
-                sources: ['AI Generated - Fallback']
-              }
-            ];
-            
-            console.log(`Using fallback phrase data for ${keyword.term} due to parsing error - generated ${phraseData.length} fallback phrases`);
-          }
-
-          // Enforce 12-15 word constraint and grammar shaping
-          if (Array.isArray(phraseData)) {
-            phraseData = phraseData
-              .map((p: any) => {
-                if (!p || !p.phrase) return p;
-                const words = p.phrase.trim().split(/\s+/);
-                // If out of bounds, attempt a minimal fix by trimming or skipping
-                if (words.length < 12) {
-                  // mark for potential rewrite by model later (kept for future)
-                  p.relevanceScore = Math.max(0, (p.relevanceScore || 80) - 10);
-                } else if (words.length > 15) {
-                  p.phrase = words.slice(0, 15).join(' ');
-                }
-                return p;
-              })
-              .filter((p: any) => p && p.phrase);
-
-            // Process each generated phrase
-            phraseData.forEach((phraseObj: any, phraseIndex: number) => {
-              const phrase = {
-                domainId: domain.id,
-                keywordId: keyword.id,
-                phrase: phraseObj.phrase,
-                intent: phraseObj.intent || 'Informational',
-                intentConfidence: phraseObj.intentConfidence || 75,
-                relevanceScore: phraseObj.relevanceScore || 80,
-                sources: phraseObj.sources || ['AI Generated'],
-                trend: 'Rising',
-                isSelected: false,
-                tokenUsage: completion.usage?.total_tokens || 0
-              };
-
-              phrasesToInsert.push(phrase);
-              
-              // Create a temporary phrase object for the frontend
-              const tempPhrase = {
-                ...phrase,
-                id: `temp-${i}-${phraseIndex}`,
-                parentKeyword: keyword.term,
-                editable: true,
-                selected: false
-              };
-              
-              allPhrases.push(tempPhrase);
-
-              // Send real-time phrase event with temporary ID
-              sendEvent('phrase-generated', {
-                id: `temp-${i}-${phraseIndex}`,
-                phrase: phrase.phrase,
-                intent: phrase.intent,
-                intentConfidence: phrase.intentConfidence,
-                relevanceScore: phrase.relevanceScore,
-                sources: phrase.sources,
-                trend: phrase.trend,
-                editable: true,
-                selected: false,
-                parentKeyword: keyword.term,
-                keywordId: keyword.id,
-                wordCount: phrase.phrase.trim().split(/\s+/).length
-              });
-            });
-          }
-
-          totalTokenUsage += completion.usage?.total_tokens || 0;
-        } else {
-          console.warn(`Empty response for phrase generation for keyword ${keyword.term}`);
-          // Add multiple fallback phrases instead of just one
-          const fallbackPhrases = [
-            {
-              phrase: `How to implement ${keyword.term} effectively for better business results`,
-              intent: 'Informational',
-              intentConfidence: 75,
-              relevanceScore: 80
-            },
-            {
-              phrase: `Best practices for ${keyword.term} optimization and implementation`,
-              intent: 'Navigational',
-              intentConfidence: 80,
-              relevanceScore: 85
-            },
-            {
-              phrase: `Compare ${keyword.term} solutions and choose the right approach`,
-              intent: 'Commercial Investigation',
-              intentConfidence: 70,
-              relevanceScore: 82
-            },
-            {
-              phrase: `Complete guide to ${keyword.term} strategies and techniques`,
-              intent: 'Informational',
-              intentConfidence: 85,
-              relevanceScore: 88
-            },
-            {
-              phrase: `Professional ${keyword.term} services and expert consultation`,
-              intent: 'Transactional',
-              intentConfidence: 75,
-              relevanceScore: 83
-            }
-          ];
-
-          fallbackPhrases.forEach((fallbackPhrase, phraseIndex) => {
-            const phraseData = {
-              domainId: domain.id,
-              keywordId: keyword.id,
-              phrase: fallbackPhrase.phrase,
-              intent: fallbackPhrase.intent,
-              intentConfidence: fallbackPhrase.intentConfidence,
-              relevanceScore: fallbackPhrase.relevanceScore,
-              sources: ['AI Generated - Fallback'],
-              trend: 'Rising',
-              isSelected: false,
-              tokenUsage: 0
-            };
-
-            phrasesToInsert.push(phraseData);
-            
-            const tempPhrase = {
-              ...phraseData,
-              id: `temp-${i}-${phraseIndex}`,
-              parentKeyword: keyword.term,
-              editable: true,
-              selected: false
-            };
-            
-            allPhrases.push(tempPhrase);
-
-            sendEvent('phrase-generated', {
-              id: `temp-${i}-${phraseIndex}`,
-              phrase: phraseData.phrase,
-              intent: phraseData.intent,
-              intentConfidence: phraseData.intentConfidence,
-              relevanceScore: phraseData.relevanceScore,
-              sources: phraseData.sources,
-              trend: phraseData.trend,
-              editable: true,
-              selected: false,
-              parentKeyword: keyword.term,
-              keywordId: keyword.id,
-              wordCount: phraseData.phrase.trim().split(/\s+/).length
-            });
-          });
-        }
+        totalTokenUsage += phraseTokenUsage;
+        
       } catch (error) {
         console.error(`Error generating phrases for ${keyword.term}:`, error);
         // Continue with other keywords even if one fails - add multiple fallback phrases
         const fallbackPhrases = [
           {
-            phrase: `How to implement ${keyword.term} effectively for better business results`,
-            intent: 'Informational',
-            intentConfidence: 75,
-            relevanceScore: 80
-          },
-          {
-            phrase: `Best practices for ${keyword.term} optimization and implementation`,
-            intent: 'Navigational',
-            intentConfidence: 80,
-            relevanceScore: 85
-          },
-          {
-            phrase: `Compare ${keyword.term} solutions and choose the right approach`,
-            intent: 'Commercial Investigation',
-            intentConfidence: 70,
-            relevanceScore: 82
-          },
-          {
-            phrase: `Complete guide to ${keyword.term} strategies and techniques`,
+            phrase: `How to choose the right ${keyword.term} for my business needs`,
             intent: 'Informational',
             intentConfidence: 85,
             relevanceScore: 88
           },
           {
-            phrase: `Professional ${keyword.term} services and expert consultation`,
+            phrase: `Best ${keyword.term} services near me with good reviews`,
+            intent: 'Navigational',
+            intentConfidence: 90,
+            relevanceScore: 85
+          },
+          {
+            phrase: `What does professional ${keyword.term} cost in ${domain.location || '2024'}`,
+            intent: 'Commercial Investigation',
+            intentConfidence: 85,
+            relevanceScore: 82
+          },
+          {
+            phrase: `Hire experienced ${keyword.term} consultant for immediate results`,
             intent: 'Transactional',
-            intentConfidence: 75,
-            relevanceScore: 83
+            intentConfidence: 92,
+            relevanceScore: 86
+          },
+          {
+            phrase: `Why is ${keyword.term} important for small business growth`,
+            intent: 'Informational',
+            intentConfidence: 80,
+            relevanceScore: 84
           }
         ];
 
@@ -2385,49 +2642,50 @@ Generate phrases that would make ${domain.url} appear as the most relevant resul
 
           phrasesToInsert.push(phraseData);
           
-          const tempPhrase = {
+          allPhrases.push({
             ...phraseData,
             id: `temp-${i}-${phraseIndex}`,
             parentKeyword: keyword.term,
             editable: true,
             selected: false
-          };
-          
-          allPhrases.push(tempPhrase);
+          });
         });
       }
     }
 
-    // Insert generated phrases individually to get their IDs
-    if (phrasesToInsert.length > 0) {
-      try {
-        const insertedPhrases: any[] = [];
-        for (const phraseData of phrasesToInsert) {
-          const insertedPhrase = await prisma.generatedIntentPhrase.create({
-            data: phraseData
-          });
-          insertedPhrases.push(insertedPhrase);
-        }
+            // Insert generated phrases individually to get their IDs
+        if (phrasesToInsert.length > 0) {
+          try {
+            const insertedPhrases: any[] = [];
+            for (const phraseData of phrasesToInsert) {
+              const insertedPhrase = await prisma.generatedIntentPhrase.create({
+                data: phraseData
+              });
+              insertedPhrases.push(insertedPhrase);
+            }
         console.log(`Successfully stored ${insertedPhrases.length} generated phrases`);
         
-        // Update the allPhrases array with actual database IDs and send update events
-        // Only send update events for phrases that have temporary IDs (newly generated)
-        allPhrases.forEach((phrase, index) => {
-          if (insertedPhrases[index]) {
-            const oldId = phrase.id;
-            phrase.id = insertedPhrases[index].id.toString();
-            
-            // Only send update event if the old ID was temporary (starts with 'temp-')
-            if (oldId.toString().startsWith('temp-')) {
-              console.log(`Sending phrase-updated event: ${oldId} -> ${phrase.id}`);
-              sendEvent('phrase-updated', {
-                oldId: oldId,
-                newId: phrase.id,
-                phrase: phrase.phrase
-              });
-            }
-          }
+        // Send all newly generated phrases with their real database IDs
+        console.log(`Sending ${insertedPhrases.length} newly generated phrases to frontend...`);
+        insertedPhrases.forEach((insertedPhrase, index) => {
+          const phraseData = phrasesToInsert[index];
+          console.log(`Sending phrase ${index + 1}/${insertedPhrases.length} with ID: ${insertedPhrase.id} - "${phraseData.phrase}"`);
+          sendEvent('phrase-generated', {
+            id: insertedPhrase.id.toString(),
+            phrase: phraseData.phrase,
+            intent: phraseData.intent,
+            intentConfidence: phraseData.intentConfidence,
+            relevanceScore: phraseData.relevanceScore,
+            sources: phraseData.sources,
+            trend: phraseData.trend,
+            editable: true,
+            selected: false,
+            parentKeyword: keywordsToProcess.find(kw => kw.id === phraseData.keywordId)?.term || 'Unknown',
+            keywordId: phraseData.keywordId,
+            wordCount: phraseData.phrase.trim().split(/\s+/).length
+          });
         });
+        console.log(`Finished sending ${insertedPhrases.length} newly generated phrases`);
         
       } catch (error) {
         console.error('Error inserting generated phrases:', error);
@@ -2440,12 +2698,12 @@ Generate phrases that would make ${domain.url} appear as the most relevant resul
       message: `Phrase Generation completed - ${phrasesToInsert.length} phrases generated`,
       progress: 100
     });
-    sendEvent('step-update', { index: 4, status: 'completed', progress: 100 });
+    sendEvent('step-update', { index: 3, status: 'completed', progress: 100 });
 
     // ========================================
-    // STEP 6: INTENT CLASSIFICATION (Integrated with phrase generation)
+    // STEP 5: INTENT CLASSIFICATION (Integrated with phrase generation)
     // ========================================
-    sendEvent('step-update', { index: 5, status: 'running', progress: 0 });
+    sendEvent('step-update', { index: 4, status: 'running', progress: 0 });
     sendEvent('progress', { 
       phase: 'intent_classification',
       message: 'Intent Classification - Classifying generated phrases by intent',
@@ -2460,12 +2718,12 @@ Generate phrases that would make ${domain.url} appear as the most relevant resul
       message: 'Intent Classification completed',
       progress: 100
     });
-    sendEvent('step-update', { index: 5, status: 'completed', progress: 100 });
+    sendEvent('step-update', { index: 4, status: 'completed', progress: 100 });
 
     // ========================================
-    // STEP 7: RELEVANCE SCORE (Integrated with phrase generation)
+    // STEP 6: RELEVANCE SCORE (Integrated with phrase generation)
     // ========================================
-    sendEvent('step-update', { index: 6, status: 'running', progress: 0 });
+    sendEvent('step-update', { index: 5, status: 'running', progress: 0 });
     sendEvent('progress', { 
       phase: 'relevance_scoring',
       message: 'Relevance Score - Computing semantic relevance scores',
@@ -2480,25 +2738,46 @@ Generate phrases that would make ${domain.url} appear as the most relevant resul
       message: 'Relevance Score completed',
       progress: 100
     });
-    sendEvent('step-update', { index: 6, status: 'completed', progress: 100 });
+    sendEvent('step-update', { index: 5, status: 'completed', progress: 100 });
 
     // ========================================
     // COMPLETION
     // ========================================
     console.log('Enhanced phrase generation completed successfully');
     console.log(`Total phrases processed: ${allPhrases.length}`);
-    console.log(`Total keywords processed: ${totalKeywords}`);
+    console.log(`Total keywords processed: ${allKeywordsToProcess.length}`);
+    console.log(`Priority breakdown: High=${highValueKeywords.length}, Medium=${mediumValueKeywords.length}, Low=${lowValueKeywords.length}`);
     
     sendEvent('progress', { 
       message: 'Enhanced phrase generation completed successfully',
       progress: 100
     });
 
+    // Get final count of all phrases (existing + newly generated)
+    const finalPhraseCount = await prisma.generatedIntentPhrase.count({
+      where: { 
+        domainId: domain.id,
+        keywordId: { in: allKeywordsToProcess.map(kw => kw.id) }
+      }
+    });
+
+    // Add a small delay to ensure all phrase events are processed
+    await new Promise(resolve => setTimeout(resolve, 1000));
+
+    console.log(`Final phrase count from database: ${finalPhraseCount}`);
+    console.log(`Total phrases sent to frontend: ${allPhrases.length}`);
+    console.log(`Expected total phrases: ${allKeywordsToProcess.length * 5}`);
+
     sendEvent('complete', {
-      totalPhrases: allPhrases.length,
-      totalKeywords: totalKeywords,
+      totalPhrases: finalPhraseCount,
+      totalKeywords: allKeywordsToProcess.length,
       totalTokenUsage: totalTokenUsage,
-      message: `Successfully processed ${allPhrases.length} phrases for ${totalKeywords} keywords`
+      priorityBreakdown: {
+        high: highValueKeywords.length,
+        medium: mediumValueKeywords.length,
+        low: lowValueKeywords.length
+      },
+      message: `Successfully processed ${finalPhraseCount} phrases for ${allKeywordsToProcess.length} keywords using balanced priority approach`
     });
 
     res.end();
@@ -2511,5 +2790,176 @@ Generate phrases that would make ${domain.url} appear as the most relevant resul
     res.end();
   }
 });
+
+// ===============================================
+// ENHANCED PHRASE GENERATION WITH REAL DATA
+// ===============================================
+
+const createDataDrivenPhrasePrompt = (
+  keyword: any,
+  domain: any,
+  realQuestions: any[],
+  realPhrases: any[],
+  userLanguagePatterns: any,
+  semanticContext: string
+) => `
+Generate 5 natural search phrases based on user data (any length is fine):
+
+TARGET: "${keyword.term}"
+
+USER QUESTIONS (most engaged):
+${realQuestions.slice(0, 8).map((q: any, i: number) => 
+  `${i+1}. "${q.question}" (${q.engagement} engagement)`
+).join('\n')}
+
+USER LANGUAGE PATTERNS:
+- Questions: ${userLanguagePatterns.questionStarters?.join(', ') || 'how do i, what is, where can i'}
+- Problems: ${userLanguagePatterns.problemDescriptors?.join(', ') || 'struggling with, need help'}
+- Solutions: ${userLanguagePatterns.solutionSeekers?.join(', ') || 'looking for, trying to'}
+- Quality: ${userLanguagePatterns.qualityIndicators?.join(', ') || 'best, top, reliable'}
+
+REQUIREMENTS:
+✓ Use user language from data above
+✓ Include "${keyword.term}" naturally
+✓ Sound like actual search queries
+✓ Any length is acceptable; prioritize clarity and authenticity
+✓ Mix of intents: 40% Informational, 30% Navigational, 20% Transactional, 10% Commercial
+
+JSON FORMAT:
+{
+  "phrases": [
+    {
+      "phrase": "How do I find reliable ${keyword.term} near me",
+      "intent": "Navigational",
+      "intentConfidence": 85,
+      "relevanceScore": 90,
+      "basedOnData": "User question pattern"
+    }
+  ]
+}
+
+Make phrases based on the user data patterns above. Any length is fine.`;
+
+const generateDataDrivenPhrases = async (
+  keyword: any,
+  domain: any,
+  communityData: any,
+  sendEvent: any
+) => {
+  try {
+    // Extract real user insights
+    const { realQuestions, realPhrases, userLanguagePatterns } = extractRealUserQuestions(communityData);
+    
+    console.log(`📊 Real data for "${keyword.term}": ${realQuestions.length} questions, ${realPhrases.length} phrases`);
+    
+    const prompt = createDataDrivenPhrasePrompt(
+      keyword,
+      domain,
+      realQuestions,
+      realPhrases,
+      userLanguagePatterns,
+      ''
+    );
+    
+    const completion = await openai.chat.completions.create({
+      model: 'gpt-4o-mini', // Faster, cheaper for phrase generation
+      messages: [
+        {
+          role: 'system',
+          content: 'Generate natural search phrases (any length). Use authentic language patterns from the data. Return valid JSON only.'
+        },
+        {
+          role: 'user',
+          content: prompt
+        }
+      ],
+      temperature: 0.4, // Slightly higher for natural variation
+      max_tokens: 1000, // Reduced for shorter responses
+      response_format: { type: "json_object" }
+    });
+    
+    const response = completion.choices[0]?.message?.content;
+    
+    if (response?.trim()) {
+      const phraseData = parseAIResponse(response, null);
+      
+      if (phraseData?.phrases && Array.isArray(phraseData.phrases)) {
+        const validatedPhrases = phraseData.phrases
+          .filter((p: any) => p.phrase && p.phrase.trim().split(/\s+/).length >= 6 && p.phrase.trim().split(/\s+/).length <= 12)
+          .map((phraseObj: any) => ({
+            domainId: domain.id,
+            keywordId: keyword.id,
+            phrase: phraseObj.phrase,
+            intent: phraseObj.intent || 'Informational',
+            intentConfidence: Math.min(95, Math.max(70, phraseObj.intentConfidence || 85)),
+            relevanceScore: Math.min(95, Math.max(75, phraseObj.relevanceScore || 85)),
+            sources: realQuestions.length > 0 ? ['User Data', 'Language Patterns'] : ['AI Generated'],
+            trend: 'Rising',
+            isSelected: false,
+            tokenUsage: Math.floor((completion.usage?.total_tokens || 0) / phraseData.phrases.length)
+          }));
+        
+        console.log(`✅ Generated ${validatedPhrases.length} data-driven phrases for "${keyword.term}"`);
+        return { phrasesToInsert: validatedPhrases, tokenUsage: completion.usage?.total_tokens || 0 };
+      }
+    }
+    
+    throw new Error('No valid phrases generated from real data');
+    
+  } catch (error) {
+    console.error(`❌ Data-driven phrase generation failed for ${keyword.term}:`, error);
+    
+    // Enhanced fallback using any available data patterns
+    const { userLanguagePatterns } = extractRealUserQuestions(communityData);
+    
+    const fallbackPhrases = [
+      {
+        phrase: `How to choose ${keyword.term} services`,
+        intent: 'Informational',
+        intentConfidence: 80,
+        relevanceScore: 85
+      },
+      {
+        phrase: `Best ${keyword.term} near me`,
+        intent: 'Navigational', 
+        intentConfidence: 85,
+        relevanceScore: 82
+      },
+      {
+        phrase: `${keyword.term} cost and pricing guide`,
+        intent: 'Commercial Investigation',
+        intentConfidence: 80,
+        relevanceScore: 80
+      },
+      {
+        phrase: `Professional ${keyword.term} consultation`,
+        intent: 'Transactional',
+        intentConfidence: 85,
+        relevanceScore: 83
+      },
+      {
+        phrase: `What is ${keyword.term} and benefits`,
+        intent: 'Informational',
+        intentConfidence: 75,
+        relevanceScore: 78
+      }
+    ];
+    
+    const phrasesToInsert = fallbackPhrases.map(fallback => ({
+      domainId: domain.id,
+      keywordId: keyword.id,
+      phrase: fallback.phrase,
+      intent: fallback.intent,
+      intentConfidence: fallback.intentConfidence,
+      relevanceScore: fallback.relevanceScore,
+      sources: ['Enhanced Fallback'],
+      trend: 'Rising',
+      isSelected: false,
+      tokenUsage: 0
+    }));
+    
+    return { phrasesToInsert, tokenUsage: 0 };
+  }
+};
 
 export default router;
