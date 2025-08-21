@@ -199,7 +199,12 @@ exports.Prisma.AIQueryResultScalarFieldEnum = {
   confidence: 'confidence',
   domainRank: 'domainRank',
   foundDomains: 'foundDomains',
-  sources: 'sources'
+  sources: 'sources',
+  highlightContext: 'highlightContext',
+  detectionMethod: 'detectionMethod',
+  mentions: 'mentions',
+  context: 'context',
+  comprehensiveness: 'comprehensiveness'
 };
 
 exports.Prisma.AnalysisReportScalarFieldEnum = {
