@@ -173,7 +173,7 @@ function calculateBasicMetrics(domain: any) {
 
   // Calculate basic metrics from existing AI data
   const totalQueries = aiQueryResults.length;
-  const mentions = aiQueryResults.filter((result: any) => result.presence === 1).length;
+      const mentions = aiQueryResults.filter((result: any) => result.presence > 0).length;
   const mentionRate = (mentions / totalQueries) * 100;
   
   const avgRelevance = aiQueryResults.reduce((sum: number, result: any) => sum + result.relevance, 0) / totalQueries;
@@ -181,13 +181,24 @@ function calculateBasicMetrics(domain: any) {
   const avgSentiment = aiQueryResults.reduce((sum: number, result: any) => sum + result.sentiment, 0) / totalQueries;
   const avgOverall = aiQueryResults.reduce((sum: number, result: any) => sum + result.overall, 0) / totalQueries;
   
-  // Calculate visibility score based on existing data
+  // Enhanced domain detection metrics
+  const avgConfidence = aiQueryResults.reduce((sum: number, result: any) => sum + (result.confidence || 0), 0) / totalQueries;
+  const detectionMethods = aiQueryResults
+    .filter((result: any) => result.detectionMethod)
+    .map((result: any) => result.detectionMethod);
+  const mostCommonDetectionMethod = detectionMethods.length > 0 
+    ? detectionMethods.sort((a: string, b: string) => 
+        detectionMethods.filter((v: string) => v === a).length - detectionMethods.filter((v: string) => v === b).length
+      ).pop() 
+    : null;
+  
+  // Calculate visibility score based on existing data with enhanced metrics
   const visibilityScore = Math.round(
     Math.min(
       100,
       Math.max(
         0,
-        (mentionRate * 0.25) + (avgRelevance * 10) + (avgSentiment * 5)
+        (mentionRate * 0.25) + (avgRelevance * 10) + (avgSentiment * 5) + (avgConfidence * 0.1)
       )
     )
   );
@@ -214,7 +225,7 @@ function calculateBasicMetrics(domain: any) {
     }
     const stats = modelStats.get(result.model);
     stats.total++;
-    if (result.presence === 1) stats.mentions++;
+            if (result.presence > 0) stats.mentions++;
     stats.totalRelevance += result.relevance || 0;
     stats.totalAccuracy += result.accuracy || 0;
     stats.totalSentiment += result.sentiment || 0;
@@ -282,7 +293,7 @@ function calculateBasicMetrics(domain: any) {
     
     const keywordResults = keyword.generatedIntentPhrases.flatMap((phrase: any) => phrase.aiQueryResults || []);
     if (keywordResults.length > 0) {
-      const mentions = keywordResults.filter((result: any) => result.presence === 1).length;
+      const mentions = keywordResults.filter((result: any) => result.presence > 0).length;
       const avgSentiment = keywordResults.reduce((sum: number, result: any) => sum + (result.sentiment || 0), 0) / keywordResults.length;
       keywordStats.set(keyword.term, {
         visibility: (mentions / keywordResults.length) * 100,
@@ -360,6 +371,8 @@ function calculateBasicMetrics(domain: any) {
     avgAccuracy: Math.round(avgAccuracy * 10) / 10,
     avgSentiment: Math.round(avgSentiment * 10) / 10,
     avgOverall: Math.round(avgOverall * 10) / 10,
+    avgConfidence: Math.round(avgConfidence * 10) / 10,
+    detectionMethod: mostCommonDetectionMethod,
     totalQueries,
     keywordCount: domain.keywords?.length || 0,
     phraseCount: domain.keywords?.reduce((sum: number, keyword: any) => sum + (keyword.generatedIntentPhrases?.length || 0), 0) || 0,
@@ -488,8 +501,7 @@ router.get('/:domainId', authenticateToken, asyncHandler(async (req: Authenticat
             take: 1
           },
           dashboardAnalyses: {
-            orderBy: { createdAt: 'desc' },
-            take: 1
+            orderBy: { createdAt: 'asc' } // fetch full history for time series
           }
         }
       });
@@ -547,7 +559,35 @@ router.get('/:domainId', authenticateToken, asyncHandler(async (req: Authenticat
         contentPerformance: {}
       };
     }
-    
+
+    // Build historical time-series from stored snapshots
+    try {
+      const history = (domain.dashboardAnalyses || []).map((snap: any) => {
+        const m = typeof snap.metrics === 'string' ? JSON.parse(snap.metrics) : snap.metrics || {};
+        const created = snap.createdAt ? new Date(snap.createdAt) : new Date();
+        const dateLabel = created.toISOString().slice(0, 10);
+        const score = typeof m.visibilityScore === 'number' ? m.visibilityScore : (typeof m.avgOverall === 'number' ? Math.round(m.avgOverall * 20) : 0);
+        const totalQueries = typeof m.totalQueries === 'number' ? m.totalQueries : 0;
+        const mentionRatePct = typeof m.mentionRate === 'number' ? m.mentionRate : (typeof m.mentionRate === 'string' ? parseFloat(m.mentionRate) : 0);
+        const mentions = Math.round((mentionRatePct || 0) * (totalQueries || 0) / 100);
+        return {
+          month: dateLabel,
+          score,
+          mentions,
+          queries: totalQueries
+        };
+      });
+
+      if (history.length > 0) {
+        metrics.performanceData = history;
+      }
+    } catch (historyErr) {
+      console.error('Failed to build performance history:', historyErr);
+    }
+
+    // Remove DB write on GET to avoid polluting history
+    // (Previously: save/update dashboardAnalysis here)
+
     // Get crawl data for extraction info
     const crawlData = domain.crawlResults?.[0];
 
@@ -629,7 +669,7 @@ router.get('/:domainId', authenticateToken, asyncHandler(async (req: Authenticat
         id: domain.id,
         url: domain.url,
         context: domain.context,
-        lastAnalyzed: domain.updatedAt,
+        lastAnalyzed: domain.dashboardAnalyses?.length ? domain.dashboardAnalyses[domain.dashboardAnalyses.length - 1].updatedAt || domain.dashboardAnalyses[domain.dashboardAnalyses.length - 1].createdAt : domain.updatedAt,
         industry: 'Technology', // Default industry since it's not in the schema
         description: domain.context || '',
         crawlResults: domain.crawlResults || [],
@@ -768,7 +808,7 @@ router.get('/:domainId/competitors', authenticateToken, async (req: any, res: an
 router.post('/:domainId/competitors', authenticateToken, async (req: any, res: any) => {
   try {
     const { domainId } = req.params;
-    const { competitors } = req.body;
+    const { competitors, force: forceBody } = req.body;
 
     // Check domain ownership
     const domain = await prisma.domain.findUnique({
@@ -788,15 +828,70 @@ router.post('/:domainId/competitors', authenticateToken, async (req: any, res: a
       return res.status(403).json({ error: 'Access denied' });
     }
 
+    // If analysis exists with same competitor list and no force flag, return it instead of regenerating
+    const forceFlag = (String(req.query.force).toLowerCase() === 'true') || Boolean(forceBody);
+    const existingAnalysis = await prisma.competitorAnalysis.findFirst({
+      where: { domainId: parseInt(domainId) },
+      orderBy: { updatedAt: 'desc' }
+    });
+
+    if (existingAnalysis && !forceFlag) {
+      const normalizeList = (list: string[]): string[] =>
+        list
+          .map((s) => String(s))
+          .map((s) => s.replace(/^[-\s]+/, '').trim().toLowerCase())
+          .filter(Boolean)
+          .sort();
+
+      const existingListRaw = (existingAnalysis.competitorList || '')
+        .split('\n')
+        .map((s) => s)
+        .filter(Boolean);
+
+      const existingList = normalizeList(existingListRaw);
+      const incomingList = normalizeList(Array.isArray(competitors) ? competitors : []);
+
+      const listsMatch = existingList.length > 0 && existingList.length === incomingList.length && existingList.every((x, i) => x === incomingList[i]);
+
+      if (listsMatch) {
+        // Safe parse helpers
+        const safeParseArray = (val: any): any[] => {
+          try {
+            if (!val) return [];
+            if (typeof val === 'string') return JSON.parse(val);
+            if (Array.isArray(val)) return val;
+            return [];
+          } catch { return []; }
+        };
+        const safeParseObject = (val: any): Record<string, any> => {
+          try {
+            if (!val) return {};
+            if (typeof val === 'string') return JSON.parse(val);
+            if (typeof val === 'object') return val as Record<string, any>;
+            return {};
+          } catch { return {}; }
+        };
+
+        return res.json({
+          ...existingAnalysis,
+          competitorListArr: existingListRaw.map((s) => s.replace(/^[-\s]+/, '').trim()).filter(Boolean),
+          competitors: safeParseArray(existingAnalysis.competitors),
+          marketInsights: safeParseObject(existingAnalysis.marketInsights),
+          strategicRecommendations: safeParseArray(existingAnalysis.strategicRecommendations),
+          competitiveAnalysis: safeParseObject(existingAnalysis.competitiveAnalysis),
+          tokenUsage: 0
+        });
+      }
+    }
+
     // Generate real AI-powered competitor analysis
     console.log(`Generating AI competitor analysis for domain: ${domain.url}, context: ${domain.context}, competitors: ${competitors.join(', ')}`);
-    
-         const analysisResult = await analyzeCompetitors(
-       domain.url,
-       domain.context || 'No context provided',
-       competitors,
-       domain.location || undefined
-     );
+    const analysisResult = await analyzeCompetitors(
+      domain.url,
+      domain.context || 'No context provided',
+      competitors,
+      domain.location || undefined
+    );
 
     console.log(`AI analysis completed with ${analysisResult.tokenUsage} tokens used`);
 
@@ -814,11 +909,6 @@ router.post('/:domainId/competitors', authenticateToken, async (req: any, res: a
       strategicRecommendations: JSON.stringify(aiStrategicRecommendations),
       competitiveAnalysis: JSON.stringify(aiCompetitiveAnalysis),
     };
-
-    // Check if analysis already exists
-    const existingAnalysis = await prisma.competitorAnalysis.findFirst({
-      where: { domainId: parseInt(domainId) }
-    });
 
     let savedAnalysis;
     if (existingAnalysis) {

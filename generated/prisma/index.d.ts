@@ -9957,6 +9957,8 @@ export namespace Prisma {
     competitorMatchScore: number | null
     confidence: number | null
     domainRank: number | null
+    mentions: number | null
+    comprehensiveness: number | null
   }
 
   export type AIQueryResultSumAggregateOutputType = {
@@ -9972,6 +9974,8 @@ export namespace Prisma {
     competitorMatchScore: number | null
     confidence: number | null
     domainRank: number | null
+    mentions: number | null
+    comprehensiveness: number | null
   }
 
   export type AIQueryResultMinAggregateOutputType = {
@@ -9990,6 +9994,11 @@ export namespace Prisma {
     competitorMatchScore: number | null
     confidence: number | null
     domainRank: number | null
+    highlightContext: string | null
+    detectionMethod: string | null
+    mentions: number | null
+    context: string | null
+    comprehensiveness: number | null
   }
 
   export type AIQueryResultMaxAggregateOutputType = {
@@ -10008,6 +10017,11 @@ export namespace Prisma {
     competitorMatchScore: number | null
     confidence: number | null
     domainRank: number | null
+    highlightContext: string | null
+    detectionMethod: string | null
+    mentions: number | null
+    context: string | null
+    comprehensiveness: number | null
   }
 
   export type AIQueryResultCountAggregateOutputType = {
@@ -10029,6 +10043,11 @@ export namespace Prisma {
     domainRank: number
     foundDomains: number
     sources: number
+    highlightContext: number
+    detectionMethod: number
+    mentions: number
+    context: number
+    comprehensiveness: number
     _all: number
   }
 
@@ -10046,6 +10065,8 @@ export namespace Prisma {
     competitorMatchScore?: true
     confidence?: true
     domainRank?: true
+    mentions?: true
+    comprehensiveness?: true
   }
 
   export type AIQueryResultSumAggregateInputType = {
@@ -10061,6 +10082,8 @@ export namespace Prisma {
     competitorMatchScore?: true
     confidence?: true
     domainRank?: true
+    mentions?: true
+    comprehensiveness?: true
   }
 
   export type AIQueryResultMinAggregateInputType = {
@@ -10079,6 +10102,11 @@ export namespace Prisma {
     competitorMatchScore?: true
     confidence?: true
     domainRank?: true
+    highlightContext?: true
+    detectionMethod?: true
+    mentions?: true
+    context?: true
+    comprehensiveness?: true
   }
 
   export type AIQueryResultMaxAggregateInputType = {
@@ -10097,6 +10125,11 @@ export namespace Prisma {
     competitorMatchScore?: true
     confidence?: true
     domainRank?: true
+    highlightContext?: true
+    detectionMethod?: true
+    mentions?: true
+    context?: true
+    comprehensiveness?: true
   }
 
   export type AIQueryResultCountAggregateInputType = {
@@ -10118,6 +10151,11 @@ export namespace Prisma {
     domainRank?: true
     foundDomains?: true
     sources?: true
+    highlightContext?: true
+    detectionMethod?: true
+    mentions?: true
+    context?: true
+    comprehensiveness?: true
     _all?: true
   }
 
@@ -10226,6 +10264,11 @@ export namespace Prisma {
     domainRank: number | null
     foundDomains: JsonValue | null
     sources: JsonValue | null
+    highlightContext: string | null
+    detectionMethod: string | null
+    mentions: number | null
+    context: string | null
+    comprehensiveness: number | null
     _count: AIQueryResultCountAggregateOutputType | null
     _avg: AIQueryResultAvgAggregateOutputType | null
     _sum: AIQueryResultSumAggregateOutputType | null
@@ -10266,6 +10309,11 @@ export namespace Prisma {
     domainRank?: boolean
     foundDomains?: boolean
     sources?: boolean
+    highlightContext?: boolean
+    detectionMethod?: boolean
+    mentions?: boolean
+    context?: boolean
+    comprehensiveness?: boolean
     phrase?: boolean | GeneratedIntentPhraseDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["aIQueryResult"]>
 
@@ -10288,6 +10336,11 @@ export namespace Prisma {
     domainRank?: boolean
     foundDomains?: boolean
     sources?: boolean
+    highlightContext?: boolean
+    detectionMethod?: boolean
+    mentions?: boolean
+    context?: boolean
+    comprehensiveness?: boolean
     phrase?: boolean | GeneratedIntentPhraseDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["aIQueryResult"]>
 
@@ -10311,9 +10364,14 @@ export namespace Prisma {
     domainRank?: boolean
     foundDomains?: boolean
     sources?: boolean
+    highlightContext?: boolean
+    detectionMethod?: boolean
+    mentions?: boolean
+    context?: boolean
+    comprehensiveness?: boolean
   }
 
-  export type AIQueryResultOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "phraseId" | "model" | "response" | "latency" | "cost" | "presence" | "relevance" | "accuracy" | "sentiment" | "overall" | "createdAt" | "competitorMatchScore" | "competitorUrls" | "confidence" | "domainRank" | "foundDomains" | "sources", ExtArgs["result"]["aIQueryResult"]>
+  export type AIQueryResultOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "phraseId" | "model" | "response" | "latency" | "cost" | "presence" | "relevance" | "accuracy" | "sentiment" | "overall" | "createdAt" | "competitorMatchScore" | "competitorUrls" | "confidence" | "domainRank" | "foundDomains" | "sources" | "highlightContext" | "detectionMethod" | "mentions" | "context" | "comprehensiveness", ExtArgs["result"]["aIQueryResult"]>
   export type AIQueryResultInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     phrase?: boolean | GeneratedIntentPhraseDefaultArgs<ExtArgs>
   }
@@ -10345,6 +10403,11 @@ export namespace Prisma {
       domainRank: number | null
       foundDomains: Prisma.JsonValue | null
       sources: Prisma.JsonValue | null
+      highlightContext: string | null
+      detectionMethod: string | null
+      mentions: number | null
+      context: string | null
+      comprehensiveness: number | null
     }, ExtArgs["result"]["aIQueryResult"]>
     composites: {}
   }
@@ -10757,6 +10820,11 @@ export namespace Prisma {
     readonly domainRank: FieldRef<"AIQueryResult", 'Int'>
     readonly foundDomains: FieldRef<"AIQueryResult", 'Json'>
     readonly sources: FieldRef<"AIQueryResult", 'Json'>
+    readonly highlightContext: FieldRef<"AIQueryResult", 'String'>
+    readonly detectionMethod: FieldRef<"AIQueryResult", 'String'>
+    readonly mentions: FieldRef<"AIQueryResult", 'Int'>
+    readonly context: FieldRef<"AIQueryResult", 'String'>
+    readonly comprehensiveness: FieldRef<"AIQueryResult", 'Float'>
   }
     
 
@@ -35262,7 +35330,12 @@ export namespace Prisma {
     confidence: 'confidence',
     domainRank: 'domainRank',
     foundDomains: 'foundDomains',
-    sources: 'sources'
+    sources: 'sources',
+    highlightContext: 'highlightContext',
+    detectionMethod: 'detectionMethod',
+    mentions: 'mentions',
+    context: 'context',
+    comprehensiveness: 'comprehensiveness'
   };
 
   export type AIQueryResultScalarFieldEnum = (typeof AIQueryResultScalarFieldEnum)[keyof typeof AIQueryResultScalarFieldEnum]
@@ -36239,6 +36312,11 @@ export namespace Prisma {
     domainRank?: IntNullableFilter<"AIQueryResult"> | number | null
     foundDomains?: JsonNullableFilter<"AIQueryResult">
     sources?: JsonNullableFilter<"AIQueryResult">
+    highlightContext?: StringNullableFilter<"AIQueryResult"> | string | null
+    detectionMethod?: StringNullableFilter<"AIQueryResult"> | string | null
+    mentions?: IntNullableFilter<"AIQueryResult"> | number | null
+    context?: StringNullableFilter<"AIQueryResult"> | string | null
+    comprehensiveness?: FloatNullableFilter<"AIQueryResult"> | number | null
     phrase?: XOR<GeneratedIntentPhraseRelationFilter, GeneratedIntentPhraseWhereInput>
   }
 
@@ -36261,6 +36339,11 @@ export namespace Prisma {
     domainRank?: SortOrderInput | SortOrder
     foundDomains?: SortOrderInput | SortOrder
     sources?: SortOrderInput | SortOrder
+    highlightContext?: SortOrderInput | SortOrder
+    detectionMethod?: SortOrderInput | SortOrder
+    mentions?: SortOrderInput | SortOrder
+    context?: SortOrderInput | SortOrder
+    comprehensiveness?: SortOrderInput | SortOrder
     phrase?: GeneratedIntentPhraseOrderByWithRelationInput
   }
 
@@ -36286,6 +36369,11 @@ export namespace Prisma {
     domainRank?: IntNullableFilter<"AIQueryResult"> | number | null
     foundDomains?: JsonNullableFilter<"AIQueryResult">
     sources?: JsonNullableFilter<"AIQueryResult">
+    highlightContext?: StringNullableFilter<"AIQueryResult"> | string | null
+    detectionMethod?: StringNullableFilter<"AIQueryResult"> | string | null
+    mentions?: IntNullableFilter<"AIQueryResult"> | number | null
+    context?: StringNullableFilter<"AIQueryResult"> | string | null
+    comprehensiveness?: FloatNullableFilter<"AIQueryResult"> | number | null
     phrase?: XOR<GeneratedIntentPhraseRelationFilter, GeneratedIntentPhraseWhereInput>
   }, "id">
 
@@ -36308,6 +36396,11 @@ export namespace Prisma {
     domainRank?: SortOrderInput | SortOrder
     foundDomains?: SortOrderInput | SortOrder
     sources?: SortOrderInput | SortOrder
+    highlightContext?: SortOrderInput | SortOrder
+    detectionMethod?: SortOrderInput | SortOrder
+    mentions?: SortOrderInput | SortOrder
+    context?: SortOrderInput | SortOrder
+    comprehensiveness?: SortOrderInput | SortOrder
     _count?: AIQueryResultCountOrderByAggregateInput
     _avg?: AIQueryResultAvgOrderByAggregateInput
     _max?: AIQueryResultMaxOrderByAggregateInput
@@ -36337,6 +36430,11 @@ export namespace Prisma {
     domainRank?: IntNullableWithAggregatesFilter<"AIQueryResult"> | number | null
     foundDomains?: JsonNullableWithAggregatesFilter<"AIQueryResult">
     sources?: JsonNullableWithAggregatesFilter<"AIQueryResult">
+    highlightContext?: StringNullableWithAggregatesFilter<"AIQueryResult"> | string | null
+    detectionMethod?: StringNullableWithAggregatesFilter<"AIQueryResult"> | string | null
+    mentions?: IntNullableWithAggregatesFilter<"AIQueryResult"> | number | null
+    context?: StringNullableWithAggregatesFilter<"AIQueryResult"> | string | null
+    comprehensiveness?: FloatNullableWithAggregatesFilter<"AIQueryResult"> | number | null
   }
 
   export type AnalysisReportWhereInput = {
@@ -38656,6 +38754,11 @@ export namespace Prisma {
     domainRank?: number | null
     foundDomains?: NullableJsonNullValueInput | InputJsonValue
     sources?: NullableJsonNullValueInput | InputJsonValue
+    highlightContext?: string | null
+    detectionMethod?: string | null
+    mentions?: number | null
+    context?: string | null
+    comprehensiveness?: number | null
     phrase: GeneratedIntentPhraseCreateNestedOneWithoutAiQueryResultsInput
   }
 
@@ -38678,6 +38781,11 @@ export namespace Prisma {
     domainRank?: number | null
     foundDomains?: NullableJsonNullValueInput | InputJsonValue
     sources?: NullableJsonNullValueInput | InputJsonValue
+    highlightContext?: string | null
+    detectionMethod?: string | null
+    mentions?: number | null
+    context?: string | null
+    comprehensiveness?: number | null
   }
 
   export type AIQueryResultUpdateInput = {
@@ -38697,6 +38805,11 @@ export namespace Prisma {
     domainRank?: NullableIntFieldUpdateOperationsInput | number | null
     foundDomains?: NullableJsonNullValueInput | InputJsonValue
     sources?: NullableJsonNullValueInput | InputJsonValue
+    highlightContext?: NullableStringFieldUpdateOperationsInput | string | null
+    detectionMethod?: NullableStringFieldUpdateOperationsInput | string | null
+    mentions?: NullableIntFieldUpdateOperationsInput | number | null
+    context?: NullableStringFieldUpdateOperationsInput | string | null
+    comprehensiveness?: NullableFloatFieldUpdateOperationsInput | number | null
     phrase?: GeneratedIntentPhraseUpdateOneRequiredWithoutAiQueryResultsNestedInput
   }
 
@@ -38719,6 +38832,11 @@ export namespace Prisma {
     domainRank?: NullableIntFieldUpdateOperationsInput | number | null
     foundDomains?: NullableJsonNullValueInput | InputJsonValue
     sources?: NullableJsonNullValueInput | InputJsonValue
+    highlightContext?: NullableStringFieldUpdateOperationsInput | string | null
+    detectionMethod?: NullableStringFieldUpdateOperationsInput | string | null
+    mentions?: NullableIntFieldUpdateOperationsInput | number | null
+    context?: NullableStringFieldUpdateOperationsInput | string | null
+    comprehensiveness?: NullableFloatFieldUpdateOperationsInput | number | null
   }
 
   export type AIQueryResultCreateManyInput = {
@@ -38740,6 +38858,11 @@ export namespace Prisma {
     domainRank?: number | null
     foundDomains?: NullableJsonNullValueInput | InputJsonValue
     sources?: NullableJsonNullValueInput | InputJsonValue
+    highlightContext?: string | null
+    detectionMethod?: string | null
+    mentions?: number | null
+    context?: string | null
+    comprehensiveness?: number | null
   }
 
   export type AIQueryResultUpdateManyMutationInput = {
@@ -38759,6 +38882,11 @@ export namespace Prisma {
     domainRank?: NullableIntFieldUpdateOperationsInput | number | null
     foundDomains?: NullableJsonNullValueInput | InputJsonValue
     sources?: NullableJsonNullValueInput | InputJsonValue
+    highlightContext?: NullableStringFieldUpdateOperationsInput | string | null
+    detectionMethod?: NullableStringFieldUpdateOperationsInput | string | null
+    mentions?: NullableIntFieldUpdateOperationsInput | number | null
+    context?: NullableStringFieldUpdateOperationsInput | string | null
+    comprehensiveness?: NullableFloatFieldUpdateOperationsInput | number | null
   }
 
   export type AIQueryResultUncheckedUpdateManyInput = {
@@ -38780,6 +38908,11 @@ export namespace Prisma {
     domainRank?: NullableIntFieldUpdateOperationsInput | number | null
     foundDomains?: NullableJsonNullValueInput | InputJsonValue
     sources?: NullableJsonNullValueInput | InputJsonValue
+    highlightContext?: NullableStringFieldUpdateOperationsInput | string | null
+    detectionMethod?: NullableStringFieldUpdateOperationsInput | string | null
+    mentions?: NullableIntFieldUpdateOperationsInput | number | null
+    context?: NullableStringFieldUpdateOperationsInput | string | null
+    comprehensiveness?: NullableFloatFieldUpdateOperationsInput | number | null
   }
 
   export type AnalysisReportCreateInput = {
@@ -41397,6 +41530,11 @@ export namespace Prisma {
     domainRank?: SortOrder
     foundDomains?: SortOrder
     sources?: SortOrder
+    highlightContext?: SortOrder
+    detectionMethod?: SortOrder
+    mentions?: SortOrder
+    context?: SortOrder
+    comprehensiveness?: SortOrder
   }
 
   export type AIQueryResultAvgOrderByAggregateInput = {
@@ -41412,6 +41550,8 @@ export namespace Prisma {
     competitorMatchScore?: SortOrder
     confidence?: SortOrder
     domainRank?: SortOrder
+    mentions?: SortOrder
+    comprehensiveness?: SortOrder
   }
 
   export type AIQueryResultMaxOrderByAggregateInput = {
@@ -41430,6 +41570,11 @@ export namespace Prisma {
     competitorMatchScore?: SortOrder
     confidence?: SortOrder
     domainRank?: SortOrder
+    highlightContext?: SortOrder
+    detectionMethod?: SortOrder
+    mentions?: SortOrder
+    context?: SortOrder
+    comprehensiveness?: SortOrder
   }
 
   export type AIQueryResultMinOrderByAggregateInput = {
@@ -41448,6 +41593,11 @@ export namespace Prisma {
     competitorMatchScore?: SortOrder
     confidence?: SortOrder
     domainRank?: SortOrder
+    highlightContext?: SortOrder
+    detectionMethod?: SortOrder
+    mentions?: SortOrder
+    context?: SortOrder
+    comprehensiveness?: SortOrder
   }
 
   export type AIQueryResultSumOrderByAggregateInput = {
@@ -41463,6 +41613,8 @@ export namespace Prisma {
     competitorMatchScore?: SortOrder
     confidence?: SortOrder
     domainRank?: SortOrder
+    mentions?: SortOrder
+    comprehensiveness?: SortOrder
   }
 
   export type FloatNullableWithAggregatesFilter<$PrismaModel = never> = {
@@ -50920,6 +51072,11 @@ export namespace Prisma {
     domainRank?: number | null
     foundDomains?: NullableJsonNullValueInput | InputJsonValue
     sources?: NullableJsonNullValueInput | InputJsonValue
+    highlightContext?: string | null
+    detectionMethod?: string | null
+    mentions?: number | null
+    context?: string | null
+    comprehensiveness?: number | null
   }
 
   export type AIQueryResultUncheckedCreateWithoutPhraseInput = {
@@ -50940,6 +51097,11 @@ export namespace Prisma {
     domainRank?: number | null
     foundDomains?: NullableJsonNullValueInput | InputJsonValue
     sources?: NullableJsonNullValueInput | InputJsonValue
+    highlightContext?: string | null
+    detectionMethod?: string | null
+    mentions?: number | null
+    context?: string | null
+    comprehensiveness?: number | null
   }
 
   export type AIQueryResultCreateOrConnectWithoutPhraseInput = {
@@ -51137,6 +51299,11 @@ export namespace Prisma {
     domainRank?: IntNullableFilter<"AIQueryResult"> | number | null
     foundDomains?: JsonNullableFilter<"AIQueryResult">
     sources?: JsonNullableFilter<"AIQueryResult">
+    highlightContext?: StringNullableFilter<"AIQueryResult"> | string | null
+    detectionMethod?: StringNullableFilter<"AIQueryResult"> | string | null
+    mentions?: IntNullableFilter<"AIQueryResult"> | number | null
+    context?: StringNullableFilter<"AIQueryResult"> | string | null
+    comprehensiveness?: FloatNullableFilter<"AIQueryResult"> | number | null
   }
 
   export type DomainUpsertWithoutGeneratedIntentPhrasesInput = {
@@ -53049,6 +53216,11 @@ export namespace Prisma {
     domainRank?: number | null
     foundDomains?: NullableJsonNullValueInput | InputJsonValue
     sources?: NullableJsonNullValueInput | InputJsonValue
+    highlightContext?: string | null
+    detectionMethod?: string | null
+    mentions?: number | null
+    context?: string | null
+    comprehensiveness?: number | null
   }
 
   export type RelevanceScoreResultCreateManyPhraseInput = {
@@ -53078,6 +53250,11 @@ export namespace Prisma {
     domainRank?: NullableIntFieldUpdateOperationsInput | number | null
     foundDomains?: NullableJsonNullValueInput | InputJsonValue
     sources?: NullableJsonNullValueInput | InputJsonValue
+    highlightContext?: NullableStringFieldUpdateOperationsInput | string | null
+    detectionMethod?: NullableStringFieldUpdateOperationsInput | string | null
+    mentions?: NullableIntFieldUpdateOperationsInput | number | null
+    context?: NullableStringFieldUpdateOperationsInput | string | null
+    comprehensiveness?: NullableFloatFieldUpdateOperationsInput | number | null
   }
 
   export type AIQueryResultUncheckedUpdateWithoutPhraseInput = {
@@ -53098,6 +53275,11 @@ export namespace Prisma {
     domainRank?: NullableIntFieldUpdateOperationsInput | number | null
     foundDomains?: NullableJsonNullValueInput | InputJsonValue
     sources?: NullableJsonNullValueInput | InputJsonValue
+    highlightContext?: NullableStringFieldUpdateOperationsInput | string | null
+    detectionMethod?: NullableStringFieldUpdateOperationsInput | string | null
+    mentions?: NullableIntFieldUpdateOperationsInput | number | null
+    context?: NullableStringFieldUpdateOperationsInput | string | null
+    comprehensiveness?: NullableFloatFieldUpdateOperationsInput | number | null
   }
 
   export type AIQueryResultUncheckedUpdateManyWithoutPhraseInput = {
@@ -53118,6 +53300,11 @@ export namespace Prisma {
     domainRank?: NullableIntFieldUpdateOperationsInput | number | null
     foundDomains?: NullableJsonNullValueInput | InputJsonValue
     sources?: NullableJsonNullValueInput | InputJsonValue
+    highlightContext?: NullableStringFieldUpdateOperationsInput | string | null
+    detectionMethod?: NullableStringFieldUpdateOperationsInput | string | null
+    mentions?: NullableIntFieldUpdateOperationsInput | number | null
+    context?: NullableStringFieldUpdateOperationsInput | string | null
+    comprehensiveness?: NullableFloatFieldUpdateOperationsInput | number | null
   }
 
   export type RelevanceScoreResultUpdateWithoutPhraseInput = {

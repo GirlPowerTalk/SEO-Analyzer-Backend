@@ -130,6 +130,11 @@ model AIQueryResult {
   domainRank           Int?
   foundDomains         Json?
   sources              Json?
+  highlightContext     String?
+  detectionMethod      String?
+  mentions             Int?
+  context              String?
+  comprehensiveness    Float?
   phrase               GeneratedIntentPhrase @relation(fields: [phraseId], references: [id])
 }
 
