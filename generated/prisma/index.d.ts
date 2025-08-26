@@ -9959,6 +9959,13 @@ export namespace Prisma {
     domainRank: number | null
     mentions: number | null
     comprehensiveness: number | null
+    aiConfidence: number | null
+    positionScore: number | null
+    prominenceScore: number | null
+    contextQualityScore: number | null
+    mentionTypeScore: number | null
+    intelligentScore: number | null
+    competitorCount: number | null
   }
 
   export type AIQueryResultSumAggregateOutputType = {
@@ -9976,6 +9983,13 @@ export namespace Prisma {
     domainRank: number | null
     mentions: number | null
     comprehensiveness: number | null
+    aiConfidence: number | null
+    positionScore: number | null
+    prominenceScore: number | null
+    contextQualityScore: number | null
+    mentionTypeScore: number | null
+    intelligentScore: number | null
+    competitorCount: number | null
   }
 
   export type AIQueryResultMinAggregateOutputType = {
@@ -9999,6 +10013,14 @@ export namespace Prisma {
     mentions: number | null
     context: string | null
     comprehensiveness: number | null
+    aiConfidence: number | null
+    domainSentiment: string | null
+    positionScore: number | null
+    prominenceScore: number | null
+    contextQualityScore: number | null
+    mentionTypeScore: number | null
+    intelligentScore: number | null
+    competitorCount: number | null
   }
 
   export type AIQueryResultMaxAggregateOutputType = {
@@ -10022,6 +10044,14 @@ export namespace Prisma {
     mentions: number | null
     context: string | null
     comprehensiveness: number | null
+    aiConfidence: number | null
+    domainSentiment: string | null
+    positionScore: number | null
+    prominenceScore: number | null
+    contextQualityScore: number | null
+    mentionTypeScore: number | null
+    intelligentScore: number | null
+    competitorCount: number | null
   }
 
   export type AIQueryResultCountAggregateOutputType = {
@@ -10048,6 +10078,18 @@ export namespace Prisma {
     mentions: number
     context: number
     comprehensiveness: number
+    aiConfidence: number
+    rankingFactors: number
+    domainSentiment: number
+    positionScore: number
+    prominenceScore: number
+    contextQualityScore: number
+    mentionTypeScore: number
+    intelligentScore: number
+    competitorNames: number
+    competitorMentions: number
+    competitorCount: number
+    competitorDomains: number
     _all: number
   }
 
@@ -10067,6 +10109,13 @@ export namespace Prisma {
     domainRank?: true
     mentions?: true
     comprehensiveness?: true
+    aiConfidence?: true
+    positionScore?: true
+    prominenceScore?: true
+    contextQualityScore?: true
+    mentionTypeScore?: true
+    intelligentScore?: true
+    competitorCount?: true
   }
 
   export type AIQueryResultSumAggregateInputType = {
@@ -10084,6 +10133,13 @@ export namespace Prisma {
     domainRank?: true
     mentions?: true
     comprehensiveness?: true
+    aiConfidence?: true
+    positionScore?: true
+    prominenceScore?: true
+    contextQualityScore?: true
+    mentionTypeScore?: true
+    intelligentScore?: true
+    competitorCount?: true
   }
 
   export type AIQueryResultMinAggregateInputType = {
@@ -10107,6 +10163,14 @@ export namespace Prisma {
     mentions?: true
     context?: true
     comprehensiveness?: true
+    aiConfidence?: true
+    domainSentiment?: true
+    positionScore?: true
+    prominenceScore?: true
+    contextQualityScore?: true
+    mentionTypeScore?: true
+    intelligentScore?: true
+    competitorCount?: true
   }
 
   export type AIQueryResultMaxAggregateInputType = {
@@ -10130,6 +10194,14 @@ export namespace Prisma {
     mentions?: true
     context?: true
     comprehensiveness?: true
+    aiConfidence?: true
+    domainSentiment?: true
+    positionScore?: true
+    prominenceScore?: true
+    contextQualityScore?: true
+    mentionTypeScore?: true
+    intelligentScore?: true
+    competitorCount?: true
   }
 
   export type AIQueryResultCountAggregateInputType = {
@@ -10156,6 +10228,18 @@ export namespace Prisma {
     mentions?: true
     context?: true
     comprehensiveness?: true
+    aiConfidence?: true
+    rankingFactors?: true
+    domainSentiment?: true
+    positionScore?: true
+    prominenceScore?: true
+    contextQualityScore?: true
+    mentionTypeScore?: true
+    intelligentScore?: true
+    competitorNames?: true
+    competitorMentions?: true
+    competitorCount?: true
+    competitorDomains?: true
     _all?: true
   }
 
@@ -10269,6 +10353,18 @@ export namespace Prisma {
     mentions: number | null
     context: string | null
     comprehensiveness: number | null
+    aiConfidence: number | null
+    rankingFactors: JsonValue | null
+    domainSentiment: string | null
+    positionScore: number | null
+    prominenceScore: number | null
+    contextQualityScore: number | null
+    mentionTypeScore: number | null
+    intelligentScore: number | null
+    competitorNames: JsonValue | null
+    competitorMentions: JsonValue | null
+    competitorCount: number | null
+    competitorDomains: JsonValue | null
     _count: AIQueryResultCountAggregateOutputType | null
     _avg: AIQueryResultAvgAggregateOutputType | null
     _sum: AIQueryResultSumAggregateOutputType | null
@@ -10314,6 +10410,18 @@ export namespace Prisma {
     mentions?: boolean
     context?: boolean
     comprehensiveness?: boolean
+    aiConfidence?: boolean
+    rankingFactors?: boolean
+    domainSentiment?: boolean
+    positionScore?: boolean
+    prominenceScore?: boolean
+    contextQualityScore?: boolean
+    mentionTypeScore?: boolean
+    intelligentScore?: boolean
+    competitorNames?: boolean
+    competitorMentions?: boolean
+    competitorCount?: boolean
+    competitorDomains?: boolean
     phrase?: boolean | GeneratedIntentPhraseDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["aIQueryResult"]>
 
@@ -10341,6 +10449,18 @@ export namespace Prisma {
     mentions?: boolean
     context?: boolean
     comprehensiveness?: boolean
+    aiConfidence?: boolean
+    rankingFactors?: boolean
+    domainSentiment?: boolean
+    positionScore?: boolean
+    prominenceScore?: boolean
+    contextQualityScore?: boolean
+    mentionTypeScore?: boolean
+    intelligentScore?: boolean
+    competitorNames?: boolean
+    competitorMentions?: boolean
+    competitorCount?: boolean
+    competitorDomains?: boolean
     phrase?: boolean | GeneratedIntentPhraseDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["aIQueryResult"]>
 
@@ -10369,9 +10489,21 @@ export namespace Prisma {
     mentions?: boolean
     context?: boolean
     comprehensiveness?: boolean
+    aiConfidence?: boolean
+    rankingFactors?: boolean
+    domainSentiment?: boolean
+    positionScore?: boolean
+    prominenceScore?: boolean
+    contextQualityScore?: boolean
+    mentionTypeScore?: boolean
+    intelligentScore?: boolean
+    competitorNames?: boolean
+    competitorMentions?: boolean
+    competitorCount?: boolean
+    competitorDomains?: boolean
   }
 
-  export type AIQueryResultOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "phraseId" | "model" | "response" | "latency" | "cost" | "presence" | "relevance" | "accuracy" | "sentiment" | "overall" | "createdAt" | "competitorMatchScore" | "competitorUrls" | "confidence" | "domainRank" | "foundDomains" | "sources" | "highlightContext" | "detectionMethod" | "mentions" | "context" | "comprehensiveness", ExtArgs["result"]["aIQueryResult"]>
+  export type AIQueryResultOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "phraseId" | "model" | "response" | "latency" | "cost" | "presence" | "relevance" | "accuracy" | "sentiment" | "overall" | "createdAt" | "competitorMatchScore" | "competitorUrls" | "confidence" | "domainRank" | "foundDomains" | "sources" | "highlightContext" | "detectionMethod" | "mentions" | "context" | "comprehensiveness" | "aiConfidence" | "rankingFactors" | "domainSentiment" | "positionScore" | "prominenceScore" | "contextQualityScore" | "mentionTypeScore" | "intelligentScore" | "competitorNames" | "competitorMentions" | "competitorCount" | "competitorDomains", ExtArgs["result"]["aIQueryResult"]>
   export type AIQueryResultInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     phrase?: boolean | GeneratedIntentPhraseDefaultArgs<ExtArgs>
   }
@@ -10408,6 +10540,18 @@ export namespace Prisma {
       mentions: number | null
       context: string | null
       comprehensiveness: number | null
+      aiConfidence: number | null
+      rankingFactors: Prisma.JsonValue | null
+      domainSentiment: string | null
+      positionScore: number | null
+      prominenceScore: number | null
+      contextQualityScore: number | null
+      mentionTypeScore: number | null
+      intelligentScore: number | null
+      competitorNames: Prisma.JsonValue | null
+      competitorMentions: Prisma.JsonValue | null
+      competitorCount: number | null
+      competitorDomains: Prisma.JsonValue | null
     }, ExtArgs["result"]["aIQueryResult"]>
     composites: {}
   }
@@ -10825,6 +10969,18 @@ export namespace Prisma {
     readonly mentions: FieldRef<"AIQueryResult", 'Int'>
     readonly context: FieldRef<"AIQueryResult", 'String'>
     readonly comprehensiveness: FieldRef<"AIQueryResult", 'Float'>
+    readonly aiConfidence: FieldRef<"AIQueryResult", 'Float'>
+    readonly rankingFactors: FieldRef<"AIQueryResult", 'Json'>
+    readonly domainSentiment: FieldRef<"AIQueryResult", 'String'>
+    readonly positionScore: FieldRef<"AIQueryResult", 'Float'>
+    readonly prominenceScore: FieldRef<"AIQueryResult", 'Float'>
+    readonly contextQualityScore: FieldRef<"AIQueryResult", 'Float'>
+    readonly mentionTypeScore: FieldRef<"AIQueryResult", 'Float'>
+    readonly intelligentScore: FieldRef<"AIQueryResult", 'Float'>
+    readonly competitorNames: FieldRef<"AIQueryResult", 'Json'>
+    readonly competitorMentions: FieldRef<"AIQueryResult", 'Json'>
+    readonly competitorCount: FieldRef<"AIQueryResult", 'Int'>
+    readonly competitorDomains: FieldRef<"AIQueryResult", 'Json'>
   }
     
 
@@ -35335,7 +35491,19 @@ export namespace Prisma {
     detectionMethod: 'detectionMethod',
     mentions: 'mentions',
     context: 'context',
-    comprehensiveness: 'comprehensiveness'
+    comprehensiveness: 'comprehensiveness',
+    aiConfidence: 'aiConfidence',
+    rankingFactors: 'rankingFactors',
+    domainSentiment: 'domainSentiment',
+    positionScore: 'positionScore',
+    prominenceScore: 'prominenceScore',
+    contextQualityScore: 'contextQualityScore',
+    mentionTypeScore: 'mentionTypeScore',
+    intelligentScore: 'intelligentScore',
+    competitorNames: 'competitorNames',
+    competitorMentions: 'competitorMentions',
+    competitorCount: 'competitorCount',
+    competitorDomains: 'competitorDomains'
   };
 
   export type AIQueryResultScalarFieldEnum = (typeof AIQueryResultScalarFieldEnum)[keyof typeof AIQueryResultScalarFieldEnum]
@@ -36317,6 +36485,18 @@ export namespace Prisma {
     mentions?: IntNullableFilter<"AIQueryResult"> | number | null
     context?: StringNullableFilter<"AIQueryResult"> | string | null
     comprehensiveness?: FloatNullableFilter<"AIQueryResult"> | number | null
+    aiConfidence?: FloatNullableFilter<"AIQueryResult"> | number | null
+    rankingFactors?: JsonNullableFilter<"AIQueryResult">
+    domainSentiment?: StringNullableFilter<"AIQueryResult"> | string | null
+    positionScore?: FloatNullableFilter<"AIQueryResult"> | number | null
+    prominenceScore?: FloatNullableFilter<"AIQueryResult"> | number | null
+    contextQualityScore?: FloatNullableFilter<"AIQueryResult"> | number | null
+    mentionTypeScore?: FloatNullableFilter<"AIQueryResult"> | number | null
+    intelligentScore?: FloatNullableFilter<"AIQueryResult"> | number | null
+    competitorNames?: JsonNullableFilter<"AIQueryResult">
+    competitorMentions?: JsonNullableFilter<"AIQueryResult">
+    competitorCount?: IntNullableFilter<"AIQueryResult"> | number | null
+    competitorDomains?: JsonNullableFilter<"AIQueryResult">
     phrase?: XOR<GeneratedIntentPhraseRelationFilter, GeneratedIntentPhraseWhereInput>
   }
 
@@ -36344,6 +36524,18 @@ export namespace Prisma {
     mentions?: SortOrderInput | SortOrder
     context?: SortOrderInput | SortOrder
     comprehensiveness?: SortOrderInput | SortOrder
+    aiConfidence?: SortOrderInput | SortOrder
+    rankingFactors?: SortOrderInput | SortOrder
+    domainSentiment?: SortOrderInput | SortOrder
+    positionScore?: SortOrderInput | SortOrder
+    prominenceScore?: SortOrderInput | SortOrder
+    contextQualityScore?: SortOrderInput | SortOrder
+    mentionTypeScore?: SortOrderInput | SortOrder
+    intelligentScore?: SortOrderInput | SortOrder
+    competitorNames?: SortOrderInput | SortOrder
+    competitorMentions?: SortOrderInput | SortOrder
+    competitorCount?: SortOrderInput | SortOrder
+    competitorDomains?: SortOrderInput | SortOrder
     phrase?: GeneratedIntentPhraseOrderByWithRelationInput
   }
 
@@ -36374,6 +36566,18 @@ export namespace Prisma {
     mentions?: IntNullableFilter<"AIQueryResult"> | number | null
     context?: StringNullableFilter<"AIQueryResult"> | string | null
     comprehensiveness?: FloatNullableFilter<"AIQueryResult"> | number | null
+    aiConfidence?: FloatNullableFilter<"AIQueryResult"> | number | null
+    rankingFactors?: JsonNullableFilter<"AIQueryResult">
+    domainSentiment?: StringNullableFilter<"AIQueryResult"> | string | null
+    positionScore?: FloatNullableFilter<"AIQueryResult"> | number | null
+    prominenceScore?: FloatNullableFilter<"AIQueryResult"> | number | null
+    contextQualityScore?: FloatNullableFilter<"AIQueryResult"> | number | null
+    mentionTypeScore?: FloatNullableFilter<"AIQueryResult"> | number | null
+    intelligentScore?: FloatNullableFilter<"AIQueryResult"> | number | null
+    competitorNames?: JsonNullableFilter<"AIQueryResult">
+    competitorMentions?: JsonNullableFilter<"AIQueryResult">
+    competitorCount?: IntNullableFilter<"AIQueryResult"> | number | null
+    competitorDomains?: JsonNullableFilter<"AIQueryResult">
     phrase?: XOR<GeneratedIntentPhraseRelationFilter, GeneratedIntentPhraseWhereInput>
   }, "id">
 
@@ -36401,6 +36605,18 @@ export namespace Prisma {
     mentions?: SortOrderInput | SortOrder
     context?: SortOrderInput | SortOrder
     comprehensiveness?: SortOrderInput | SortOrder
+    aiConfidence?: SortOrderInput | SortOrder
+    rankingFactors?: SortOrderInput | SortOrder
+    domainSentiment?: SortOrderInput | SortOrder
+    positionScore?: SortOrderInput | SortOrder
+    prominenceScore?: SortOrderInput | SortOrder
+    contextQualityScore?: SortOrderInput | SortOrder
+    mentionTypeScore?: SortOrderInput | SortOrder
+    intelligentScore?: SortOrderInput | SortOrder
+    competitorNames?: SortOrderInput | SortOrder
+    competitorMentions?: SortOrderInput | SortOrder
+    competitorCount?: SortOrderInput | SortOrder
+    competitorDomains?: SortOrderInput | SortOrder
     _count?: AIQueryResultCountOrderByAggregateInput
     _avg?: AIQueryResultAvgOrderByAggregateInput
     _max?: AIQueryResultMaxOrderByAggregateInput
@@ -36435,6 +36651,18 @@ export namespace Prisma {
     mentions?: IntNullableWithAggregatesFilter<"AIQueryResult"> | number | null
     context?: StringNullableWithAggregatesFilter<"AIQueryResult"> | string | null
     comprehensiveness?: FloatNullableWithAggregatesFilter<"AIQueryResult"> | number | null
+    aiConfidence?: FloatNullableWithAggregatesFilter<"AIQueryResult"> | number | null
+    rankingFactors?: JsonNullableWithAggregatesFilter<"AIQueryResult">
+    domainSentiment?: StringNullableWithAggregatesFilter<"AIQueryResult"> | string | null
+    positionScore?: FloatNullableWithAggregatesFilter<"AIQueryResult"> | number | null
+    prominenceScore?: FloatNullableWithAggregatesFilter<"AIQueryResult"> | number | null
+    contextQualityScore?: FloatNullableWithAggregatesFilter<"AIQueryResult"> | number | null
+    mentionTypeScore?: FloatNullableWithAggregatesFilter<"AIQueryResult"> | number | null
+    intelligentScore?: FloatNullableWithAggregatesFilter<"AIQueryResult"> | number | null
+    competitorNames?: JsonNullableWithAggregatesFilter<"AIQueryResult">
+    competitorMentions?: JsonNullableWithAggregatesFilter<"AIQueryResult">
+    competitorCount?: IntNullableWithAggregatesFilter<"AIQueryResult"> | number | null
+    competitorDomains?: JsonNullableWithAggregatesFilter<"AIQueryResult">
   }
 
   export type AnalysisReportWhereInput = {
@@ -38759,6 +38987,18 @@ export namespace Prisma {
     mentions?: number | null
     context?: string | null
     comprehensiveness?: number | null
+    aiConfidence?: number | null
+    rankingFactors?: NullableJsonNullValueInput | InputJsonValue
+    domainSentiment?: string | null
+    positionScore?: number | null
+    prominenceScore?: number | null
+    contextQualityScore?: number | null
+    mentionTypeScore?: number | null
+    intelligentScore?: number | null
+    competitorNames?: NullableJsonNullValueInput | InputJsonValue
+    competitorMentions?: NullableJsonNullValueInput | InputJsonValue
+    competitorCount?: number | null
+    competitorDomains?: NullableJsonNullValueInput | InputJsonValue
     phrase: GeneratedIntentPhraseCreateNestedOneWithoutAiQueryResultsInput
   }
 
@@ -38786,6 +39026,18 @@ export namespace Prisma {
     mentions?: number | null
     context?: string | null
     comprehensiveness?: number | null
+    aiConfidence?: number | null
+    rankingFactors?: NullableJsonNullValueInput | InputJsonValue
+    domainSentiment?: string | null
+    positionScore?: number | null
+    prominenceScore?: number | null
+    contextQualityScore?: number | null
+    mentionTypeScore?: number | null
+    intelligentScore?: number | null
+    competitorNames?: NullableJsonNullValueInput | InputJsonValue
+    competitorMentions?: NullableJsonNullValueInput | InputJsonValue
+    competitorCount?: number | null
+    competitorDomains?: NullableJsonNullValueInput | InputJsonValue
   }
 
   export type AIQueryResultUpdateInput = {
@@ -38810,6 +39062,18 @@ export namespace Prisma {
     mentions?: NullableIntFieldUpdateOperationsInput | number | null
     context?: NullableStringFieldUpdateOperationsInput | string | null
     comprehensiveness?: NullableFloatFieldUpdateOperationsInput | number | null
+    aiConfidence?: NullableFloatFieldUpdateOperationsInput | number | null
+    rankingFactors?: NullableJsonNullValueInput | InputJsonValue
+    domainSentiment?: NullableStringFieldUpdateOperationsInput | string | null
+    positionScore?: NullableFloatFieldUpdateOperationsInput | number | null
+    prominenceScore?: NullableFloatFieldUpdateOperationsInput | number | null
+    contextQualityScore?: NullableFloatFieldUpdateOperationsInput | number | null
+    mentionTypeScore?: NullableFloatFieldUpdateOperationsInput | number | null
+    intelligentScore?: NullableFloatFieldUpdateOperationsInput | number | null
+    competitorNames?: NullableJsonNullValueInput | InputJsonValue
+    competitorMentions?: NullableJsonNullValueInput | InputJsonValue
+    competitorCount?: NullableIntFieldUpdateOperationsInput | number | null
+    competitorDomains?: NullableJsonNullValueInput | InputJsonValue
     phrase?: GeneratedIntentPhraseUpdateOneRequiredWithoutAiQueryResultsNestedInput
   }
 
@@ -38837,6 +39101,18 @@ export namespace Prisma {
     mentions?: NullableIntFieldUpdateOperationsInput | number | null
     context?: NullableStringFieldUpdateOperationsInput | string | null
     comprehensiveness?: NullableFloatFieldUpdateOperationsInput | number | null
+    aiConfidence?: NullableFloatFieldUpdateOperationsInput | number | null
+    rankingFactors?: NullableJsonNullValueInput | InputJsonValue
+    domainSentiment?: NullableStringFieldUpdateOperationsInput | string | null
+    positionScore?: NullableFloatFieldUpdateOperationsInput | number | null
+    prominenceScore?: NullableFloatFieldUpdateOperationsInput | number | null
+    contextQualityScore?: NullableFloatFieldUpdateOperationsInput | number | null
+    mentionTypeScore?: NullableFloatFieldUpdateOperationsInput | number | null
+    intelligentScore?: NullableFloatFieldUpdateOperationsInput | number | null
+    competitorNames?: NullableJsonNullValueInput | InputJsonValue
+    competitorMentions?: NullableJsonNullValueInput | InputJsonValue
+    competitorCount?: NullableIntFieldUpdateOperationsInput | number | null
+    competitorDomains?: NullableJsonNullValueInput | InputJsonValue
   }
 
   export type AIQueryResultCreateManyInput = {
@@ -38863,6 +39139,18 @@ export namespace Prisma {
     mentions?: number | null
     context?: string | null
     comprehensiveness?: number | null
+    aiConfidence?: number | null
+    rankingFactors?: NullableJsonNullValueInput | InputJsonValue
+    domainSentiment?: string | null
+    positionScore?: number | null
+    prominenceScore?: number | null
+    contextQualityScore?: number | null
+    mentionTypeScore?: number | null
+    intelligentScore?: number | null
+    competitorNames?: NullableJsonNullValueInput | InputJsonValue
+    competitorMentions?: NullableJsonNullValueInput | InputJsonValue
+    competitorCount?: number | null
+    competitorDomains?: NullableJsonNullValueInput | InputJsonValue
   }
 
   export type AIQueryResultUpdateManyMutationInput = {
@@ -38887,6 +39175,18 @@ export namespace Prisma {
     mentions?: NullableIntFieldUpdateOperationsInput | number | null
     context?: NullableStringFieldUpdateOperationsInput | string | null
     comprehensiveness?: NullableFloatFieldUpdateOperationsInput | number | null
+    aiConfidence?: NullableFloatFieldUpdateOperationsInput | number | null
+    rankingFactors?: NullableJsonNullValueInput | InputJsonValue
+    domainSentiment?: NullableStringFieldUpdateOperationsInput | string | null
+    positionScore?: NullableFloatFieldUpdateOperationsInput | number | null
+    prominenceScore?: NullableFloatFieldUpdateOperationsInput | number | null
+    contextQualityScore?: NullableFloatFieldUpdateOperationsInput | number | null
+    mentionTypeScore?: NullableFloatFieldUpdateOperationsInput | number | null
+    intelligentScore?: NullableFloatFieldUpdateOperationsInput | number | null
+    competitorNames?: NullableJsonNullValueInput | InputJsonValue
+    competitorMentions?: NullableJsonNullValueInput | InputJsonValue
+    competitorCount?: NullableIntFieldUpdateOperationsInput | number | null
+    competitorDomains?: NullableJsonNullValueInput | InputJsonValue
   }
 
   export type AIQueryResultUncheckedUpdateManyInput = {
@@ -38913,6 +39213,18 @@ export namespace Prisma {
     mentions?: NullableIntFieldUpdateOperationsInput | number | null
     context?: NullableStringFieldUpdateOperationsInput | string | null
     comprehensiveness?: NullableFloatFieldUpdateOperationsInput | number | null
+    aiConfidence?: NullableFloatFieldUpdateOperationsInput | number | null
+    rankingFactors?: NullableJsonNullValueInput | InputJsonValue
+    domainSentiment?: NullableStringFieldUpdateOperationsInput | string | null
+    positionScore?: NullableFloatFieldUpdateOperationsInput | number | null
+    prominenceScore?: NullableFloatFieldUpdateOperationsInput | number | null
+    contextQualityScore?: NullableFloatFieldUpdateOperationsInput | number | null
+    mentionTypeScore?: NullableFloatFieldUpdateOperationsInput | number | null
+    intelligentScore?: NullableFloatFieldUpdateOperationsInput | number | null
+    competitorNames?: NullableJsonNullValueInput | InputJsonValue
+    competitorMentions?: NullableJsonNullValueInput | InputJsonValue
+    competitorCount?: NullableIntFieldUpdateOperationsInput | number | null
+    competitorDomains?: NullableJsonNullValueInput | InputJsonValue
   }
 
   export type AnalysisReportCreateInput = {
@@ -41535,6 +41847,18 @@ export namespace Prisma {
     mentions?: SortOrder
     context?: SortOrder
     comprehensiveness?: SortOrder
+    aiConfidence?: SortOrder
+    rankingFactors?: SortOrder
+    domainSentiment?: SortOrder
+    positionScore?: SortOrder
+    prominenceScore?: SortOrder
+    contextQualityScore?: SortOrder
+    mentionTypeScore?: SortOrder
+    intelligentScore?: SortOrder
+    competitorNames?: SortOrder
+    competitorMentions?: SortOrder
+    competitorCount?: SortOrder
+    competitorDomains?: SortOrder
   }
 
   export type AIQueryResultAvgOrderByAggregateInput = {
@@ -41552,6 +41876,13 @@ export namespace Prisma {
     domainRank?: SortOrder
     mentions?: SortOrder
     comprehensiveness?: SortOrder
+    aiConfidence?: SortOrder
+    positionScore?: SortOrder
+    prominenceScore?: SortOrder
+    contextQualityScore?: SortOrder
+    mentionTypeScore?: SortOrder
+    intelligentScore?: SortOrder
+    competitorCount?: SortOrder
   }
 
   export type AIQueryResultMaxOrderByAggregateInput = {
@@ -41575,6 +41906,14 @@ export namespace Prisma {
     mentions?: SortOrder
     context?: SortOrder
     comprehensiveness?: SortOrder
+    aiConfidence?: SortOrder
+    domainSentiment?: SortOrder
+    positionScore?: SortOrder
+    prominenceScore?: SortOrder
+    contextQualityScore?: SortOrder
+    mentionTypeScore?: SortOrder
+    intelligentScore?: SortOrder
+    competitorCount?: SortOrder
   }
 
   export type AIQueryResultMinOrderByAggregateInput = {
@@ -41598,6 +41937,14 @@ export namespace Prisma {
     mentions?: SortOrder
     context?: SortOrder
     comprehensiveness?: SortOrder
+    aiConfidence?: SortOrder
+    domainSentiment?: SortOrder
+    positionScore?: SortOrder
+    prominenceScore?: SortOrder
+    contextQualityScore?: SortOrder
+    mentionTypeScore?: SortOrder
+    intelligentScore?: SortOrder
+    competitorCount?: SortOrder
   }
 
   export type AIQueryResultSumOrderByAggregateInput = {
@@ -41615,6 +41962,13 @@ export namespace Prisma {
     domainRank?: SortOrder
     mentions?: SortOrder
     comprehensiveness?: SortOrder
+    aiConfidence?: SortOrder
+    positionScore?: SortOrder
+    prominenceScore?: SortOrder
+    contextQualityScore?: SortOrder
+    mentionTypeScore?: SortOrder
+    intelligentScore?: SortOrder
+    competitorCount?: SortOrder
   }
 
   export type FloatNullableWithAggregatesFilter<$PrismaModel = never> = {
@@ -51077,6 +51431,18 @@ export namespace Prisma {
     mentions?: number | null
     context?: string | null
     comprehensiveness?: number | null
+    aiConfidence?: number | null
+    rankingFactors?: NullableJsonNullValueInput | InputJsonValue
+    domainSentiment?: string | null
+    positionScore?: number | null
+    prominenceScore?: number | null
+    contextQualityScore?: number | null
+    mentionTypeScore?: number | null
+    intelligentScore?: number | null
+    competitorNames?: NullableJsonNullValueInput | InputJsonValue
+    competitorMentions?: NullableJsonNullValueInput | InputJsonValue
+    competitorCount?: number | null
+    competitorDomains?: NullableJsonNullValueInput | InputJsonValue
   }
 
   export type AIQueryResultUncheckedCreateWithoutPhraseInput = {
@@ -51102,6 +51468,18 @@ export namespace Prisma {
     mentions?: number | null
     context?: string | null
     comprehensiveness?: number | null
+    aiConfidence?: number | null
+    rankingFactors?: NullableJsonNullValueInput | InputJsonValue
+    domainSentiment?: string | null
+    positionScore?: number | null
+    prominenceScore?: number | null
+    contextQualityScore?: number | null
+    mentionTypeScore?: number | null
+    intelligentScore?: number | null
+    competitorNames?: NullableJsonNullValueInput | InputJsonValue
+    competitorMentions?: NullableJsonNullValueInput | InputJsonValue
+    competitorCount?: number | null
+    competitorDomains?: NullableJsonNullValueInput | InputJsonValue
   }
 
   export type AIQueryResultCreateOrConnectWithoutPhraseInput = {
@@ -51304,6 +51682,18 @@ export namespace Prisma {
     mentions?: IntNullableFilter<"AIQueryResult"> | number | null
     context?: StringNullableFilter<"AIQueryResult"> | string | null
     comprehensiveness?: FloatNullableFilter<"AIQueryResult"> | number | null
+    aiConfidence?: FloatNullableFilter<"AIQueryResult"> | number | null
+    rankingFactors?: JsonNullableFilter<"AIQueryResult">
+    domainSentiment?: StringNullableFilter<"AIQueryResult"> | string | null
+    positionScore?: FloatNullableFilter<"AIQueryResult"> | number | null
+    prominenceScore?: FloatNullableFilter<"AIQueryResult"> | number | null
+    contextQualityScore?: FloatNullableFilter<"AIQueryResult"> | number | null
+    mentionTypeScore?: FloatNullableFilter<"AIQueryResult"> | number | null
+    intelligentScore?: FloatNullableFilter<"AIQueryResult"> | number | null
+    competitorNames?: JsonNullableFilter<"AIQueryResult">
+    competitorMentions?: JsonNullableFilter<"AIQueryResult">
+    competitorCount?: IntNullableFilter<"AIQueryResult"> | number | null
+    competitorDomains?: JsonNullableFilter<"AIQueryResult">
   }
 
   export type DomainUpsertWithoutGeneratedIntentPhrasesInput = {
@@ -53221,6 +53611,18 @@ export namespace Prisma {
     mentions?: number | null
     context?: string | null
     comprehensiveness?: number | null
+    aiConfidence?: number | null
+    rankingFactors?: NullableJsonNullValueInput | InputJsonValue
+    domainSentiment?: string | null
+    positionScore?: number | null
+    prominenceScore?: number | null
+    contextQualityScore?: number | null
+    mentionTypeScore?: number | null
+    intelligentScore?: number | null
+    competitorNames?: NullableJsonNullValueInput | InputJsonValue
+    competitorMentions?: NullableJsonNullValueInput | InputJsonValue
+    competitorCount?: number | null
+    competitorDomains?: NullableJsonNullValueInput | InputJsonValue
   }
 
   export type RelevanceScoreResultCreateManyPhraseInput = {
@@ -53255,6 +53657,18 @@ export namespace Prisma {
     mentions?: NullableIntFieldUpdateOperationsInput | number | null
     context?: NullableStringFieldUpdateOperationsInput | string | null
     comprehensiveness?: NullableFloatFieldUpdateOperationsInput | number | null
+    aiConfidence?: NullableFloatFieldUpdateOperationsInput | number | null
+    rankingFactors?: NullableJsonNullValueInput | InputJsonValue
+    domainSentiment?: NullableStringFieldUpdateOperationsInput | string | null
+    positionScore?: NullableFloatFieldUpdateOperationsInput | number | null
+    prominenceScore?: NullableFloatFieldUpdateOperationsInput | number | null
+    contextQualityScore?: NullableFloatFieldUpdateOperationsInput | number | null
+    mentionTypeScore?: NullableFloatFieldUpdateOperationsInput | number | null
+    intelligentScore?: NullableFloatFieldUpdateOperationsInput | number | null
+    competitorNames?: NullableJsonNullValueInput | InputJsonValue
+    competitorMentions?: NullableJsonNullValueInput | InputJsonValue
+    competitorCount?: NullableIntFieldUpdateOperationsInput | number | null
+    competitorDomains?: NullableJsonNullValueInput | InputJsonValue
   }
 
   export type AIQueryResultUncheckedUpdateWithoutPhraseInput = {
@@ -53280,6 +53694,18 @@ export namespace Prisma {
     mentions?: NullableIntFieldUpdateOperationsInput | number | null
     context?: NullableStringFieldUpdateOperationsInput | string | null
     comprehensiveness?: NullableFloatFieldUpdateOperationsInput | number | null
+    aiConfidence?: NullableFloatFieldUpdateOperationsInput | number | null
+    rankingFactors?: NullableJsonNullValueInput | InputJsonValue
+    domainSentiment?: NullableStringFieldUpdateOperationsInput | string | null
+    positionScore?: NullableFloatFieldUpdateOperationsInput | number | null
+    prominenceScore?: NullableFloatFieldUpdateOperationsInput | number | null
+    contextQualityScore?: NullableFloatFieldUpdateOperationsInput | number | null
+    mentionTypeScore?: NullableFloatFieldUpdateOperationsInput | number | null
+    intelligentScore?: NullableFloatFieldUpdateOperationsInput | number | null
+    competitorNames?: NullableJsonNullValueInput | InputJsonValue
+    competitorMentions?: NullableJsonNullValueInput | InputJsonValue
+    competitorCount?: NullableIntFieldUpdateOperationsInput | number | null
+    competitorDomains?: NullableJsonNullValueInput | InputJsonValue
   }
 
   export type AIQueryResultUncheckedUpdateManyWithoutPhraseInput = {
@@ -53305,6 +53731,18 @@ export namespace Prisma {
     mentions?: NullableIntFieldUpdateOperationsInput | number | null
     context?: NullableStringFieldUpdateOperationsInput | string | null
     comprehensiveness?: NullableFloatFieldUpdateOperationsInput | number | null
+    aiConfidence?: NullableFloatFieldUpdateOperationsInput | number | null
+    rankingFactors?: NullableJsonNullValueInput | InputJsonValue
+    domainSentiment?: NullableStringFieldUpdateOperationsInput | string | null
+    positionScore?: NullableFloatFieldUpdateOperationsInput | number | null
+    prominenceScore?: NullableFloatFieldUpdateOperationsInput | number | null
+    contextQualityScore?: NullableFloatFieldUpdateOperationsInput | number | null
+    mentionTypeScore?: NullableFloatFieldUpdateOperationsInput | number | null
+    intelligentScore?: NullableFloatFieldUpdateOperationsInput | number | null
+    competitorNames?: NullableJsonNullValueInput | InputJsonValue
+    competitorMentions?: NullableJsonNullValueInput | InputJsonValue
+    competitorCount?: NullableIntFieldUpdateOperationsInput | number | null
+    competitorDomains?: NullableJsonNullValueInput | InputJsonValue
   }
 
   export type RelevanceScoreResultUpdateWithoutPhraseInput = {

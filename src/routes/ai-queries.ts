@@ -383,9 +383,10 @@ async function calculateComprehensiveStats(results: any[], domainId: number) {
       stats.avgSentiment = Math.round(((stats.sentiment / stats.total) / 5) * 100);
       stats.avgOverall = Math.round(((stats.overall / stats.total) / 5) * 100);
       stats.avgComprehensiveness = Math.round(((stats.comprehensiveness / stats.total) / 5) * 100);
-      stats.avgConfidence = Math.round((stats.confidence / stats.total));
+
       stats.avgLatency = Math.round((stats.latency / stats.total) * 100) / 100;
       stats.avgCost = Math.round((stats.cost / stats.total) * 100) / 100;
+      stats.avgConfidence = modelStats[model].avgConfidence || 0;
     }
   });
   
@@ -402,8 +403,6 @@ async function calculateComprehensiveStats(results: any[], domainId: number) {
       avgOverall: modelStats[model].avgOverall || 0,
       avgComprehensiveness: modelStats[model].avgComprehensiveness || 0,
       avgConfidence: modelStats[model].avgConfidence || 0,
-      avgLatency: modelStats[model].avgLatency || 0,
-      avgCost: modelStats[model].avgCost || 0,
       totalQueries: modelStats[model].total || 0
     })),
     overall: {
@@ -900,7 +899,7 @@ function asyncHandler(fn: any) {
 // POST /api/ai-queries/analyze - Analyze a single phrase with AI
 router.post('/analyze', authenticateToken, asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
   try {
-    const { phrase, domainId, keyword } = req.body;
+    const { phrase, domainId, keyword, forceReanalysis = false } = req.body;
 
     if (!phrase || !domainId) {
       return res.status(400).json({ error: 'Phrase and domainId are required' });
@@ -954,9 +953,63 @@ router.post('/analyze', authenticateToken, asyncHandler(async (req: Authenticate
       });
     }
 
-    // Analyze with AI
+    // Check for existing analysis (caching for reanalysis)
+    if (!forceReanalysis) {
+      const existingResult = await prisma.aIQueryResult.findFirst({
+        where: {
+          phraseId: phraseRecord.id,
+          model: 'GPT-4o'
+        },
+        orderBy: {
+          createdAt: 'desc'
+        }
+      });
+
+      if (existingResult) {
+        console.log(`Using cached analysis for phrase "${phrase}"`);
+        return res.json({
+          success: true,
+          result: {
+            id: existingResult.id,
+            model: existingResult.model,
+            response: existingResult.response,
+            latency: existingResult.latency,
+            cost: existingResult.cost,
+            scores: {
+              presence: existingResult.presence,
+              relevance: existingResult.relevance,
+              accuracy: existingResult.accuracy,
+              sentiment: existingResult.sentiment,
+              overall: existingResult.overall,
+              domainRank: existingResult.domainRank,
+              foundDomains: existingResult.foundDomains,
+              sources: existingResult.sources,
+              competitorUrls: existingResult.competitorUrls,
+              competitorMatchScore: existingResult.competitorMatchScore,
+              comprehensiveness: existingResult.comprehensiveness,
+              context: existingResult.context,
+              mentions: existingResult.mentions,
+              highlightContext: existingResult.highlightContext,
+              detectionMethod: existingResult.detectionMethod,
+              domainSentiment: existingResult.domainSentiment,
+              aiConfidence: existingResult.aiConfidence,
+              rankingFactors: existingResult.rankingFactors,
+              competitors: {
+                names: existingResult.competitorNames,
+                mentions: existingResult.competitorMentions,
+                totalMentions: existingResult.competitorCount
+              }
+            },
+            cached: true
+          }
+        });
+      }
+    }
+
+    // Analyze with AI using enhanced intelligent scoring
     const aiQuery = await aiQueryService.query(phrase, 'GPT-4o', domain.url, domain.location || undefined);
     const scores = await aiQueryService.scoreResponse(phrase, aiQuery.response, 'GPT-4o', domain.url, domain.location || undefined);
+    
     const result = {
       model: 'GPT-4o',
       response: aiQuery.response,
@@ -965,7 +1018,7 @@ router.post('/analyze', authenticateToken, asyncHandler(async (req: Authenticate
       scores
     };
 
-    // Save the result
+    // Save the result with enhanced intelligent scoring data
     const aiResult = await prisma.aIQueryResult.create({
       data: {
         phraseId: phraseRecord.id,
@@ -978,7 +1031,6 @@ router.post('/analyze', authenticateToken, asyncHandler(async (req: Authenticate
         accuracy: result.scores.accuracy,
         sentiment: result.scores.sentiment,
         overall: result.scores.overall,
-        confidence: result.scores.confidence,
         domainRank: result.scores.domainRank,
         foundDomains: result.scores.foundDomains,
         sources: result.scores.sources,
@@ -988,17 +1040,55 @@ router.post('/analyze', authenticateToken, asyncHandler(async (req: Authenticate
         context: result.scores.context,
         mentions: result.scores.mentions,
         highlightContext: result.scores.highlightContext,
-        detectionMethod: result.scores.detectionMethod
+        detectionMethod: result.scores.detectionMethod,
+        // Enhanced intelligent scoring fields
+        domainSentiment: result.scores.domainSentiment,
+        aiConfidence: result.scores.aiConfidence,
+        rankingFactors: result.scores.rankingFactors,
+        positionScore: result.scores.rankingFactors?.position,
+        prominenceScore: result.scores.rankingFactors?.prominence,
+        contextQualityScore: result.scores.rankingFactors?.contextQuality,
+        mentionTypeScore: result.scores.rankingFactors?.mentionType,
+        intelligentScore: result.scores.overall * 20, // Convert to 0-100 scale
+        // Enhanced competitor detection fields
+        competitorNames: result.scores.competitors?.names,
+        competitorMentions: result.scores.competitors?.mentions,
+        competitorCount: result.scores.competitors?.totalMentions,
+        competitorDomains: result.scores.competitors?.mentions?.map(m => m.domain)
       }
     });
 
-    console.log(`Analysis completed for phrase "${phrase}"`);
+    console.log(`Analysis completed for phrase "${phrase}" with intelligent scoring`);
     res.json({
       success: true,
       result: {
-        ...aiResult,
-        phrase: phrase,
-        keyword: keyword
+        id: aiResult.id,
+        model: result.model,
+        response: result.response,
+        latency: result.latency,
+        cost: result.cost,
+        scores: {
+          presence: result.scores.presence,
+          relevance: result.scores.relevance,
+          accuracy: result.scores.accuracy,
+          sentiment: result.scores.sentiment,
+          overall: result.scores.overall,
+          domainRank: result.scores.domainRank,
+          foundDomains: result.scores.foundDomains,
+          sources: result.scores.sources,
+          competitorUrls: result.scores.competitorUrls,
+          competitorMatchScore: result.scores.competitorMatchScore,
+          comprehensiveness: result.scores.comprehensiveness,
+          context: result.scores.context,
+          mentions: result.scores.mentions,
+          highlightContext: result.scores.highlightContext,
+          detectionMethod: result.scores.detectionMethod,
+          domainSentiment: result.scores.domainSentiment,
+          aiConfidence: result.scores.aiConfidence,
+          rankingFactors: result.scores.rankingFactors,
+          competitors: result.scores.competitors
+        },
+        cached: false
       }
     });
   } catch (error) {
@@ -1096,7 +1186,7 @@ router.post('/batch-analyze', authenticateToken, asyncHandler(async (req: Authen
             accuracy: result.scores.accuracy,
             sentiment: result.scores.sentiment,
             overall: result.scores.overall,
-            confidence: result.scores.confidence,
+
             domainRank: result.scores.domainRank,
             foundDomains: result.scores.foundDomains,
             sources: result.scores.sources,
@@ -1903,5 +1993,176 @@ router.post('/:domainId', async (req, res) => {
         }
     }
 });
+
+// GET /api/ai-queries/competitors/:domainId - Get competitor analysis for reports
+router.get('/competitors/:domainId', authenticateToken, asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
+  try {
+    const { domainId } = req.params;
+
+    if (!domainId) {
+      return res.status(400).json({ error: 'DomainId is required' });
+    }
+
+    // Check domain ownership
+    const domain = await prisma.domain.findUnique({
+      where: { id: parseInt(domainId) },
+      select: { url: true, userId: true }
+    });
+
+    if (!domain) {
+      return res.status(404).json({ error: 'Domain not found' });
+    }
+
+    if (domain.userId !== req.user.userId) {
+      return res.status(403).json({ error: 'Access denied' });
+    }
+
+    // Get all AI query results for this domain with competitor data
+    const results = await prisma.aIQueryResult.findMany({
+      where: {
+        phrase: {
+          domainId: parseInt(domainId)
+        }
+      },
+      include: {
+        phrase: {
+          select: {
+            phrase: true,
+            keyword: {
+              select: {
+                term: true
+              }
+            }
+          }
+        }
+      },
+      orderBy: {
+        createdAt: 'desc'
+      }
+    });
+
+    // Aggregate competitor data
+    const competitorAnalysis = {
+      totalMentions: 0,
+      uniqueCompetitors: new Set<string>(),
+      competitorFrequency: new Map<string, number>(),
+      competitorSentiments: new Map<string, { positive: number; neutral: number; negative: number }>(),
+      competitorContexts: new Map<string, string[]>(),
+      topCompetitors: [] as Array<{
+        name: string;
+        domain: string;
+        mentions: number;
+        sentiment: { positive: number; neutral: number; negative: number };
+        contexts: string[];
+        averagePosition: number;
+      }>,
+      mentionsByPhrase: [] as Array<{
+        phrase: string;
+        keyword: string;
+        competitors: Array<{
+          name: string;
+          domain: string;
+          position: number;
+          context: string;
+          sentiment: 'positive' | 'neutral' | 'negative';
+          mentionType: 'url' | 'text' | 'brand';
+        }>;
+      }>
+    };
+
+    // Process each result
+    results.forEach(result => {
+      if (result.competitorMentions && Array.isArray(result.competitorMentions)) {
+        const mentions = result.competitorMentions as any[];
+        
+        mentions.forEach(mention => {
+          const { name, domain, position, context, sentiment, mentionType } = mention;
+          
+          // Update total mentions
+          competitorAnalysis.totalMentions++;
+          
+          // Update unique competitors
+          competitorAnalysis.uniqueCompetitors.add(name);
+          
+          // Update frequency
+          const currentFreq = competitorAnalysis.competitorFrequency.get(name) || 0;
+          competitorAnalysis.competitorFrequency.set(name, currentFreq + 1);
+          
+          // Update sentiments
+          if (!competitorAnalysis.competitorSentiments.has(name)) {
+            competitorAnalysis.competitorSentiments.set(name, { positive: 0, neutral: 0, negative: 0 });
+          }
+          const sentiments = competitorAnalysis.competitorSentiments.get(name)!;
+          sentiments[sentiment]++;
+          
+          // Update contexts
+          if (!competitorAnalysis.competitorContexts.has(name)) {
+            competitorAnalysis.competitorContexts.set(name, []);
+          }
+          competitorAnalysis.competitorContexts.get(name)!.push(context);
+        });
+
+        // Add to mentions by phrase
+        if (mentions.length > 0) {
+          competitorAnalysis.mentionsByPhrase.push({
+            phrase: result.phrase.phrase,
+            keyword: result.phrase.keyword.term,
+            competitors: mentions
+          });
+        }
+      }
+    });
+
+    // Calculate top competitors
+    const competitorEntries = Array.from(competitorAnalysis.competitorFrequency.entries());
+    competitorEntries.sort((a, b) => b[1] - a[1]); // Sort by frequency
+
+    competitorAnalysis.topCompetitors = competitorEntries.slice(0, 10).map(([name, mentions]) => {
+      const sentiments = competitorAnalysis.competitorSentiments.get(name) || { positive: 0, neutral: 0, negative: 0 };
+      const contexts = competitorAnalysis.competitorContexts.get(name) || [];
+      
+      // Calculate average position from mentions
+      let totalPosition = 0;
+      let positionCount = 0;
+      competitorAnalysis.mentionsByPhrase.forEach(phraseData => {
+        phraseData.competitors.forEach(comp => {
+          if (comp.name === name) {
+            totalPosition += comp.position;
+            positionCount++;
+          }
+        });
+      });
+      const averagePosition = positionCount > 0 ? totalPosition / positionCount : 0;
+
+      return {
+        name,
+        domain: name, // You might want to extract actual domain from mentions
+        mentions,
+        sentiment: sentiments,
+        contexts: contexts.slice(0, 5), // Limit to 5 contexts
+        averagePosition: Math.round(averagePosition)
+      };
+    });
+
+    res.json({
+      success: true,
+      analysis: {
+        totalMentions: competitorAnalysis.totalMentions,
+        uniqueCompetitors: Array.from(competitorAnalysis.uniqueCompetitors),
+        topCompetitors: competitorAnalysis.topCompetitors,
+        mentionsByPhrase: competitorAnalysis.mentionsByPhrase,
+        summary: {
+          totalPhrases: results.length,
+          phrasesWithCompetitors: competitorAnalysis.mentionsByPhrase.length,
+          mostFrequentCompetitor: competitorAnalysis.topCompetitors[0]?.name || null,
+          averageMentionsPerPhrase: results.length > 0 ? competitorAnalysis.totalMentions / results.length : 0
+        }
+      }
+    });
+  } catch (error) {
+    console.error('Error getting competitor analysis:', error);
+    res.status(500).json({ error: 'Failed to get competitor analysis' });
+  }
+}));
 
 export default router; 

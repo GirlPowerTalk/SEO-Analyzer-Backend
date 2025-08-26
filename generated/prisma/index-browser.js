@@ -204,7 +204,19 @@ exports.Prisma.AIQueryResultScalarFieldEnum = {
   detectionMethod: 'detectionMethod',
   mentions: 'mentions',
   context: 'context',
-  comprehensiveness: 'comprehensiveness'
+  comprehensiveness: 'comprehensiveness',
+  aiConfidence: 'aiConfidence',
+  rankingFactors: 'rankingFactors',
+  domainSentiment: 'domainSentiment',
+  positionScore: 'positionScore',
+  prominenceScore: 'prominenceScore',
+  contextQualityScore: 'contextQualityScore',
+  mentionTypeScore: 'mentionTypeScore',
+  intelligentScore: 'intelligentScore',
+  competitorNames: 'competitorNames',
+  competitorMentions: 'competitorMentions',
+  competitorCount: 'competitorCount',
+  competitorDomains: 'competitorDomains'
 };
 
 exports.Prisma.AnalysisReportScalarFieldEnum = {

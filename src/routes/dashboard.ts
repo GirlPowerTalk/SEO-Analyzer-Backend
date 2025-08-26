@@ -181,8 +181,7 @@ function calculateBasicMetrics(domain: any) {
   const avgSentiment = aiQueryResults.reduce((sum: number, result: any) => sum + result.sentiment, 0) / totalQueries;
   const avgOverall = aiQueryResults.reduce((sum: number, result: any) => sum + result.overall, 0) / totalQueries;
   
-  // Enhanced domain detection metrics
-  const avgConfidence = aiQueryResults.reduce((sum: number, result: any) => sum + (result.confidence || 0), 0) / totalQueries;
+
   const detectionMethods = aiQueryResults
     .filter((result: any) => result.detectionMethod)
     .map((result: any) => result.detectionMethod);
@@ -198,7 +197,7 @@ function calculateBasicMetrics(domain: any) {
       100,
       Math.max(
         0,
-        (mentionRate * 0.25) + (avgRelevance * 10) + (avgSentiment * 5) + (avgConfidence * 0.1)
+        (mentionRate * 0.25) + (avgRelevance * 10) + (avgSentiment * 5)
       )
     )
   );
@@ -371,7 +370,7 @@ function calculateBasicMetrics(domain: any) {
     avgAccuracy: Math.round(avgAccuracy * 10) / 10,
     avgSentiment: Math.round(avgSentiment * 10) / 10,
     avgOverall: Math.round(avgOverall * 10) / 10,
-    avgConfidence: Math.round(avgConfidence * 10) / 10,
+
     detectionMethod: mostCommonDetectionMethod,
     totalQueries,
     keywordCount: domain.keywords?.length || 0,

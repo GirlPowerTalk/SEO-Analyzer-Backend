@@ -135,6 +135,20 @@ model AIQueryResult {
   mentions             Int?
   context              String?
   comprehensiveness    Float?
+  // Enhanced intelligent scoring fields
+  aiConfidence         Float?                // AI-powered confidence score
+  rankingFactors       Json?                 // Detailed ranking factors (position, prominence, contextQuality, mentionType)
+  domainSentiment      String?               // Domain-specific sentiment (positive/neutral/negative)
+  positionScore        Float?                // Position-based score (0-100)
+  prominenceScore      Float?                // Prominence-based score (0-100)
+  contextQualityScore  Float?                // Context quality score (0-100)
+  mentionTypeScore     Float?                // Mention type score (0-100)
+  intelligentScore     Float?                // Final intelligent domain score (0-100)
+  // Enhanced competitor detection fields
+  competitorNames      Json?                 // Array of competitor brand names
+  competitorMentions   Json?                 // Detailed competitor mentions with context and sentiment
+  competitorCount      Int?                  // Total number of competitor mentions
+  competitorDomains    Json?                 // Array of competitor domains
   phrase               GeneratedIntentPhrase @relation(fields: [phraseId], references: [id])
 }
 
