@@ -1017,9 +1017,14 @@ export async function generateKeywordsForDomain(domain: string, context: string,
     }
 
     // Streamlined, Ahrefs-focused prompt
-    const prompt = `Generate 35 SEO keywords with Ahrefs-quality metrics for: ${domain}
+    const prompt = `Generate 35 SEO keywords with Ahrefs-quality metrics for the following business. These keywords will be used to build phrases that test domain presence in AI responses.
 
 Business: ${context}${locationContext}${locationDomainContext}
+
+Critical constraints:
+- Do NOT include the domain/brand name "${domain}", any brand variants, company names, or URLs in any keyword
+- Exclude all navigational/brand keywords
+- Focus on generic terms users would search for (services, problems, solutions, comparisons)
 
 Requirements:
 - Mix of 1-6 word phrases
@@ -1027,11 +1032,10 @@ Requirements:
 - Proper intent classification
 - Accurate difficulty + CPC correlation
 
-Intent Distribution:
-- Informational (25%): how to, what is, guide, tips
-- Commercial (35%): best, review, compare, top
+Intent Distribution (no navigational intent):
+- Informational (30%): how to, what is, guide, tips
+- Commercial (40%): best, review, compare, top
 - Transactional (30%): buy, price, near me, hire
-- Navigational (10%): brand, company names
 
 Volume Ranges:
 - 10-500: Long-tail, specific
@@ -1057,7 +1061,7 @@ Focus on:
 ✓ Industry-specific terminology
 ✓ Customer pain points
 ✓ Service variations
-✓ Competitor comparisons
+✓ Competitor comparisons (generic, not brand-specific)
 ✓ Location modifiers (if provided)
 ✓ Problem-solution matches
 ✓ Buyer journey stages

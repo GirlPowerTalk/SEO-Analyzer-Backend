@@ -31,8 +31,19 @@ function detectDomainPresence(response: string, targetDomain: string): {
       context: string;
       sentiment: 'positive' | 'neutral' | 'negative';
       mentionType: 'url' | 'text' | 'brand';
+      competitorRank?: number;
     }>;
     totalMentions: number;
+    ranking?: Array<{
+      name: string;
+      domain: string;
+      rank: number;
+      score: number;
+      frequency: number;
+      earliestPosition: number;
+      bestMentionType: 'url' | 'text' | 'brand';
+      sentiment: 'positive' | 'neutral' | 'negative';
+    }>;
   };
 } {
   const cleanTarget = targetDomain.toLowerCase().replace(/^https?:\/\//, '').replace(/^www\./, '');
@@ -186,6 +197,42 @@ function detectDomainPresence(response: string, targetDomain: string): {
     
     // Calculate intelligent domain score
     score = calculateIntelligentDomainScore(presence, rankingFactors, sentiment, detectionMethod, response.length, aiConfidence);
+
+    // Infer rank from earliest mention position when URL rank is not available
+    if (rank === 0) {
+      // Determine earliest target position (%) from text/url/brand positions
+      const targetPositions: number[] = [];
+      if (urlPositions.length) targetPositions.push(...urlPositions);
+      if (textPositions.length) targetPositions.push(...textPositions);
+      if (brandPositions.length) targetPositions.push(...brandPositions);
+      const earliestTargetPos = targetPositions.length ? Math.min(...targetPositions) : 9999;
+
+      // Build domain -> earliest position map including competitors
+      const domainToPos = new Map<string, number>();
+      if (earliestTargetPos !== 9999) {
+        domainToPos.set(cleanTarget, earliestTargetPos);
+      }
+      // Include competitor mentions (use earliest mention position)
+      if (competitors && Array.isArray(competitors.mentions)) {
+        competitors.mentions.forEach(m => {
+          const d = (m.domain || m.name || '').toLowerCase();
+          if (!d) return;
+          const existing = domainToPos.get(d);
+          if (existing === undefined || m.position < existing) {
+            domainToPos.set(d, m.position);
+          }
+        });
+      }
+
+      // If we collected at least one position, compute rank by sorting ascending
+      if (domainToPos.size > 0 && domainToPos.has(cleanTarget)) {
+        const ordered = Array.from(domainToPos.entries()).sort((a, b) => a[1] - b[1]);
+        const idx = ordered.findIndex(([d]) => d === cleanTarget);
+        if (idx >= 0) {
+          rank = idx + 1;
+        }
+      }
+    }
   }
   
   return { 
@@ -1059,6 +1106,25 @@ async function scoreResponseWithAI(phrase: string, response: string, model: stri
   highlightContext: string;
   detectionMethod: string;
   domainSentiment: 'positive' | 'neutral' | 'negative';
+  aiConfidence: number;
+  rankingFactors: {
+    position: number;
+    prominence: number;
+    contextQuality: number;
+    mentionType: number;
+  };
+  competitors: {
+    names: string[];
+    mentions: Array<{
+      name: string;
+      domain: string;
+      position: number;
+      context: string;
+      sentiment: 'positive' | 'neutral' | 'negative';
+      mentionType: 'url' | 'text' | 'brand';
+    }>;
+    totalMentions: number;
+  };
 }> {
   const domainContext = domain ? `\nTarget Domain: ${domain}` : '';
   const locationContext = location ? `\nLocation: ${location}` : '';
@@ -1080,13 +1146,21 @@ Evaluate the response on these criteria:
 4. Sentiment: Rate the overall sentiment tone of the response towards the target domain or topic on a 1-5 scale where 1=very negative, 3=neutral, 5=very positive. Consider polarity and intensity, avoid keyword-only judgments.
 5. Overall Quality: Overall assessment of the response (1-5 scale)
 
+Also, identify competitors explicitly present in the response in order of appearance.
+STRICT RULES FOR COMPETITORS:
+- Include only real company/brand names or canonical domains (e.g., "aws", "github", "microsoft", "aws.amazon.com", "github.com").
+- Exclude generic words (e.g., "your", "some", "other", "larger", pronouns, verbs, common nouns).
+- Exclude categories, features, or generic concepts (e.g., "language", "code", "integration").
+- Exclude duplicates and near-duplicates; keep canonical brand/domain.
+
 Return ONLY this JSON:
 {
   "presence": 0 or 1,
   "relevance": 1-5,
   "accuracy": 1-5, 
   "sentiment": 1-5,
-  "overall": 1-5
+  "overall": 1-5,
+  "competitors": ["competitor1", "competitor2"]
 }`;
   
   try {
@@ -1115,6 +1189,64 @@ Return ONLY this JSON:
     
     // Enhanced response quality analysis
     const qualityAnalysis = analyzeResponseQuality(response, phrase);
+
+    // Build competitors strictly from AI-declared list (no extraction)
+    let competitorsFromAI: {
+      names: string[];
+      mentions: Array<{ name: string; domain: string; position: number; context: string; sentiment: 'positive' | 'neutral' | 'negative'; mentionType: 'url' | 'text' | 'brand'; competitorRank?: number }>;
+      totalMentions: number;
+      ranking: Array<{ name: string; domain: string; rank: number; score: number; frequency: number; earliestPosition: number; bestMentionType: 'url' | 'text' | 'brand'; sentiment: 'positive' | 'neutral' | 'negative' }>;
+    } = { names: [], mentions: [], totalMentions: 0, ranking: [] };
+
+    try {
+      const aiDeclaredRaw = Array.isArray((scores as any).competitors) ? ((scores as any).competitors as string[]) : [];
+      if (aiDeclaredRaw.length > 0) {
+        // Accuracy filter: remove generic tokens and keep brand/domain-like values only
+        const blacklist = new Set([
+          'your','some','other','larger','smaller','best','top','the','a','an','this','that','these','those','vs','versus','and','or','code','language','integration','platform','tools','tool','service','services','ai','ml','cloud','team','teams','remote','developer','developers'
+        ]);
+        const isBrandOrDomain = (s: string) => {
+          const v = s.trim().toLowerCase();
+          if (!v || v.length < 3) return false;
+          if (blacklist.has(v)) return false;
+          // domain-like pattern or alphanumeric brand
+          const domainLike = /^[a-z0-9.-]+\.[a-z]{2,}$/i.test(v);
+          const brandLike = /^[a-z0-9][a-z0-9-]{1,30}$/i.test(v) && !/\s/.test(v) && /[a-z]/i.test(v);
+          return domainLike || brandLike;
+        };
+        const deduped: string[] = [];
+        const seen = new Set<string>();
+        aiDeclaredRaw.forEach(item => {
+          const val = String(item || '').trim();
+          const lower = val.toLowerCase();
+          if (!isBrandOrDomain(lower)) return;
+          if (seen.has(lower)) return;
+          seen.add(lower);
+          deduped.push(val);
+        });
+        const names = deduped;
+        const mentions = names.map((n, idx) => ({
+          name: n,
+          domain: n,
+          position: (idx + 1) * 10,
+          context: 'ai_declared',
+          sentiment: 'neutral' as const,
+          mentionType: /\./.test(n) ? 'url' as const : 'brand' as const,
+          competitorRank: idx + 1
+        }));
+        const ranking = names.map((n, idx) => ({
+          name: n,
+          domain: n,
+          rank: idx + 1,
+          score: 100 - idx,
+          frequency: 1,
+          earliestPosition: (idx + 1) * 10,
+          bestMentionType: /\./.test(n) ? 'url' as const : 'brand' as const,
+          sentiment: 'neutral' as const
+        }));
+        competitorsFromAI = { names, mentions, totalMentions: mentions.length, ranking };
+      }
+    } catch {}
     
     // Use AI scores if available, otherwise use fallback analysis
     const aiPresence = typeof scores.presence === 'number' ? scores.presence : domainPresence.presence;
@@ -1175,7 +1307,7 @@ Return ONLY this JSON:
       domainSentiment: domainPresence.sentiment as 'positive' | 'neutral' | 'negative',
       aiConfidence: domainPresence.aiConfidence,
       rankingFactors: domainPresence.rankingFactors,
-      competitors: domainPresence.competitors
+      competitors: competitorsFromAI
     };
   } catch (error) {
     // Robust fallback scoring
@@ -1185,7 +1317,7 @@ Return ONLY this JSON:
       presence: 0, rank: 0, context: 'not_found', mentions: 0,
       highlightContext: '', domainVariations: [], detectionMethod: 'none', sentiment: 'neutral', score: 0,
       aiConfidence: 0, rankingFactors: { position: 0, prominence: 0, contextQuality: 0, mentionType: 0 },
-      competitors: { names: [], mentions: [], totalMentions: 0 }
+      competitors: { names: [], mentions: [], totalMentions: 0, ranking: [] }
     };
     
     const qualityAnalysis = analyzeResponseQuality(response, phrase);
@@ -1255,8 +1387,19 @@ function detectCompetitors(response: string, targetDomain: string, allDomains: s
     context: string;
     sentiment: 'positive' | 'neutral' | 'negative';
     mentionType: 'url' | 'text' | 'brand';
+    competitorRank?: number;
   }>;
   totalMentions: number;
+  ranking?: Array<{
+    name: string;
+    domain: string;
+    rank: number;
+    score: number;
+    frequency: number;
+    earliestPosition: number;
+    bestMentionType: 'url' | 'text' | 'brand';
+    sentiment: 'positive' | 'neutral' | 'negative';
+  }>;
 } {
   const responseLower = response.toLowerCase();
   const targetDomainLower = targetDomain.toLowerCase();
@@ -1290,6 +1433,7 @@ function detectCompetitors(response: string, targetDomain: string, allDomains: s
     context: string;
     sentiment: 'positive' | 'neutral' | 'negative';
     mentionType: 'url' | 'text' | 'brand';
+    competitorRank?: number;
   }> = [];
   
   // 1. URL mentions
@@ -1364,13 +1508,84 @@ function detectCompetitors(response: string, targetDomain: string, allDomains: s
     )
   ).sort((a, b) => a.position - b.position);
   
-  // Extract unique competitor names
-  const competitorNames = [...new Set(uniqueMentions.map(m => m.name))];
+  // Aggregate per-competitor metrics for ranking
+  type MentionType = 'url' | 'text' | 'brand';
+  const mentionTypeWeight: Record<MentionType, number> = { url: 1.0, text: 0.8, brand: 0.6 };
+  const sentimentWeight: Record<'positive' | 'neutral' | 'negative', number> = { positive: 1.0, neutral: 0.8, negative: 0.6 };
+  
+  const competitorAggregate = new Map<string, {
+    name: string;
+    domain: string;
+    frequency: number;
+    earliestPosition: number;
+    bestMentionType: MentionType;
+    sentimentTallies: Record<'positive' | 'neutral' | 'negative', number>;
+  }>();
+  
+  uniqueMentions.forEach(m => {
+    const key = (m.domain || m.name).toLowerCase();
+    const existing = competitorAggregate.get(key);
+    if (!existing) {
+      competitorAggregate.set(key, {
+        name: m.name,
+        domain: m.domain || m.name,
+        frequency: 1,
+        earliestPosition: m.position,
+        bestMentionType: m.mentionType,
+        sentimentTallies: { positive: m.sentiment === 'positive' ? 1 : 0, neutral: m.sentiment === 'neutral' ? 1 : 0, negative: m.sentiment === 'negative' ? 1 : 0 }
+      });
+    } else {
+      existing.frequency += 1;
+      existing.earliestPosition = Math.min(existing.earliestPosition, m.position);
+      // track best mention type by weight
+      const currentBest = mentionTypeWeight[existing.bestMentionType];
+      const candidate = mentionTypeWeight[m.mentionType];
+      if (candidate > currentBest) existing.bestMentionType = m.mentionType;
+      existing.sentimentTallies[m.sentiment] += 1;
+    }
+  });
+  
+  // Compute composite score and ranking
+  const aggregates = Array.from(competitorAggregate.values());
+  const maxFreq = Math.max(1, ...aggregates.map(a => a.frequency));
+  const ranking = aggregates
+    .map(a => {
+      const freqNorm = a.frequency / maxFreq; // 0..1
+      const positionScore = a.earliestPosition <= 10 ? 1 : a.earliestPosition <= 25 ? 0.9 : a.earliestPosition <= 50 ? 0.75 : a.earliestPosition <= 75 ? 0.5 : 0.25;
+      const mentionTypeScore = mentionTypeWeight[a.bestMentionType];
+      const sentimentTop = (a.sentimentTallies.positive >= a.sentimentTallies.neutral && a.sentimentTallies.positive >= a.sentimentTallies.negative) ? 'positive'
+        : (a.sentimentTallies.neutral >= a.sentimentTallies.negative ? 'neutral' : 'negative');
+      const sentimentScore = sentimentWeight[sentimentTop];
+      // Composite score (tunable weights)
+      const score = (freqNorm * 0.4) + (positionScore * 0.3) + (mentionTypeScore * 0.2) + (sentimentScore * 0.1);
+      return {
+        name: a.name,
+        domain: a.domain,
+        score: Math.round(score * 100),
+        frequency: a.frequency,
+        earliestPosition: a.earliestPosition,
+        bestMentionType: a.bestMentionType,
+        sentiment: sentimentTop as 'positive' | 'neutral' | 'negative'
+      };
+    })
+    .sort((a, b) => b.score - a.score)
+    .map((r, idx) => ({ ...r, rank: idx + 1 }));
+  
+  // Annotate mentions with competitor rank for convenience
+  const rankMap = new Map<string, number>(ranking.map(r => [r.domain.toLowerCase(), r.rank]));
+  const mentionsWithRank = uniqueMentions.map(m => ({
+    ...m,
+    competitorRank: rankMap.get((m.domain || m.name).toLowerCase())
+  }));
+  
+  // Extract unique competitor names ordered by rank
+  const competitorNames = ranking.map(r => r.name);
   
   return {
     names: competitorNames,
-    mentions: uniqueMentions,
-    totalMentions: uniqueMentions.length
+    mentions: mentionsWithRank,
+    totalMentions: mentionsWithRank.length,
+    ranking
   };
 }
 

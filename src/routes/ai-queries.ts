@@ -661,7 +661,12 @@ async function processQueryBatch(
                 context: (existingResult as any).context || undefined,
                 mentions: (existingResult as any).mentions || undefined,
                 highlightContext: (existingResult as any).highlightContext || undefined,
-                detectionMethod: (existingResult as any).detectionMethod || undefined
+                detectionMethod: (existingResult as any).detectionMethod || undefined,
+                competitors: {
+                  names: (existingResult as any).competitorNames || [],
+                  mentions: (existingResult as any).competitorMentions || [],
+                  totalMentions: typeof (existingResult as any).competitorCount === 'number' ? (existingResult as any).competitorCount : ((existingResult as any).competitorMentions ? (existingResult as any).competitorMentions.length : 0)
+                }
               },
               aiQueryResultId: existingResult.id,
               phraseId: phraseRecord.id
@@ -725,7 +730,12 @@ async function processQueryBatch(
                 context: (existingResult as any).context || undefined,
                 mentions: (existingResult as any).mentions || undefined,
                 highlightContext: (existingResult as any).highlightContext || undefined,
-                detectionMethod: (existingResult as any).detectionMethod || undefined
+                detectionMethod: (existingResult as any).detectionMethod || undefined,
+                competitors: {
+                  names: (existingResult as any).competitorNames || [],
+                  mentions: (existingResult as any).competitorMentions || [],
+                  totalMentions: typeof (existingResult as any).competitorCount === 'number' ? (existingResult as any).competitorCount : ((existingResult as any).competitorMentions ? (existingResult as any).competitorMentions.length : 0)
+                }
               },
               aiQueryResultId: existingResult.id,
               phraseId: phraseRecord.id
@@ -776,6 +786,11 @@ async function processQueryBatch(
             mentions: number;
             highlightContext: string;
             detectionMethod: string;
+            competitors?: {
+              names: string[];
+              mentions: any[];
+              totalMentions: number;
+            };
           };
 
           // Enforce new policy strictly: overall already reflects presence/rank; no post-adjustment
@@ -808,7 +823,12 @@ async function processQueryBatch(
                 context: scores.context,
                 mentions: scores.mentions,
                 highlightContext: scores.highlightContext,
-                detectionMethod: scores.detectionMethod
+                detectionMethod: scores.detectionMethod,
+                // Persist competitor fields for reports and cached loads
+                competitorNames: scores.competitors?.names,
+                competitorMentions: scores.competitors?.mentions,
+                competitorCount: scores.competitors?.totalMentions,
+                competitorDomains: scores.competitors?.mentions?.map((m: any) => m.domain)
               }
             });
           }
@@ -1173,7 +1193,7 @@ router.post('/batch-analyze', authenticateToken, asyncHandler(async (req: Authen
           scores
         };
 
-        // Save the result
+        // Save the result (with enhanced competitor fields)
         const aiResult = await prisma.aIQueryResult.create({
           data: {
             phraseId: phraseRecord.id,
@@ -1196,7 +1216,21 @@ router.post('/batch-analyze', authenticateToken, asyncHandler(async (req: Authen
             context: result.scores.context,
             mentions: result.scores.mentions,
             highlightContext: result.scores.highlightContext,
-            detectionMethod: result.scores.detectionMethod
+            detectionMethod: result.scores.detectionMethod,
+            // Enhanced intelligent scoring fields
+            domainSentiment: result.scores.domainSentiment,
+            aiConfidence: result.scores.aiConfidence,
+            rankingFactors: result.scores.rankingFactors,
+            positionScore: result.scores.rankingFactors?.position,
+            prominenceScore: result.scores.rankingFactors?.prominence,
+            contextQualityScore: result.scores.rankingFactors?.contextQuality,
+            mentionTypeScore: result.scores.rankingFactors?.mentionType,
+            intelligentScore: result.scores.overall * 20,
+            // Enhanced competitor detection fields
+            competitorNames: result.scores.competitors?.names,
+            competitorMentions: result.scores.competitors?.mentions,
+            competitorCount: result.scores.competitors?.totalMentions,
+            competitorDomains: result.scores.competitors?.mentions?.map(m => m.domain)
           }
         });
 
@@ -1620,7 +1654,12 @@ router.get('/results/:domainId', authenticateToken, asyncHandler(async (req: Aut
           context: finalContext,
           mentions: finalMentions,
           highlightContext: finalHighlightContext,
-          detectionMethod: finalDetectionMethod
+          detectionMethod: finalDetectionMethod,
+          competitors: {
+            names: (result as any).competitorNames || [],
+            mentions: (result as any).competitorMentions || [],
+            totalMentions: typeof (result as any).competitorCount === 'number' ? (result as any).competitorCount : ((result as any).competitorMentions ? (result as any).competitorMentions.length : 0)
+          }
         },
         progress: 100
       };
@@ -2093,7 +2132,9 @@ router.get('/competitors/:domainId', authenticateToken, asyncHandler(async (req:
             competitorAnalysis.competitorSentiments.set(name, { positive: 0, neutral: 0, negative: 0 });
           }
           const sentiments = competitorAnalysis.competitorSentiments.get(name)!;
-          sentiments[sentiment]++;
+          if (sentiment === 'positive') sentiments.positive++;
+          else if (sentiment === 'negative') sentiments.negative++;
+          else sentiments.neutral++;
           
           // Update contexts
           if (!competitorAnalysis.competitorContexts.has(name)) {
@@ -2105,8 +2146,8 @@ router.get('/competitors/:domainId', authenticateToken, asyncHandler(async (req:
         // Add to mentions by phrase
         if (mentions.length > 0) {
           competitorAnalysis.mentionsByPhrase.push({
-            phrase: result.phrase.phrase,
-            keyword: result.phrase.keyword.term,
+            phrase: result.phrase?.phrase || '',
+            keyword: result.phrase?.keyword?.term || 'Unknown',
             competitors: mentions
           });
         }
