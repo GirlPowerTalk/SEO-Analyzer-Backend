@@ -585,6 +585,8 @@ REQUIREMENTS:
 - Proper grammar and punctuation
 - Real user language patterns
 - Prioritize adapting real Reddit questions and language
+- Do NOT include any brand, company, or domain names (including ${domain.url} or variants)
+- These phrases will be used to test domain visibility in AI responses. So make sure they are useful for testing domain presence in AI responses.
 
 JSON FORMAT:
 {
@@ -952,6 +954,8 @@ Comparison Language: ${userLanguagePatterns.comparisonLanguage?.join(', ') || 'N
 ## PHRASE GENERATION REQUIREMENTS
 
 **CRITICAL RULE:** Generate COMPLETE PHRASES that sound like REAL USER QUESTIONS and problems, not marketing copy.
+- Do NOT include any brand or domain names (including ${domain.url} or brand variants)
+- These phrases will be used to test domain visibility in AI responses; make them brand-neutral and useful for discovery and comparison
 
 **Method:**
 1. Take the real user questions and adapt them to our keyword
@@ -970,6 +974,7 @@ Adapted for "SEO services": "How do I find reliable SEO services that actually d
 ✓ Natural conversational flow
 ✓ Any length is acceptable; prioritize clarity and authenticity
 ✓ Clear intent signals
+✓ Excludes brand and domain names entirely
 
 **CRITICAL OUTPUT FORMAT:**
 You MUST return a JSON array with exactly 5 complete phrase objects. Each object MUST have a "phrase" field containing a complete sentence.
@@ -990,8 +995,7 @@ Return this exact JSON structure:
   ]
 }
 
-**IMPORTANT:** Each "phrase" field must be a complete, natural sentence that someone would actually search for. Do NOT return individual words or incomplete phrases.
-`;
+**IMPORTANT:** Each "phrase" field must be a complete, natural sentence that someone would actually search for. Do NOT return individual words or incomplete phrases.`;
 
 // 4. QUALITY VALIDATION FOR NATURAL PHRASES
 const validatePhraseNaturalness = (phrase: string) => {
@@ -2824,6 +2828,8 @@ REQUIREMENTS:
 ✓ Sound like actual search queries
 ✓ Any length is acceptable; prioritize clarity and authenticity
 ✓ Mix of intents: 40% Informational, 30% Navigational, 20% Transactional, 10% Commercial
+✓ Do NOT include any brand names, company names, or domains (including ${domain.url})
+✓ These phrases will be used to test domain visibility in AI responses. Optimize for brand-neutral discovery, comparison, and solution intents
 
 JSON FORMAT:
 {
