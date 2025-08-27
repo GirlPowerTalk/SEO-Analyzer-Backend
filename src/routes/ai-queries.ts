@@ -377,12 +377,12 @@ async function calculateComprehensiveStats(results: any[], domainId: number) {
     if (stats.total > 0) {
       // avgPresence in percent (0-100)
       stats.avgPresence = Math.round((stats.presence / stats.total) * 100);
-      // Convert 1-5 scales to percentages as well for UI friendliness
-      stats.avgRelevance = Math.round(((stats.relevance / stats.total) / 5) * 100);
-      stats.avgAccuracy = Math.round(((stats.accuracy / stats.total) / 5) * 100);
-      stats.avgSentiment = Math.round(((stats.sentiment / stats.total) / 5) * 100);
-      stats.avgOverall = Math.round(((stats.overall / stats.total) / 5) * 100);
-      stats.avgComprehensiveness = Math.round(((stats.comprehensiveness / stats.total) / 5) * 100);
+      // Convert 1-5 scales to percentages (0-100) for UI friendliness
+      stats.avgRelevance = Math.round((stats.relevance / stats.total) * 20); // 1-5 scale to 0-100
+      stats.avgAccuracy = Math.round((stats.accuracy / stats.total) * 20); // 1-5 scale to 0-100
+      stats.avgSentiment = Math.round((stats.sentiment / stats.total) * 20); // 1-5 scale to 0-100
+      stats.avgOverall = Math.round((stats.overall / stats.total) * 20); // 1-5 scale to 0-100
+      stats.avgComprehensiveness = Math.round((stats.comprehensiveness / stats.total) * 20); // 1-5 scale to 0-100
 
       stats.avgLatency = Math.round((stats.latency / stats.total) * 100) / 100;
       stats.avgCost = Math.round((stats.cost / stats.total) * 100) / 100;
@@ -408,10 +408,10 @@ async function calculateComprehensiveStats(results: any[], domainId: number) {
     overall: {
       presenceRate: total ? Math.round((presence / total) * 100) : 0,
       // 1-5 scales converted to 0-100 for UI
-      avgRelevance: total ? Math.round(((relevance / total) / 5) * 100) : 0,
-      avgAccuracy: total ? Math.round(((accuracy / total) / 5) * 100) : 0,
-      avgSentiment: total ? Math.round(((sentiment / total) / 5) * 100) : 0,
-      avgOverall: total ? Math.round(((overall / total) / 5) * 100) : 0
+      avgRelevance: total ? Math.round((relevance / total) * 20) : 0,
+      avgAccuracy: total ? Math.round((accuracy / total) * 20) : 0,
+      avgSentiment: total ? Math.round((sentiment / total) * 20) : 0,
+      avgOverall: total ? Math.round((overall / total) * 20) : 0
     },
     totalResults: total,
     competitors: Array.from(competitors.entries()).map(([domain, data]) => ({
@@ -520,17 +520,17 @@ function calculateStats(results: any[]) {
     models: Object.keys(modelStats).map(model => ({
       model,
       presenceRate: modelStats[model].total ? Math.round((modelStats[model].presence / modelStats[model].total) * 100) : 0,
-      avgRelevance: modelStats[model].total ? Math.round((((modelStats[model].relevance / modelStats[model].total) / 5) * 100)) : 0,
-      avgAccuracy: modelStats[model].total ? Math.round((((modelStats[model].accuracy / modelStats[model].total) / 5) * 100)) : 0,
-      avgSentiment: modelStats[model].total ? Math.round((((modelStats[model].sentiment / modelStats[model].total) / 5) * 100)) : 0,
-      avgOverall: modelStats[model].total ? Math.round((((modelStats[model].overall / modelStats[model].total) / 5) * 100)) : 0
+      avgRelevance: modelStats[model].total ? Math.round((modelStats[model].relevance / modelStats[model].total) * 20) : 0,
+      avgAccuracy: modelStats[model].total ? Math.round((modelStats[model].accuracy / modelStats[model].total) * 20) : 0,
+      avgSentiment: modelStats[model].total ? Math.round((modelStats[model].sentiment / modelStats[model].total) * 20) : 0,
+              avgOverall: modelStats[model].total ? Math.round((modelStats[model].overall / modelStats[model].total) * 20) : 0
     })),
     overall: {
       presenceRate: total ? Math.round((presence / total) * 100) : 0,
-      avgRelevance: total ? Math.round((((relevance / total) / 5) * 100)) : 0,
-      avgAccuracy: total ? Math.round((((accuracy / total) / 5) * 100)) : 0,
-      avgSentiment: total ? Math.round((((sentiment / total) / 5) * 100)) : 0,
-      avgOverall: total ? Math.round((((overall / total) / 5) * 100)) : 0
+      avgRelevance: total ? Math.round((relevance / total) * 20) : 0,
+      avgAccuracy: total ? Math.round((accuracy / total) * 20) : 0,
+      avgSentiment: total ? Math.round((sentiment / total) * 20) : 0,
+      avgOverall: total ? Math.round((overall / total) * 20) : 0
     },
     totalResults: total
   };
@@ -1801,10 +1801,10 @@ router.get('/stats/:domainId', authenticateToken, asyncHandler(async (req: Authe
 
     // Calculate averages for each keyword (convert to 0-100)
     Object.values(keywordStats).forEach((stat: any) => {
-      stat.avgRelevance = stat.totalQueries > 0 ? Math.round(((stat.avgRelevance / stat.totalQueries) / 5) * 100) : 0;
-      stat.avgAccuracy = stat.totalQueries > 0 ? Math.round(((stat.avgAccuracy / stat.totalQueries) / 5) * 100) : 0;
-      stat.avgSentiment = stat.totalQueries > 0 ? Math.round(((stat.avgSentiment / stat.totalQueries) / 5) * 100) : 0;
-      stat.avgOverall = stat.totalQueries > 0 ? Math.round(((stat.avgOverall / stat.totalQueries) / 5) * 100) : 0;
+      stat.avgRelevance = stat.totalQueries > 0 ? Math.round((stat.avgRelevance / stat.totalQueries) * 20) : 0;
+      stat.avgAccuracy = stat.totalQueries > 0 ? Math.round((stat.avgAccuracy / stat.totalQueries) * 20) : 0;
+      stat.avgSentiment = stat.totalQueries > 0 ? Math.round((stat.avgSentiment / stat.totalQueries) * 20) : 0;
+      stat.avgOverall = stat.totalQueries > 0 ? Math.round((stat.avgOverall / stat.totalQueries) * 20) : 0;
       stat.mentionRate = stat.totalQueries > 0 ? Math.round((stat.mentions / stat.totalQueries) * 100) : 0;
     });
 
@@ -1812,10 +1812,10 @@ router.get('/stats/:domainId', authenticateToken, asyncHandler(async (req: Authe
       totalQueries,
       mentions,
       mentionRate: Math.round(mentionRate),
-      avgRelevance: Math.round((avgRelevance / 5) * 100),
-      avgAccuracy: Math.round((avgAccuracy / 5) * 100),
-      avgSentiment: Math.round((avgSentiment / 5) * 100),
-      avgOverall: Math.round((avgOverall / 5) * 100),
+      avgRelevance: Math.round(avgRelevance * 20),
+      avgAccuracy: Math.round(avgAccuracy * 20),
+      avgSentiment: Math.round(avgSentiment * 20),
+      avgOverall: Math.round(avgOverall * 20),
       keywordStats: Object.values(keywordStats)
     };
 

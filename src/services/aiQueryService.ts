@@ -114,39 +114,48 @@ function detectDomainPresence(response: string, targetDomain: string): {
     textPositions.push(position);
   });
   
-  // Method 3: Enhanced brand name mentions with fuzzy matching
+  // Method 3: Enhanced brand name mentions with strict validation
   const brandName = extractBrandName(cleanTarget);
   let brandMentions = 0;
   let brandPositions: number[] = [];
-  if (brandName) {
-    // Exact brand name match with position tracking
-    const exactBrandRegex = new RegExp(`\\b${brandName.toLowerCase()}\\b`, 'gi');
-    let match;
-    while ((match = exactBrandRegex.exec(responseLower)) !== null) {
-      brandMentions++;
-      const position = Math.round((match.index / response.length) * 100);
-      brandPositions.push(position);
-    }
+  if (brandName && brandName.length > 3) { // Only meaningful brand names
+    // Check if brand name is actually a meaningful mention (not just a common word)
+    const isMeaningfulBrand = isBrandNameMeaningful(brandName, response, cleanTarget);
     
-    // Fuzzy brand name matching (for typos, variations)
-    const brandVariations = generateBrandVariations(brandName);
-    brandVariations.forEach(variation => {
-      const fuzzyRegex = new RegExp(`\\b${variation.toLowerCase()}\\b`, 'gi');
-      while ((match = fuzzyRegex.exec(responseLower)) !== null) {
+    if (isMeaningfulBrand) {
+      // Exact brand name match with position tracking
+      const exactBrandRegex = new RegExp(`\\b${brandName.toLowerCase()}\\b`, 'gi');
+      let match;
+      while ((match = exactBrandRegex.exec(responseLower)) !== null) {
         brandMentions++;
         const position = Math.round((match.index / response.length) * 100);
         brandPositions.push(position);
       }
-    });
+      
+      // Fuzzy brand name matching (for typos, variations) - only if exact match found
+      if (brandMentions > 0) {
+        const brandVariations = generateBrandVariations(brandName);
+        brandVariations.forEach(variation => {
+          const fuzzyRegex = new RegExp(`\\b${variation.toLowerCase()}\\b`, 'gi');
+          while ((match = fuzzyRegex.exec(responseLower)) !== null) {
+            brandMentions++;
+            const position = Math.round((match.index / response.length) * 100);
+            brandPositions.push(position);
+          }
+        });
+      }
+    }
   }
   
-  // Method 4: Check for partial domain matches (subdomains, paths)
-  const partialMatches = findPartialDomainMatches(response, cleanTarget);
+  // Method 4: Check for partial domain matches (subdomains, paths) - STRICT validation
+  const partialMatches = findPartialDomainMatchesStrict(response, cleanTarget);
   
-  // Combine all mentions
-  mentions = urlMentions + textMentions + brandMentions + partialMatches;
+  // Combine all mentions - only count if there are meaningful matches
+  const meaningfulMentions = urlMentions + textMentions + brandMentions + partialMatches;
+  mentions = meaningfulMentions;
   
-  if (mentions > 0) {
+  // Only set presence = 1 if there are actual meaningful domain mentions
+  if (meaningfulMentions > 0) {
     presence = 1; // Domain is present
     
     // Intelligent detection method determination
@@ -305,6 +314,73 @@ function extractBrandName(domain: string): string | null {
     }
   }
   return null;
+}
+
+// Validate if brand name mention is meaningful (not just a common word)
+function isBrandNameMeaningful(brandName: string, response: string, targetDomain: string): boolean {
+  const responseLower = response.toLowerCase();
+  const brandLower = brandName.toLowerCase();
+  
+  // Common words that shouldn't be considered as brand mentions
+  const commonWords = [
+    'the', 'and', 'or', 'but', 'in', 'on', 'at', 'to', 'for', 'of', 'with', 'by',
+    'is', 'are', 'was', 'were', 'be', 'been', 'being', 'have', 'has', 'had',
+    'do', 'does', 'did', 'will', 'would', 'could', 'should', 'may', 'might',
+    'can', 'this', 'that', 'these', 'those', 'a', 'an', 'as', 'from', 'up',
+    'about', 'into', 'through', 'during', 'before', 'after', 'above', 'below',
+    'reputation', 'management', 'service', 'services', 'company', 'business',
+    'marketing', 'digital', 'online', 'web', 'internet', 'technology', 'software',
+    'platform', 'solution', 'tool', 'tools', 'system', 'systems', 'agency',
+    'consulting', 'consultant', 'expert', 'experts', 'professional', 'professionals'
+  ];
+  
+  // If it's a common word, it's not meaningful
+  if (commonWords.includes(brandLower)) {
+    return false;
+  }
+  
+  // Check if the brand name appears in a meaningful context
+  // Look for patterns that suggest it's actually referring to the domain/brand
+  const meaningfulPatterns = [
+    new RegExp(`\\b${brandLower}\\b.*\\.com`, 'i'),
+    new RegExp(`\\b${brandLower}\\b.*\\.org`, 'i'),
+    new RegExp(`\\b${brandLower}\\b.*\\.net`, 'i'),
+    new RegExp(`\\b${brandLower}\\b.*service`, 'i'),
+    new RegExp(`\\b${brandLower}\\b.*platform`, 'i'),
+    new RegExp(`\\b${brandLower}\\b.*company`, 'i'),
+    new RegExp(`\\b${brandLower}\\b.*agency`, 'i'),
+    new RegExp(`\\b${brandLower}\\b.*tool`, 'i'),
+    new RegExp(`\\b${brandLower}\\b.*solution`, 'i'),
+    new RegExp(`\\b${brandLower}\\b.*recommend`, 'i'),
+    new RegExp(`\\b${brandLower}\\b.*suggest`, 'i'),
+    new RegExp(`\\b${brandLower}\\b.*best`, 'i'),
+    new RegExp(`\\b${brandLower}\\b.*top`, 'i'),
+    new RegExp(`\\b${brandLower}\\b.*leading`, 'i'),
+    new RegExp(`\\b${brandLower}\\b.*excellent`, 'i'),
+    new RegExp(`\\b${brandLower}\\b.*great`, 'i'),
+    new RegExp(`\\b${brandLower}\\b.*preferred`, 'i'),
+    new RegExp(`\\b${brandLower}\\b.*choice`, 'i'),
+    new RegExp(`\\b${brandLower}\\b.*alternative`, 'i'),
+    new RegExp(`\\b${brandLower}\\b.*competitor`, 'i'),
+    new RegExp(`\\b${brandLower}\\b.*similar`, 'i'),
+    new RegExp(`\\b${brandLower}\\b.*different`, 'i'),
+    new RegExp(`\\b${brandLower}\\b.*example`, 'i'),
+    new RegExp(`\\b${brandLower}\\b.*case study`, 'i'),
+    new RegExp(`\\b${brandLower}\\b.*instance`, 'i'),
+    new RegExp(`\\b${brandLower}\\b.*such as`, 'i'),
+    new RegExp(`\\b${brandLower}\\b.*like`, 'i'),
+    new RegExp(`\\b${brandLower}\\b.*including`, 'i')
+  ];
+  
+  // Check if any meaningful pattern matches
+  for (const pattern of meaningfulPatterns) {
+    if (pattern.test(responseLower)) {
+      return true;
+    }
+  }
+  
+  // If no meaningful patterns found, it's likely just a common word
+  return false;
 }
 
 // Find domain mentions in text with context - enhanced to catch more variations
@@ -906,8 +982,8 @@ function generateBrandVariations(brandName: string): string[] {
   return [...new Set(variations)];
 }
 
-// Find partial domain matches (subdomains, paths, etc.)
-function findPartialDomainMatches(text: string, targetDomain: string): number {
+// Find partial domain matches (subdomains, paths, etc.) - STRICT validation
+function findPartialDomainMatchesStrict(text: string, targetDomain: string): number {
   const textLower = text.toLowerCase();
   const domainLower = targetDomain.toLowerCase();
   
@@ -915,16 +991,42 @@ function findPartialDomainMatches(text: string, targetDomain: string): number {
   const domainParts = domainLower.split('.');
   let matches = 0;
   
-  // Check for each domain part
-  for (const part of domainParts) {
-    if (part.length > 2) { // Only meaningful parts
+  // Only check meaningful domain parts (not common words)
+  const meaningfulParts = domainParts.filter(part => {
+    if (part.length <= 2) return false; // Too short to be meaningful
+    
+    // Filter out common words that appear in many domains
+    const commonWords = [
+      'www', 'app', 'api', 'blog', 'docs', 'help', 'support', 'mail', 'web',
+      'reputation', 'management', 'service', 'services', 'company', 'business',
+      'marketing', 'digital', 'online', 'web', 'internet', 'technology', 'software',
+      'platform', 'solution', 'tool', 'tools', 'system', 'systems', 'agency',
+      'consulting', 'consultant', 'expert', 'experts', 'professional', 'professionals'
+    ];
+    
+    return !commonWords.includes(part.toLowerCase());
+  });
+  
+  // Check for meaningful domain parts only
+  for (const part of meaningfulParts) {
+    if (part.length > 3) { // Only meaningful parts
       const partRegex = new RegExp(`\\b${part}\\b`, 'gi');
       const partMatches = (textLower.match(partRegex) || []).length;
-      matches += partMatches;
+      
+      // Only count if it appears in a meaningful context
+      if (partMatches > 0) {
+        // Check if it's in a meaningful context (near domain-related words)
+        const contextRegex = new RegExp(`\\b${part}\\b.*?(service|platform|tool|solution|company|agency|website|domain|online|digital|management)`, 'gi');
+        const contextMatches = (textLower.match(contextRegex) || []).length;
+        
+        if (contextMatches > 0) {
+          matches += contextMatches;
+        }
+      }
     }
   }
   
-  // Check for subdomain patterns
+  // Check for subdomain patterns - only if they're meaningful
   const subdomainPatterns = [
     `\\b[a-z0-9-]+\\.${domainLower.replace(/\./g, '\\.')}\\b`,
     `\\b${domainLower.replace(/\./g, '\\.')}/[^\\s\\n\\)\\]\\}"']*`,
@@ -1140,7 +1242,8 @@ Evaluate the response on these criteria:
    - Domain names (example.com, www.example.com)
    - Brand names (Example)
    - Subdomains (app.example.com, blog.example.com)
-   (0=no, 1=mentioned in any form)
+   IMPORTANT: Only mark as 1 if the target domain is EXPLICITLY mentioned. Do not mark as present if only similar terms or generic words appear.
+   (0=no, 1=explicitly mentioned in any form)
 2. Relevance: How well does the response address the query? (1-5 scale)
 3. Accuracy: Is the information factual and reliable? (1-5 scale)
 4. Sentiment: Rate the overall sentiment tone of the response towards the target domain or topic on a 1-5 scale where 1=very negative, 3=neutral, 5=very positive. Consider polarity and intensity, avoid keyword-only judgments.
@@ -1248,14 +1351,13 @@ Return ONLY this JSON:
       }
     } catch {}
     
-    // Use AI scores if available, otherwise use fallback analysis
-    const aiPresence = typeof scores.presence === 'number' ? scores.presence : domainPresence.presence;
+    // Use AI scores for quality metrics, but prioritize detectDomainPresence for presence detection
     const aiRelevance = typeof scores.relevance === 'number' ? scores.relevance : qualityAnalysis.relevance;
     const aiAccuracy = typeof scores.accuracy === 'number' ? scores.accuracy : qualityAnalysis.accuracy;
     const aiSentiment = typeof scores.sentiment === 'number' ? scores.sentiment : qualityAnalysis.sentiment;
     
-    // Ensure all values are numbers and have fallbacks
-    const safePresence = Number(aiPresence) || Number(domainPresence.presence) || 0;
+    // Always use detectDomainPresence for presence detection (more reliable than AI)
+    const safePresence = Number(domainPresence.presence) || 0;
     const safeRelevance = Number(aiRelevance) || Number(qualityAnalysis.relevance) || 3;
     const safeAccuracy = Number(aiAccuracy) || Number(qualityAnalysis.accuracy) || 3;
     const safeSentiment = Number(aiSentiment) || Number(qualityAnalysis.sentiment) || 3;
@@ -1263,7 +1365,7 @@ Return ONLY this JSON:
     
     // Debug logging to identify NaN sources
     console.log('Scoring debug values:', {
-      aiPresence, domainPresence: domainPresence.presence, safePresence,
+      domainPresence: domainPresence.presence, safePresence,
       aiRelevance, qualityRelevance: qualityAnalysis.relevance, safeRelevance,
       aiAccuracy, qualityAccuracy: qualityAnalysis.accuracy, safeAccuracy,
       aiSentiment, qualitySentiment: qualityAnalysis.sentiment, safeSentiment,
@@ -1282,6 +1384,11 @@ Return ONLY this JSON:
       overall = 0;
     }
     
+    // Additional validation: ensure scores are realistic
+    // If domain is not present, relevance and accuracy should be capped
+    const validatedRelevance = safePresence > 0 ? safeRelevance : Math.min(safeRelevance, 4);
+    const validatedAccuracy = safePresence > 0 ? safeAccuracy : Math.min(safeAccuracy, 4);
+    
     console.log('Overall score calculation (domain-based):', {
       presence: safePresence,
       domainScore: domainPresence.score,
@@ -1290,8 +1397,8 @@ Return ONLY this JSON:
     
     return {
       presence: safePresence,
-      relevance: safeRelevance,
-      accuracy: safeAccuracy,
+      relevance: validatedRelevance,
+      accuracy: validatedAccuracy,
       sentiment: safeSentiment,
       overall, // 0 if not present, 1-5 if present based on domain score
       domainRank: domainPresence.rank || undefined,
@@ -1347,6 +1454,11 @@ Return ONLY this JSON:
       overall = 0;
     }
     
+    // Additional validation: ensure scores are realistic
+    // If domain is not present, relevance and accuracy should be capped
+    const validatedRelevance = safePresence > 0 ? safeRelevance : Math.min(safeRelevance, 4);
+    const validatedAccuracy = safePresence > 0 ? safeAccuracy : Math.min(safeAccuracy, 4);
+    
     console.log('Fallback overall score calculation (domain-based):', {
       presence: safePresence,
       domainScore: domainPresence.score,
@@ -1355,8 +1467,8 @@ Return ONLY this JSON:
     
     return {
       presence: safePresence,
-      relevance: safeRelevance,
-      accuracy: safeAccuracy,
+      relevance: validatedRelevance,
+      accuracy: validatedAccuracy,
       sentiment: safeSentiment,
       overall, // 0 if not present, 1-5 if present based on domain score
       domainRank: domainPresence.rank || undefined,

@@ -357,6 +357,58 @@ router.post('/:domainId/select', authenticateToken, async (req: Request, res: Re
   }
 });
 
+// PUT /api/intent-phrases/:phraseId - Update phrase text
+router.put('/:phraseId', authenticateToken, async (req: Request, res: Response) => {
+  const authReq = req as AuthenticatedRequest;
+  const phraseId = Number(req.params.phraseId);
+  const { phrase: newPhraseText, relevanceScore } = req.body;
+  
+  if (!phraseId || !newPhraseText) {
+    return res.status(400).json({ error: 'Phrase ID and new text are required' });
+  }
+
+  try {
+    // First verify the phrase exists and belongs to a domain owned by this user
+    const existingPhrase = await prisma.generatedIntentPhrase.findFirst({
+      where: { 
+        id: phraseId
+      },
+      include: {
+        domain: {
+          select: { userId: true }
+        }
+      }
+    });
+    
+    if (!existingPhrase) {
+      return res.status(404).json({ error: 'Phrase not found' });
+    }
+
+    if (existingPhrase.domain.userId !== authReq.user.userId) {
+      return res.status(403).json({ error: 'Access denied' });
+    }
+    
+    // Update the phrase
+    const updatedPhrase = await prisma.generatedIntentPhrase.update({
+      where: { id: phraseId },
+      data: { 
+        phrase: newPhraseText,
+        relevanceScore: relevanceScore || existingPhrase.relevanceScore
+      }
+    });
+
+    res.json({
+      success: true,
+      message: 'Phrase updated successfully',
+      phrase: updatedPhrase
+    });
+
+  } catch (error) {
+    console.error('Error updating phrase:', error);
+    res.status(500).json({ error: 'Failed to update phrase' });
+  }
+});
+
 // GET /api/intent-phrases/:domainId/status - Get generation status
 router.get('/:domainId/status', authenticateToken, async (req: Request, res: Response) => {
   const authReq = req as AuthenticatedRequest;
