@@ -537,18 +537,18 @@ const createOptimizedRealDataPhrasePrompt = (
   userLanguagePatterns: any,
   semanticContext: string
 ) => `
-Generate 5 natural search phrases for: "${keyword.term}"
+Generate 10 natural search phrases for: "${keyword.term}"
 
 REAL USER DATA:
-${realQuestions.slice(0, 5).map((q: any) => `• "${q.question}"`).join('\n')}
+${realQuestions.slice(0, 8).map((q: any) => `• "${q.question}"`).join('\n')}
 
-USER LANGUAGE: ${userLanguagePatterns.solutionSeekers?.slice(0, 3).join(', ') || 'help, find, best'}
+USER LANGUAGE: ${userLanguagePatterns.solutionSeekers?.slice(0, 5).join(', ') || 'help, find, best'}
 
 INTENT RULES:
-• Informational (40%): how to, what is, why, guide, tips
-• Navigational (20%): best, top, near me, professional
-• Transactional (25%): hire, buy, get, book, contact
-• Commercial (15%): compare, vs, cost, review
+• Informational (35%): how to, what is, why, guide, tips, learn, understand
+• Navigational (25%): best, top, near me, professional, find, locate
+• Transactional (25%): hire, buy, get, book, contact, purchase, order
+• Commercial Investigation (15%): compare, vs, cost, review, price, alternatives
 
 REQUIREMENTS:
 - Any length is acceptable
@@ -559,6 +559,7 @@ REQUIREMENTS:
 - Prioritize adapting real Reddit questions and language
 - Do NOT include any brand, company, or domain names (including ${domain.url} or variants)
 - These phrases will be used to test domain visibility in AI responses. So make sure they are useful for testing domain presence in AI responses.
+- Ensure variety in intent types and user search patterns
 
 JSON FORMAT:
 {
@@ -575,7 +576,7 @@ JSON FORMAT:
   ]
 }
 
-Generate exactly 5 complete, natural phrases.`;
+Generate exactly 10 complete, natural phrases with diverse intents and search patterns.`;
 
 // ===============================================
 // 2. ENHANCED INTENT VALIDATION SYSTEM
@@ -907,12 +908,12 @@ const createLegacyRealDataPhrasePrompt = (
 • Context: ${domain.context}
 
 **REAL USER QUESTIONS FROM REDDIT:**
-${realQuestions.slice(0, 10).map((q: any) => 
+${realQuestions.slice(0, 12).map((q: any) => 
   `• "${q.question}" [${q.platform.toUpperCase()}] (Engagement: ${q.engagement})`
 ).join('\n')}
 
 **REAL USER PHRASES AND PROBLEMS:**
-${realPhrases.slice(0, 15).map((p: any) => 
+${realPhrases.slice(0, 18).map((p: any) => 
   `• "${p.phrase}" [${p.platform.toUpperCase()}]`
 ).join('\n')}
 
@@ -949,7 +950,7 @@ Adapted for "SEO services": "How do I find reliable SEO services that actually d
 ✓ Excludes brand and domain names entirely
 
 **CRITICAL OUTPUT FORMAT:**
-You MUST return a JSON array with exactly 5 complete phrase objects. Each object MUST have a "phrase" field containing a complete sentence.
+You MUST return a JSON array with exactly 10 complete phrase objects. Each object MUST have a "phrase" field containing a complete sentence.
 
 Return this exact JSON structure:
 
@@ -1046,7 +1047,7 @@ const generateEnhancedIntentPhrases = async (
         }
       ],
       temperature: 0.3, // Slightly higher for more natural variation
-      max_tokens: 1500, // Reduced from 2500
+      max_tokens: 2500, // Increased for 10 phrases
       response_format: { type: "json_object" }
     });
 
@@ -1153,7 +1154,7 @@ const generateEnhancedIntentPhrases = async (
   } catch (error) {
     console.error(`❌ Intent-based phrase generation failed for ${keyword.term}:`, error);
     
-    // Enhanced fallback with proper intent distribution
+    // Enhanced fallback with proper intent distribution - 10 phrases
     const intentBasedFallback = [
       {
         phrase: `How to choose the right ${keyword.term} for my business needs`,
@@ -1184,6 +1185,36 @@ const generateEnhancedIntentPhrases = async (
         intent: 'Informational',
         intentConfidence: 80,
         relevanceScore: 84
+      },
+      {
+        phrase: `Compare ${keyword.term} providers and pricing options`,
+        intent: 'Commercial Investigation',
+        intentConfidence: 88,
+        relevanceScore: 83
+      },
+      {
+        phrase: `Find local ${keyword.term} experts in my area`,
+        intent: 'Navigational',
+        intentConfidence: 87,
+        relevanceScore: 81
+      },
+      {
+        phrase: `Learn about ${keyword.term} best practices and strategies`,
+        intent: 'Informational',
+        intentConfidence: 82,
+        relevanceScore: 79
+      },
+      {
+        phrase: `Get quotes for ${keyword.term} services from top providers`,
+        intent: 'Transactional',
+        intentConfidence: 89,
+        relevanceScore: 87
+      },
+      {
+        phrase: `What are the benefits of professional ${keyword.term} services`,
+        intent: 'Informational',
+        intentConfidence: 78,
+        relevanceScore: 76
       }
     ];
 
@@ -1260,7 +1291,7 @@ const generateEnhancedPhrases = async (
         }
       ],
       temperature: 0.3, // Lower temperature for more consistent, authentic results
-      max_tokens: 2000,
+      max_tokens: 3000, // Increased for 10 phrases
       response_format: { type: "json_object" }
     });
 
@@ -1429,6 +1460,36 @@ const generateEnhancedPhrases = async (
         intent: 'Informational',
         intentConfidence: 80,
         relevanceScore: 84
+      },
+      {
+        phrase: `Compare ${keyword.term} providers and pricing options`,
+        intent: 'Commercial Investigation',
+        intentConfidence: 88,
+        relevanceScore: 83
+      },
+      {
+        phrase: `Find local ${keyword.term} experts in my area`,
+        intent: 'Navigational',
+        intentConfidence: 87,
+        relevanceScore: 81
+      },
+      {
+        phrase: `Learn about ${keyword.term} best practices and strategies`,
+        intent: 'Informational',
+        intentConfidence: 82,
+        relevanceScore: 79
+      },
+      {
+        phrase: `Get quotes for ${keyword.term} services from top providers`,
+        intent: 'Transactional',
+        intentConfidence: 89,
+        relevanceScore: 87
+      },
+      {
+        phrase: `What are the benefits of professional ${keyword.term} services`,
+        intent: 'Informational',
+        intentConfidence: 78,
+        relevanceScore: 76
       }
     ];
 
@@ -2493,7 +2554,7 @@ Return valid JSON only.`;
       // Check if phrases already exist for this keyword
       const existingPhrases = allExistingPhrases.filter(phrase => phrase.keywordId === keyword.id);
 
-      if (existingPhrases.length >= 5) {
+      if (existingPhrases.length >= 10) {
         console.log(`Phrases already exist for keyword "${keyword.term}", skipping generation...`);
         
         sendEvent('progress', { 
@@ -2542,7 +2603,7 @@ Return valid JSON only.`;
         
       } catch (error) {
         console.error(`Error generating phrases for ${keyword.term}:`, error);
-        // Continue with other keywords even if one fails - add multiple fallback phrases
+        // Continue with other keywords even if one fails - add multiple fallback phrases (10 total)
         const fallbackPhrases = [
           {
             phrase: `How to choose the right ${keyword.term} for my business needs`,
@@ -2573,6 +2634,36 @@ Return valid JSON only.`;
             intent: 'Informational',
             intentConfidence: 80,
             relevanceScore: 84
+          },
+          {
+            phrase: `Compare ${keyword.term} providers and pricing options`,
+            intent: 'Commercial Investigation',
+            intentConfidence: 88,
+            relevanceScore: 83
+          },
+          {
+            phrase: `Find local ${keyword.term} experts in my area`,
+            intent: 'Navigational',
+            intentConfidence: 87,
+            relevanceScore: 81
+          },
+          {
+            phrase: `Learn about ${keyword.term} best practices and strategies`,
+            intent: 'Informational',
+            intentConfidence: 82,
+            relevanceScore: 79
+          },
+          {
+            phrase: `Get quotes for ${keyword.term} services from top providers`,
+            intent: 'Transactional',
+            intentConfidence: 89,
+            relevanceScore: 87
+          },
+          {
+            phrase: `What are the benefits of professional ${keyword.term} services`,
+            intent: 'Informational',
+            intentConfidence: 78,
+            relevanceScore: 76
           }
         ];
 
@@ -2716,7 +2807,7 @@ Return valid JSON only.`;
 
     console.log(`Final phrase count from database: ${finalPhraseCount}`);
     console.log(`Total phrases sent to frontend: ${allPhrases.length}`);
-    console.log(`Expected total phrases: ${allKeywordsToProcess.length * 5}`);
+    console.log(`Expected total phrases: ${allKeywordsToProcess.length * 10}`);
 
     sendEvent('complete', {
       totalPhrases: finalPhraseCount,
@@ -2753,12 +2844,12 @@ const createDataDrivenPhrasePrompt = (
   userLanguagePatterns: any,
   semanticContext: string
 ) => `
-Generate 5 natural search phrases based on user data (any length is fine):
+Generate 10 natural search phrases based on user data (any length is fine):
 
 TARGET: "${keyword.term}"
 
 USER QUESTIONS (most engaged):
-${realQuestions.slice(0, 8).map((q: any, i: number) => 
+${realQuestions.slice(0, 10).map((q: any, i: number) => 
   `${i+1}. "${q.question}" (${q.engagement} engagement)`
 ).join('\n')}
 
@@ -2773,9 +2864,10 @@ REQUIREMENTS:
 ✓ Include "${keyword.term}" naturally
 ✓ Sound like actual search queries
 ✓ Any length is acceptable; prioritize clarity and authenticity
-✓ Mix of intents: 40% Informational, 30% Navigational, 20% Transactional, 10% Commercial
+✓ Mix of intents: 35% Informational, 25% Navigational, 25% Transactional, 15% Commercial Investigation
 ✓ Do NOT include any brand names, company names, or domains (including ${domain.url})
 ✓ These phrases will be used to test domain visibility in AI responses. Optimize for brand-neutral discovery, comparison, and solution intents
+✓ Ensure variety in search patterns and user intents
 
 JSON FORMAT:
 {
@@ -2790,7 +2882,7 @@ JSON FORMAT:
   ]
 }
 
-Make phrases based on the user data patterns above. Any length is fine.`;
+Make 10 diverse phrases based on the user data patterns above. Any length is fine.`;
 
 const generateDataDrivenPhrases = async (
   keyword: any,
@@ -2826,7 +2918,7 @@ const generateDataDrivenPhrases = async (
         }
       ],
       temperature: 0.4, // Slightly higher for natural variation
-      max_tokens: 1000, // Reduced for shorter responses
+      max_tokens: 1500, // Increased for 10 phrases
       response_format: { type: "json_object" }
     });
     
@@ -2894,6 +2986,36 @@ const generateDataDrivenPhrases = async (
         intent: 'Informational',
         intentConfidence: 75,
         relevanceScore: 78
+      },
+      {
+        phrase: `Compare ${keyword.term} providers and options`,
+        intent: 'Commercial Investigation',
+        intentConfidence: 82,
+        relevanceScore: 81
+      },
+      {
+        phrase: `Find local ${keyword.term} experts`,
+        intent: 'Navigational',
+        intentConfidence: 83,
+        relevanceScore: 79
+      },
+      {
+        phrase: `Learn about ${keyword.term} strategies`,
+        intent: 'Informational',
+        intentConfidence: 78,
+        relevanceScore: 77
+      },
+      {
+        phrase: `Get quotes for ${keyword.term} services`,
+        intent: 'Transactional',
+        intentConfidence: 86,
+        relevanceScore: 84
+      },
+      {
+        phrase: `Why choose professional ${keyword.term}`,
+        intent: 'Informational',
+        intentConfidence: 76,
+        relevanceScore: 76
       }
     ];
     
@@ -2913,5 +3035,141 @@ const generateDataDrivenPhrases = async (
     return { phrasesToInsert, tokenUsage: 0 };
   }
 };
+
+// ===============================================
+// ADDITIONAL PHRASES GENERATION ENDPOINT
+// ===============================================
+
+// POST /enhanced-phrases/:domainId/:keywordId/generate-more - Generate 2 additional phrases for a specific keyword
+router.post('/:domainId/:keywordId/generate-more', authenticateToken, async (req, res) => {
+  const { domainId, keywordId } = req.params;
+  const authReq = req as any;
+
+  // Set up SSE headers
+  res.writeHead(200, {
+    'Content-Type': 'text/event-stream',
+    'Cache-Control': 'no-cache',
+    'Connection': 'keep-alive',
+    'Access-Control-Allow-Origin': '*',
+    'Access-Control-Allow-Headers': 'Cache-Control'
+  });
+
+  const sendEvent = (event: string, data: any) => {
+    res.write(`event: ${event}\n`);
+    res.write(`data: ${JSON.stringify(data)}\n\n`);
+  };
+
+  try {
+    // Get domain and verify access
+    const domain = await prisma.domain.findUnique({
+      where: { id: parseInt(domainId) },
+      include: {
+        keywords: true
+      }
+    });
+
+    if (!domain || domain.userId !== authReq.user.userId) {
+      sendEvent('error', { error: 'Access denied' });
+      res.end();
+      return;
+    }
+
+    // Get the specific keyword
+    const keyword = domain.keywords.find(kw => kw.id === parseInt(keywordId));
+    if (!keyword) {
+      sendEvent('error', { error: 'Keyword not found' });
+      res.end();
+      return;
+    }
+
+    sendEvent('progress', { 
+      message: `Generating 2 additional phrases for "${keyword.term}"`,
+      progress: 10
+    });
+
+    // Get existing community data and semantic analysis
+    const communityInsightData = await prisma.communityInsight.findFirst({
+      where: { domainId: domain.id }
+    });
+
+    const semanticAnalysis = await prisma.semanticAnalysis.findFirst({
+      where: { domainId: domain.id }
+    });
+
+    const semanticContext = semanticAnalysis?.contentSummary || '';
+
+    sendEvent('progress', { 
+      message: `Analyzing context for "${keyword.term}"`,
+      progress: 30
+    });
+
+    // Use the existing phrase generation function to generate 2 additional phrases
+    const { phrasesToInsert, tokenUsage } = await generateEnhancedIntentPhrases(
+      keyword,
+      domain,
+      semanticContext,
+      communityInsightData,
+      null, // No search patterns needed for additional phrases
+      sendEvent
+    );
+
+    // Limit to 2 phrases for the "Load More" functionality
+    const limitedPhrases = phrasesToInsert.slice(0, 2);
+
+    sendEvent('progress', { 
+      message: `Saving additional phrases for "${keyword.term}"`,
+      progress: 80
+    });
+
+    // Insert the new phrases into the database
+    const insertedPhrases = [];
+    for (const phraseData of limitedPhrases) {
+      const insertedPhrase = await prisma.generatedIntentPhrase.create({
+        data: phraseData
+      });
+      insertedPhrases.push(insertedPhrase);
+    }
+
+    // Send the new phrases to the frontend
+    insertedPhrases.forEach((insertedPhrase, index) => {
+      const phraseData = limitedPhrases[index];
+      sendEvent('phrase-generated', {
+        id: insertedPhrase.id.toString(),
+        phrase: phraseData.phrase,
+        intent: phraseData.intent,
+        intentConfidence: phraseData.intentConfidence,
+        relevanceScore: phraseData.relevanceScore,
+        sources: phraseData.sources,
+        trend: phraseData.trend,
+        editable: true,
+        selected: false,
+        parentKeyword: keyword.term,
+        keywordId: keyword.id,
+        wordCount: phraseData.phrase.trim().split(/\s+/).length,
+        isAdditional: true // Flag to indicate this is an additional phrase
+      });
+    });
+
+    sendEvent('progress', { 
+      message: `Successfully generated ${insertedPhrases.length} additional phrases for "${keyword.term}"`,
+      progress: 100
+    });
+
+    sendEvent('complete', {
+      totalPhrases: insertedPhrases.length,
+      keyword: keyword.term,
+      message: `Successfully generated ${insertedPhrases.length} additional phrases for "${keyword.term}"`
+    });
+
+    res.end();
+  } catch (error) {
+    console.error('Error generating additional phrases:', error);
+    sendEvent('error', { 
+      error: 'Failed to generate additional phrases',
+      details: error instanceof Error ? error.message : 'Unknown error'
+    });
+    res.end();
+  }
+});
 
 export default router;
