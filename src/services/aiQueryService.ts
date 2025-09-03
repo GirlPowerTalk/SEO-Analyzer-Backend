@@ -243,7 +243,7 @@ async function analyzeResponseWithAI(response: string, targetDomain: string): Pr
 // Simple AI query function
 async function queryWithGpt4o(phrase: string, modelType: 'GPT-4o' | 'GPT-4o Pro' | 'GPT-4o Advanced' = 'GPT-4o', domain?: string, location?: string): Promise<{ response: string, cost: number }> {
   let temperature = 0.7;
-  let maxTokens = 2000;
+  let maxTokens = 5000;
   
   const systemPrompt = ``;
   const userPrompt = phrase;
