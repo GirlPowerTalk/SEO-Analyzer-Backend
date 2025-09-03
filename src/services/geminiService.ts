@@ -909,7 +909,7 @@ Your goal is to create phrases that would help users discover and compare real b
       temperature: 0.9
     });
     const text = completion.choices[0].message?.content;
-    if (!text) throw new Error('Empty response from GPT-4o API');
+    if (!text) throw new Error('Empty response from GPT-4o-mini API');
     
     // Try multiple approaches to extract JSON
     let phrases: string[] = [];
@@ -966,7 +966,7 @@ Your goal is to create phrases that would help users discover and compare real b
       tokenUsage: completion.usage?.total_tokens || 0
     };
   } catch (parseError) {
-    console.error('Failed to parse GPT-4o response JSON:', parseError);
+    console.error('Failed to parse GPT-4o-mini response JSON:', parseError);
     // Return fallback phrases instead of throwing error
     return {
       phrases: generateFallbackPhrases(keyword, location),
@@ -1079,7 +1079,7 @@ No explanations, JSON only.`;
     });
 
     const text = completion.choices[0].message?.content;
-    if (!text) throw new Error('Empty response from GPT-4o API');
+    if (!text) throw new Error('Empty response from GPT-4o-mini API');
     
     // Extract JSON more efficiently
     const jsonMatch = text.match(/\[[\s\S]*?\]/);
