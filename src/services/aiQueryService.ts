@@ -4,24 +4,41 @@ const OPENAI_API_KEY = process.env.OPENAI_API_KEY;
 if (!OPENAI_API_KEY) throw new Error('OPENAI_API_KEY not set in environment variables');
 const openai = new OpenAI({ apiKey: OPENAI_API_KEY });
 
-// Simple AI-powered domain presence detection
-function detectDomainPresence(response: string, targetDomain: string): {
+// Simple AI-powered analysis that directly asks GPT to extract information
+// Helper function to extract JSON from AI response
+function extractJSONFromResponse(aiResponse: string): string | null {
+  try {
+    // Remove markdown code blocks if present
+    let cleanResponse = aiResponse.trim();
+    
+    if (cleanResponse.startsWith('```json')) {
+      cleanResponse = cleanResponse.replace(/^```json\s*/, '').replace(/\s*```$/, '');
+    } else if (cleanResponse.startsWith('```')) {
+      cleanResponse = cleanResponse.replace(/^```\s*/, '').replace(/\s*```$/, '');
+    }
+    
+    // Try to find JSON object in the response
+    const jsonMatch = cleanResponse.match(/\{[\s\S]*\}/);
+    if (jsonMatch) {
+      cleanResponse = jsonMatch[0];
+    }
+    
+    // Validate it's valid JSON
+    JSON.parse(cleanResponse);
+    return cleanResponse;
+  } catch {
+    return null;
+  }
+}
+
+async function analyzeResponseWithAI(response: string, targetDomain: string): Promise<{
   presence: number;
   rank: number;
   context: string;
   mentions: number;
   highlightContext: string;
-  domainVariations: string[];
   detectionMethod: string;
   sentiment: 'positive' | 'neutral' | 'negative';
-  score: number;
-  aiConfidence: number;
-  rankingFactors: {
-    position: number;
-    prominence: number;
-    contextQuality: number;
-    mentionType: number;
-  };
   competitors: {
     names: string[];
     mentions: Array<{
@@ -31,140 +48,196 @@ function detectDomainPresence(response: string, targetDomain: string): {
       context: string;
       sentiment: 'positive' | 'neutral' | 'negative';
       mentionType: 'url' | 'text' | 'brand';
-      competitorRank?: number;
     }>;
     totalMentions: number;
-    ranking?: Array<{
-      name: string;
-      domain: string;
-      rank: number;
-      score: number;
-      frequency: number;
-      earliestPosition: number;
-      bestMentionType: 'url' | 'text' | 'brand';
-      sentiment: 'positive' | 'neutral' | 'negative';
-    }>;
   };
-} {
-  const cleanTarget = targetDomain.toLowerCase().replace(/^https?:\/\//, '').replace(/^www\./, '');
-  const responseLower = response.toLowerCase();
-  
-  // Simple but accurate detection
-  let presence = 0;
-  let rank = 0;
-  let mentions = 0;
-  let context = 'not_found';
-  let highlightContext = '';
-  let detectionMethod = 'none';
-  let sentiment: 'positive' | 'neutral' | 'negative' = 'neutral';
-  let score = 0;
-  let confidence = 50;
-  
-  // Check for domain presence in various forms
-  const domainVariations = [
-    cleanTarget,
-    `www.${cleanTarget}`,
-    `https://${cleanTarget}`,
-    `http://${cleanTarget}`,
-    cleanTarget.split('.')[0] // brand name
-  ];
-  
-  for (const variation of domainVariations) {
-    if (responseLower.includes(variation.toLowerCase())) {
+}> {
+  try {
+    const cleanTarget = targetDomain.toLowerCase().replace(/^https?:\/\//, '').replace(/^www\./, '');
+    const brandName = cleanTarget.split('.')[0];
+    
+               const analysisPrompt = `
+       Analyze this response and extract domain/competitor information:
+       
+       RESPONSE: "${response}"
+       TARGET DOMAIN: ${targetDomain}
+       TARGET BRAND: ${brandName}
+       
+       IMPORTANT: Return ONLY raw JSON without any markdown formatting, code blocks, or extra text.
+       
+       JSON structure:
+       {
+         "targetDomain": {
+           "isPresent": boolean,
+           "rank": number (1-10, where 1 is first mention),
+           "context": "positive|neutral|negative",
+           "mentions": number,
+           "highlightContext": "exact text where domain is mentioned",
+           "detectionMethod": "url|text|brand"
+         },
+         "competitors": [
+           {
+             "name": "brand name",
+             "domain": "domain.com",
+             "position": number (1-10, where 1 is first mention),
+             "context": "positive|neutral|negative",
+             "sentiment": "positive|neutral|negative",
+             "mentionType": "url|text|brand"
+           }
+         ]
+       }
+       
+       Rules:
+       - Rank 1 = first mention, Rank 2 = second mention, etc.
+       - If target domain not found, set isPresent: false, rank: 0
+       - Extract ALL brand/domain mentions from response
+       - Context: positive=recommended/best, negative=avoided/worst, neutral=listed/mentioned
+       - Keep it simple and accurate
+       - NO markdown, NO code blocks, just pure JSON`;
+
+               const completion = await openai.chat.completions.create({
+             model: 'gpt-4o',
+             messages: [
+               { 
+                 role: 'system', 
+                 content: 'You are an expert at analyzing text and extracting domain/brand information. You MUST return ONLY raw JSON without any markdown formatting, code blocks, or extra text. Your response should start with { and end with }.' 
+               },
+               { role: 'user', content: analysisPrompt }
+             ],
+             temperature: 0.1,
+             max_tokens: 1000
+           });
+
+               const aiResponse = completion.choices[0].message?.content || '';
+           
+           console.log('Raw AI response:', aiResponse.substring(0, 300));
+           
+           // Use helper function to extract clean JSON
+           const cleanResponse = extractJSONFromResponse(aiResponse);
+           if (!cleanResponse) {
+             throw new Error('Could not extract valid JSON from AI response');
+           }
+           
+           console.log('Cleaned AI response:', cleanResponse.substring(0, 200));
+           
+           const analysis = JSON.parse(cleanResponse);
+    
+    console.log('AI Analysis Response:', {
+      targetDomain: analysis.targetDomain,
+      competitors: analysis.competitors,
+      rawResponse: aiResponse.substring(0, 200)
+    });
+    
+    // Transform AI response to our format
+    const targetInfo = analysis.targetDomain;
+    const competitors = analysis.competitors || [];
+    
+    const finalCompetitors = {
+      names: competitors.map((c: any) => c.name || c.domain).filter(Boolean),
+      mentions: competitors.map((c: any) => ({
+        name: c.name || c.domain || '',
+        domain: c.domain || c.name || '',
+        position: c.position || 0,
+        context: c.context || '',
+        sentiment: c.sentiment || 'neutral',
+        mentionType: c.mentionType || 'text'
+      })),
+      totalMentions: competitors.length
+    };
+    
+    console.log('Final competitor data from AI analysis:', finalCompetitors);
+    
+    return {
+      presence: targetInfo.isPresent ? 1 : 0,
+      rank: targetInfo.rank || 0,
+      context: targetInfo.context || 'not_found',
+      mentions: targetInfo.mentions || 0,
+      highlightContext: targetInfo.highlightContext || '',
+      detectionMethod: targetInfo.detectionMethod || 'none',
+      sentiment: targetInfo.context === 'positive' ? 'positive' : targetInfo.context === 'negative' ? 'negative' : 'neutral',
+      competitors: finalCompetitors
+    };
+  } catch (error) {
+    console.error('AI analysis failed, using fallback:', error);
+    
+    // Simple fallback detection
+    const cleanTarget = targetDomain.toLowerCase().replace(/^https?:\/\//, '').replace(/^www\./, '');
+    const responseLower = response.toLowerCase();
+    
+    let presence = 0;
+    let rank = 0;
+    let mentions = 0;
+    let highlightContext = '';
+    let detectionMethod = 'none';
+    
+    if (responseLower.includes(cleanTarget)) {
       presence = 1;
       mentions = 1;
-      
-      // Find position
-      const index = responseLower.indexOf(variation.toLowerCase());
+      const index = responseLower.indexOf(cleanTarget);
       rank = Math.ceil((index / response.length) * 10);
       
-      // Extract context
       const start = Math.max(0, index - 100);
-      const end = Math.min(response.length, index + variation.length + 100);
+      const end = Math.min(response.length, index + cleanTarget.length + 100);
       highlightContext = response.substring(start, end);
-      
-      // Determine detection method
-      if (variation.startsWith('http')) detectionMethod = 'url';
-      else if (variation.startsWith('www.')) detectionMethod = 'text';
-      else if (variation === cleanTarget.split('.')[0]) detectionMethod = 'brand';
-      else detectionMethod = 'text';
-      
-      // Simple sentiment analysis
-      const positiveWords = ['best', 'great', 'excellent', 'amazing', 'outstanding', 'superior', 'better', 'preferred', 'recommended'];
-      const negativeWords = ['worst', 'bad', 'terrible', 'awful', 'poor', 'inferior', 'worse', 'avoid', 'not recommended'];
-      
-      const positiveCount = positiveWords.filter(word => highlightContext.toLowerCase().includes(word)).length;
-      const negativeCount = negativeWords.filter(word => highlightContext.toLowerCase().includes(word)).length;
-      
-      if (positiveCount > negativeCount) sentiment = 'positive';
-      else if (negativeCount > positiveCount) sentiment = 'negative';
-      else sentiment = 'neutral';
-      
-      // Calculate score
-      score = Math.min(100, 50 + (rank * 5) + (positiveCount * 10) - (negativeCount * 10));
-      confidence = 70;
-      context = 'mention';
-      
-      break;
+      detectionMethod = 'text';
     }
-  }
-  
-  // Simple competitor detection
-  const commonCompetitors = [
-    'tableau', 'powerbi', 'power bi', 'looker', 'qlik', 'd3', 'plotly', 'chartjs', 'highcharts',
-    'grafana', 'kibana', 'metabase', 'superset', 'redash', 'mode', 'periscope', 'databricks',
-    'aws', 'amazon', 'azure', 'microsoft', 'gcp', 'google cloud', 'digitalocean', 'heroku',
-    'github', 'gitlab', 'bitbucket', 'jira', 'confluence', 'slack', 'discord', 'teams',
-    'zoom', 'webex', 'notion', 'figma', 'sketch', 'invision', 'zeplin'
-  ];
-  
-  const foundCompetitors = commonCompetitors.filter(comp => 
-    responseLower.includes(comp) && comp !== cleanTarget.split('.')[0]
-  );
-  
-  const competitorMentions = foundCompetitors.map((comp, idx) => ({
-    name: comp,
-    domain: `${comp}.com`,
-    position: Math.round((responseLower.indexOf(comp) / response.length) * 100),
-    context: comp,
-    sentiment: 'neutral' as const,
-    mentionType: 'brand' as const,
-    competitorRank: idx + 1
-  }));
-  
-  return {
-    presence,
-    rank,
-    context,
-    mentions,
-    highlightContext,
-    domainVariations: [cleanTarget],
-    detectionMethod,
-    sentiment,
-    score,
-    aiConfidence: confidence,
-    rankingFactors: {
-      position: rank * 10,
-      prominence: mentions * 20,
-      contextQuality: 50,
-      mentionType: detectionMethod === 'url' ? 100 : detectionMethod === 'brand' ? 80 : 60
-    },
-    competitors: {
-      names: foundCompetitors,
+    
+    // Extract competitors from text even in fallback
+    console.log('Fallback: analyzing response text for competitors');
+    console.log('Response preview:', response.substring(0, 200));
+    
+    const urlRegex = /https?:\/\/[^\s\n\)\]}"']+/g;
+    const urls = response.match(urlRegex) || [];
+    const domains = urls.map(u => {
+      try { return new URL(u).hostname.toLowerCase().replace(/^www\./, ''); } catch { return ''; }
+    }).filter(d => d && d !== cleanTarget);
+    
+    // Also look for common brand/competitor indicators
+    const competitorKeywords = [
+      'notion', 'slack', 'trello', 'asana', 'clickup', 'monday', 'airtable', 'figma', 'canva', 'zoom', 'teams',
+      'dropbox', 'google', 'microsoft', 'apple', 'amazon', 'salesforce', 'hubspot', 'mailchimp', 'stripe',
+      'shopify', 'wix', 'squarespace', 'wordpress', 'webflow', 'bubble', 'zapier', 'ifttt', 'automate'
+    ];
+    
+    const foundBrands = competitorKeywords.filter(brand => 
+      response.toLowerCase().includes(brand.toLowerCase()) && brand.toLowerCase() !== cleanTarget
+    );
+    
+    // Combine domains and brands, remove duplicates
+    const allCompetitors = [...new Set([...domains, ...foundBrands])];
+    const competitorNames = allCompetitors.slice(0, 8);
+    
+    const competitorMentions = competitorNames.map((name, i) => ({
+      name: name,
+      domain: name,
+      position: i + 1,
+      context: 'neutral',
+      sentiment: 'neutral' as const,
+      mentionType: 'url' as const
+    }));
+    
+    const fallbackCompetitors = {
+      names: competitorNames,
       mentions: competitorMentions,
-      totalMentions: competitorMentions.length,
-      ranking: foundCompetitors.map((comp, idx) => ({
-        name: comp,
-        domain: `${comp}.com`,
-        rank: idx + 1,
-        score: 100 - idx,
-        frequency: 1,
-        earliestPosition: Math.round((responseLower.indexOf(comp) / response.length) * 100),
-        bestMentionType: 'brand' as const,
-        sentiment: 'neutral' as const
-      }))
-    }
-  };
+      totalMentions: competitorMentions.length
+    };
+    
+    console.log('Fallback competitor data:', fallbackCompetitors);
+    console.log('Found URLs:', urls.slice(0, 5));
+    console.log('Found domains:', domains.slice(0, 5));
+    console.log('Found brands:', foundBrands.slice(0, 5));
+    
+    return {
+      presence,
+      rank,
+      context: presence > 0 ? 'neutral' : 'not_found',
+      mentions,
+      highlightContext,
+      detectionMethod,
+      sentiment: 'neutral',
+      competitors: fallbackCompetitors
+    };
+  }
 }
 
 // Simple AI query function
@@ -233,8 +306,14 @@ async function scoreResponseWithAI(phrase: string, response: string, model: stri
     totalMentions: number;
   };
 }> {
-  // Use the simplified domain analysis
-  const domainAnalysis = detectDomainPresence(response, domain || '');
+  // Use the simplified AI analysis
+  const domainAnalysis = await analyzeResponseWithAI(response, domain || '');
+  
+  console.log('Domain analysis result:', {
+    presence: domainAnalysis.presence,
+    rank: domainAnalysis.rank,
+    competitors: domainAnalysis.competitors
+  });
   
   // Simple response quality analysis
   const responseLength = response.length;
@@ -251,12 +330,12 @@ async function scoreResponseWithAI(phrase: string, response: string, model: stri
   
   // Use domain analysis for presence and overall scoring
   const presence = domainAnalysis.presence;
-  const overall = presence > 0 ? Math.max(1, Math.round((domainAnalysis.score / 100) * 5)) : 0;
+  const overall = presence > 0 ? Math.max(1, Math.round((domainAnalysis.rank / 10) * 5)) : 0;
   
   // Extract competitor URLs from competitor mentions
   const competitorUrls = domainAnalysis.competitors.mentions.map(m => `https://${m.domain}`);
   
-  return {
+  const finalScores = {
     presence,
     relevance,
     accuracy,
@@ -273,10 +352,23 @@ async function scoreResponseWithAI(phrase: string, response: string, model: stri
     highlightContext: domainAnalysis.highlightContext,
     detectionMethod: domainAnalysis.detectionMethod,
     domainSentiment: domainAnalysis.sentiment,
-    aiConfidence: domainAnalysis.aiConfidence,
-    rankingFactors: domainAnalysis.rankingFactors,
+    aiConfidence: 100, // AI confidence is high for this simplified approach
+    rankingFactors: {
+      position: domainAnalysis.rank * 10,
+      prominence: domainAnalysis.mentions * 20,
+      contextQuality: 50,
+      mentionType: domainAnalysis.detectionMethod === 'url' ? 100 : domainAnalysis.detectionMethod === 'brand' ? 80 : 60
+    },
     competitors: domainAnalysis.competitors
   };
+  
+  console.log('Final scores being returned:', {
+    presence: finalScores.presence,
+    overall: finalScores.overall,
+    competitors: finalScores.competitors
+  });
+  
+  return finalScores;
 }
 
 export const aiQueryService = {
@@ -326,8 +418,8 @@ export const aiQueryService = {
   },
   
   // Test function to demonstrate domain detection
-  testDomainDetection: (response: string, domain: string) => {
-    const result = detectDomainPresence(response, domain);
+  testDomainDetection: async (response: string, domain: string) => {
+    const result = await analyzeResponseWithAI(response, domain);
     console.log('Domain Detection Test:', {
       domain,
       response: response.substring(0, 100) + '...',

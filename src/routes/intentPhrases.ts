@@ -318,6 +318,13 @@ router.post('/:domainId/select', authenticateToken, async (req: Request, res: Re
     // Then select the specified phrases
     const updatePromises = selectedPhrases.map(async (phraseId: any) => {
       const id = typeof phraseId === 'string' ? parseInt(phraseId) : phraseId;
+      
+      // Check if the parsed ID is valid
+      if (isNaN(id)) {
+        console.log(`Invalid phrase ID: ${phraseId} - cannot parse as number`);
+        return null; // Skip invalid IDs
+      }
+      
       console.log('Selecting phrase with ID:', id);
       
       // First verify the phrase exists and belongs to this domain
@@ -341,6 +348,7 @@ router.post('/:domainId/select', authenticateToken, async (req: Request, res: Re
 
     const updateResults = await Promise.all(updatePromises);
     const successfulUpdates = updateResults.filter(result => result !== null);
+    
     console.log('Updated phrases count:', successfulUpdates.length);
 
     res.json({
@@ -488,18 +496,20 @@ router.post('/analyze', authenticateToken, async (req: Request, res: Response) =
   }
 
   try {
-    // Import OpenAI dynamically to avoid circular dependencies
-    const { default: OpenAI } = await import('openai');
-    const apiKey = process.env.OPENAI_API_KEY;
-    if (!apiKey) throw new Error('OPENAI_API_KEY is not set');
-    const openai = new OpenAI({ apiKey });
+    // First, analyze the phrase using AI directly instead of HTTP request
+    let analysisResult: any;
+    try {
+      // Import OpenAI dynamically to avoid circular dependencies
+      const { default: OpenAI } = await import('openai');
+      const apiKey = process.env.OPENAI_API_KEY;
+      if (!apiKey) throw new Error('OPENAI_API_KEY is not set');
+      const openai = new OpenAI({ apiKey });
 
-    // Get domain context if domainId is provided
-    let domainContext = '';
-    if (domainId) {
+      // Get domain context if domainId is provided
+      let domainContext = '';
       try {
         const domainRecord = await prisma.domain.findUnique({
-          where: { id: parseInt(domainId) },
+          where: { id: domainId },
           select: { context: true, locationContext: true }
         });
         if (domainRecord?.context) {
@@ -508,14 +518,13 @@ router.post('/analyze', authenticateToken, async (req: Request, res: Response) =
       } catch (error) {
         console.warn('Could not fetch domain context:', error);
       }
-    }
 
-    // Create comprehensive AI analysis prompt for phrases
-    const analysisPrompt = `
-You are an expert SEO analyst and search behavior specialist. Analyze the search phrase "${phrase}" for the domain ${domain}.
+      // Create comprehensive AI analysis prompt for phrases
+      const analysisPrompt = `
+You are an expert SEO analyst and search behavior specialist. Analyze the search phrase "${phrase}" for the domain ${domain.url}.
 
 Domain Context: ${domainContext || 'No specific context provided'}
-Location: ${location || 'Global'}
+Location: Global
 
 Please provide a comprehensive analysis with the following data:
 
@@ -555,54 +564,72 @@ Return ONLY a JSON object with this exact structure:
 }
 `;
 
-    const completion = await openai.chat.completions.create({
-      model: 'gpt-4o',
-      messages: [{ role: 'user', content: analysisPrompt }],
-      temperature: 0.3,
-      max_tokens: 1000
-    });
+      const completion = await openai.chat.completions.create({
+        model: 'gpt-4o',
+        messages: [{ role: 'user', content: analysisPrompt }],
+        temperature: 0.3,
+        max_tokens: 1000
+      });
 
-    const response = completion.choices[0]?.message?.content;
-    if (!response) {
-      throw new Error('No response from AI analysis');
-    }
-
-    let analysisResult;
-    try {
-      // Clean the response to remove markdown formatting
-      let cleanResponse = response.trim();
-      if (cleanResponse.startsWith('```json')) {
-        cleanResponse = cleanResponse.replace(/^```json\s*/, '').replace(/\s*```$/, '');
-      } else if (cleanResponse.startsWith('```')) {
-        cleanResponse = cleanResponse.replace(/^```\s*/, '').replace(/\s*```$/, '');
+      const response = completion.choices[0]?.message?.content;
+      if (!response) {
+        throw new Error('No response from AI analysis');
       }
-      
-      analysisResult = JSON.parse(cleanResponse);
-    } catch (parseError) {
-      console.error('Error parsing AI analysis response:', parseError);
-      throw new Error('Failed to parse AI analysis response');
-    }
 
-    // Validate and ensure all required fields are present
-    const validatedResult = {
-      phrase: analysisResult.phrase || phrase,
-      primaryKeyword: analysisResult.primaryKeyword || phrase.split(' ')[0],
-      relevanceScore: analysisResult.relevanceScore || 75,
-      intent: analysisResult.intent || 'Informational',
-      searchVolume: analysisResult.searchVolume || 500,
-      competition: analysisResult.competition || 'Medium',
-      trend: analysisResult.trend || 'Stable',
-      wordCount: analysisResult.wordCount || phrase.trim().split(/\s+/).length,
-      searchPattern: analysisResult.searchPattern || 'general',
-      userIntent: analysisResult.userIntent || 'User is searching for information',
-      contentType: analysisResult.contentType || 'general content',
-      analysis: analysisResult.analysis || 'AI analysis completed successfully',
-      tokenUsage: completion.usage?.total_tokens || 0
-    };
+      try {
+        // Clean the response to remove markdown formatting
+        let cleanResponse = response.trim();
+        if (cleanResponse.startsWith('```json')) {
+          cleanResponse = cleanResponse.replace(/^```json\s*/, '').replace(/\s*```$/, '');
+        } else if (cleanResponse.startsWith('```')) {
+          cleanResponse = cleanResponse.replace(/^```\s*/, '').replace(/\s*```$/, '');
+        }
+        
+        const parsedResult = JSON.parse(cleanResponse);
+        
+        // Validate and ensure all required fields are present
+        analysisResult = {
+          phrase: parsedResult.phrase || phrase,
+          primaryKeyword: parsedResult.primaryKeyword || phrase.split(' ')[0],
+          relevanceScore: parsedResult.relevanceScore || 75,
+          intent: parsedResult.intent || 'Informational',
+          searchVolume: parsedResult.searchVolume || 500,
+          competition: parsedResult.competition || 'Medium',
+          trend: parsedResult.trend || 'Stable',
+          wordCount: parsedResult.wordCount || phrase.trim().split(/\s+/).length,
+          searchPattern: parsedResult.searchPattern || 'general',
+          userIntent: parsedResult.userIntent || 'User is searching for information',
+          contentType: parsedResult.contentType || 'general content',
+          analysis: parsedResult.analysis || 'AI analysis completed successfully',
+          tokenUsage: completion.usage?.total_tokens || 0
+        };
+      } catch (parseError) {
+        console.error('Error parsing AI analysis response:', parseError);
+        throw new Error('Failed to parse AI analysis response');
+      }
+    } catch (aiError) {
+      console.error('AI analysis failed:', aiError);
+      // Fallback to basic analysis if AI fails
+      analysisResult = {
+        phrase: phrase,
+        primaryKeyword: phrase.split(' ')[0],
+        relevanceScore: 75,
+        intent: 'Informational',
+        searchVolume: 500,
+        competition: 'Medium',
+        trend: 'Stable',
+        wordCount: phrase.trim().split(/\s+/).length,
+        searchPattern: 'general',
+        userIntent: 'User is searching for information',
+        contentType: 'general content',
+        analysis: 'Basic analysis (AI analysis failed)',
+        tokenUsage: 0
+      };
+    }
 
     res.json({
       success: true,
-      ...validatedResult
+      ...analysisResult
     });
 
   } catch (error) {
@@ -635,29 +662,135 @@ router.post('/:domainId/custom', authenticateToken, async (req: Request, res: Re
       return res.status(403).json({ error: 'Access denied' });
     }
 
-    // First, analyze the phrase using AI
-    const analyzeResponse = await fetch(`${req.protocol}://${req.get('host')}/api/intent-phrases/analyze`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'Authorization': `Bearer ${req.headers.authorization}`
-      },
-      body: JSON.stringify({
+    // First, analyze the phrase using AI directly instead of HTTP request
+    let analysisResult: any;
+    try {
+      // Import OpenAI dynamically to avoid circular dependencies
+      const { default: OpenAI } = await import('openai');
+      const apiKey = process.env.OPENAI_API_KEY;
+      if (!apiKey) throw new Error('OPENAI_API_KEY is not set');
+      const openai = new OpenAI({ apiKey });
+
+      // Get domain context if domainId is provided
+      let domainContext = '';
+      try {
+        const domainRecord = await prisma.domain.findUnique({
+          where: { id: domainId },
+          select: { context: true, locationContext: true }
+        });
+        if (domainRecord?.context) {
+          domainContext = domainRecord.context;
+        }
+      } catch (error) {
+        console.warn('Could not fetch domain context:', error);
+      }
+
+      // Create comprehensive AI analysis prompt for phrases
+      const analysisPrompt = `
+You are an expert SEO analyst and search behavior specialist. Analyze the search phrase "${phrase}" for the domain ${domain.url}.
+
+Domain Context: ${domainContext || 'No specific context provided'}
+Location: Global
+
+Please provide a comprehensive analysis with the following data:
+
+1. **Primary Keyword**: Extract the main keyword from this phrase
+2. **Search Intent**: Informational, Commercial, Transactional, or Navigational
+3. **Relevance Score**: Score from 0-100 based on how relevant this phrase is to the domain
+4. **Search Volume**: Estimate monthly search volume (realistic numbers)
+5. **Competition Level**: Low, Medium, or High
+6. **Trend**: Rising, Stable, or Declining
+7. **Word Count**: Number of words in the phrase
+8. **Search Pattern**: Type of search pattern (question, comparison, local, etc.)
+9. **User Intent**: What the user is trying to accomplish
+10. **Content Type**: What type of content would best answer this search
+
+Consider the following factors:
+- Phrase length and specificity
+- User search behavior patterns
+- Commercial intent and monetization potential
+- Location-specific factors if applicable
+- Domain relevance and content alignment
+- Search engine optimization potential
+
+Return ONLY a JSON object with this exact structure:
+{
+  "phrase": "exact phrase as provided",
+  "primaryKeyword": "main keyword extracted",
+  "relevanceScore": 85,
+  "intent": "Informational",
+  "searchVolume": 1200,
+  "competition": "Medium",
+  "trend": "Stable",
+  "wordCount": 8,
+  "searchPattern": "question",
+  "userIntent": "User wants to learn about the topic",
+  "contentType": "how-to guide",
+  "analysis": "Brief analysis of phrase potential and strategy"
+}
+`;
+
+      const completion = await openai.chat.completions.create({
+        model: 'gpt-4o',
+        messages: [{ role: 'user', content: analysisPrompt }],
+        temperature: 0.3,
+        max_tokens: 1000
+      });
+
+      const response = completion.choices[0]?.message?.content;
+      if (!response) {
+        throw new Error('No response from AI analysis');
+      }
+
+      try {
+        // Clean the response to remove markdown formatting
+        let cleanResponse = response.trim();
+        if (cleanResponse.startsWith('```json')) {
+          cleanResponse = cleanResponse.replace(/^```json\s*/, '').replace(/\s*```$/, '');
+        } else if (cleanResponse.startsWith('```')) {
+          cleanResponse = cleanResponse.replace(/^```\s*/, '').replace(/\s*```$/, '');
+        }
+        
+        const parsedResult = JSON.parse(cleanResponse);
+        
+        // Validate and ensure all required fields are present
+        analysisResult = {
+          phrase: parsedResult.phrase || phrase,
+          primaryKeyword: parsedResult.primaryKeyword || phrase.split(' ')[0],
+          relevanceScore: parsedResult.relevanceScore || 75,
+          intent: parsedResult.intent || 'Informational',
+          searchVolume: parsedResult.searchVolume || 500,
+          competition: parsedResult.competition || 'Medium',
+          trend: parsedResult.trend || 'Stable',
+          wordCount: parsedResult.wordCount || phrase.trim().split(/\s+/).length,
+          searchPattern: parsedResult.searchPattern || 'general',
+          userIntent: parsedResult.userIntent || 'User is searching for information',
+          contentType: parsedResult.contentType || 'general content',
+          analysis: parsedResult.analysis || 'AI analysis completed successfully',
+          tokenUsage: completion.usage?.total_tokens || 0
+        };
+      } catch (parseError) {
+        console.error('Error parsing AI analysis response:', parseError);
+        throw new Error('Failed to parse AI analysis response');
+      }
+    } catch (aiError) {
+      console.error('AI analysis failed:', aiError);
+      // Fallback to basic analysis if AI fails
+      analysisResult = {
         phrase: phrase,
-        domain: domain.url,
-        location: 'Global',
-        domainId: domainId
-      })
-    });
-
-    if (!analyzeResponse.ok) {
-      throw new Error('Failed to analyze phrase with AI');
-    }
-
-    const analysisResult = await analyzeResponse.json();
-    
-    if (!analysisResult.success) {
-      throw new Error(analysisResult.error || 'Analysis failed');
+        primaryKeyword: phrase.split(' ')[0],
+        relevanceScore: 75,
+        intent: 'Informational',
+        searchVolume: 500,
+        competition: 'Medium',
+        trend: 'Stable',
+        wordCount: phrase.trim().split(/\s+/).length,
+        searchPattern: 'general',
+        userIntent: 'User is searching for information',
+        contentType: 'general content',
+        analysis: 'Basic analysis (AI analysis failed)',
+        tokenUsage: 0
+      };
     }
 
     // Find the best matching keyword for this phrase

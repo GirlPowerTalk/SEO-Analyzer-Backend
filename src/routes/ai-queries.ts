@@ -48,108 +48,83 @@ async function scoreResponseWithAI(phrase: string, response: string, model: stri
   );
   
   try {
-    // Try sophisticated AI analysis first
-    const aiAnalysis = await Promise.race([
-      sophisticatedAIAnalysis(phrase, response, domain, location),
+    // Use the simplified AI service scoring
+    const scores = await Promise.race([
+      aiQueryService.scoreResponse(phrase, response, model, domain, location),
       timeoutPromise
     ]);
     
-    // Enhance AI results with advanced detection as verification
-    return enhanceAnalysisWithAdvancedDetection(aiAnalysis, response, domain);
+    return scores;
     
   } catch (error) {
-    console.log('AI analysis failed, using industry-grade fallback detection');
-    // Use enhanced fallback system - much more accurate than before
-    return enhancedFallbackScoring(phrase, response, domain, location);
+    console.log('AI scoring failed, using basic fallback');
+    // Use basic fallback scoring
+    return basicFallbackScoring(phrase, response, domain, location);
   }
 }
 
-// Sophisticated AI analysis with detailed prompting
-async function sophisticatedAIAnalysis(phrase: string, response: string, domain?: string, location?: string) {
-  const targetDomain = domain ? cleanDomainName(domain) : '';
-  const brandName = targetDomain ? extractBrandName(targetDomain) : '';
+// Basic fallback scoring when AI fails
+function basicFallbackScoring(phrase: string, response: string, domain?: string, location?: string) {
+  const lowerResponse = response.toLowerCase();
+  const target = domain ? domain.toLowerCase().replace(/^https?:\/\//, '').replace(/^www\./, '') : '';
   
-  const analysisPrompt = `
-TASK: Expert SEO domain visibility analysis
-
-SEARCH QUERY: "${phrase}"
-TARGET DOMAIN: ${targetDomain || 'Not specified'}
-TARGET BRAND: ${brandName || 'Not specified'}
-LOCATION: ${location || 'Global'}
-
-RESPONSE TO ANALYZE:
-"""${response}"""
-
-CRITICAL ANALYSIS REQUIREMENTS:
-
-1. DOMAIN DETECTION (Primary Focus):
-   - EXACT domain matches in URLs (highest priority)
-   - Brand/company name mentions without URLs
-   - Contextual company references ("ServiceX platform", "using ToolY") 
-   - Domain variations (.com, .io, subdomains)
-   - Look for: ${targetDomain}, ${brandName}, variations
-
-2. RANKING CALCULATION:
-   - Position = sentence/paragraph order of FIRST mention
-   - Sentence 1-2 = Rank 1, Sentences 3-5 = Rank 2, etc.
-   - Multiple mentions improve confidence, not rank
-
-3. CONTEXT CLASSIFICATION:
-   - "positive": recommended, best, top, leading, excellent
-   - "comparison": vs, compared to, alternative to, similar
-   - "neutral": listed, mentioned, available  
-   - "negative": avoid, problems, issues
-
-4. COMPETITOR IDENTIFICATION:
-   - Extract ALL URLs and domains mentioned
-   - Identify brand/company names
-   - Rank competitors by mention order
-
-REQUIRED JSON OUTPUT:
-{
-  "domainAnalysis": {
-    "isPresent": boolean,
-    "rank": number,
-    "totalMentions": number,
-    "detectionMethod": "url|brand|contextual|extension",
-    "confidence": number,
-    "context": "positive|comparison|neutral|negative",
-    "mentionDetails": [
-      {"text": "exact mention", "position": number, "type": "url|brand|company"}
-    ]
-  },
-  "competitorData": {
-    "urls": ["https://competitor1.com", "https://competitor2.com"],
-    "domains": [{"name": "competitor1.com", "rank": number}],
-    "brands": [{"name": "CompetitorName", "rank": number}],
-    "totalCount": number
-  },
-  "contentMetrics": {
-    "relevanceScore": number,
-    "accuracyScore": number,
-    "sentimentScore": number,
-    "comprehensiveness": number,
-    "sources": ["source1", "source2"]
-  },
-  "finalScores": {
-    "presence": number,
-    "overall": number
+  let presence = 0;
+  let rank = 0;
+  let mentions = 0;
+  let highlightContext = '';
+  let detectionMethod = 'none';
+  
+  if (target && lowerResponse.includes(target)) {
+    presence = 1;
+    mentions = 1;
+    const index = lowerResponse.indexOf(target);
+    rank = Math.ceil((index / response.length) * 10);
+    
+    const start = Math.max(0, index - 100);
+    const end = Math.min(response.length, index + target.length + 100);
+    highlightContext = response.substring(start, end);
+    detectionMethod = 'text';
   }
-}
-
-SCORING RULES:
-- presence: 1 if domain found anywhere, 0 if not found
-- overall: 0 if not present, 1-5 based on rank and context if present
-- Rank 1 + positive context = 5, Rank 1 + neutral = 4, etc.
-- Lower ranks get progressively lower scores`;
-
-  // Call your AI service - implement this based on your setup
-  try {
-    const aiResponse = await callYourAIService(analysisPrompt, 'GPT-4o');
-    return parseAndTransformAIResponse(aiResponse);
-  } catch (aiError: any) {
-    throw new Error(`AI service failed: ${aiError.message}`);
-  }
+  
+  // Simple competitor detection
+  const urlRegex = /https?:\/\/[^\s\n\)\]}"']+/g;
+  const urls = response.match(urlRegex) || [];
+  const domains = urls.map(u => {
+    try { return new URL(u).hostname.toLowerCase().replace(/^www\./, ''); } catch { return ''; }
+  }).filter(d => d && d !== target);
+  
+  const competitors = {
+    names: domains.slice(0, 5),
+    mentions: domains.slice(0, 5).map((d, i) => ({
+      name: d,
+      domain: d,
+      position: i + 1,
+      context: 'neutral',
+      sentiment: 'neutral' as const,
+      mentionType: 'url' as const
+    })),
+    totalMentions: domains.length
+  };
+  
+  return {
+    presence,
+    relevance: 3,
+    accuracy: 3,
+    sentiment: 3,
+    overall: presence > 0 ? Math.max(1, Math.round((rank / 10) * 5)) : 0,
+    domainRank: rank || undefined,
+    foundDomains: presence > 0 ? [domain || ''] : [],
+    confidence: 60,
+    sources: ['Fallback Analysis'],
+    competitorUrls: domains.slice(0, 5).map(d => `https://${d}`),
+    competitorMatchScore: domains.length * 10,
+    comprehensiveness: response.length > 500 ? 3 : 2,
+    context: presence > 0 ? 'neutral' : 'not_found',
+    mentions,
+    highlightContext,
+    detectionMethod,
+    competitors
+  };
 }
 
 // Transform AI response to expected format
@@ -157,6 +132,25 @@ function parseAndTransformAIResponse(aiResponse: string) {
   try {
     const analysis = JSON.parse(aiResponse);
     
+    // Normalize competitor mentions
+    const aiMentions = Array.isArray(analysis?.competitorData?.mentions) ? analysis.competitorData.mentions.map((m: any) => ({
+      name: m.name || m.domain || '',
+      domain: m.domain || m.name || '',
+      position: typeof m.position === 'number' ? m.position : 0,
+      context: m.context || '',
+      sentiment: (m.sentiment === 'positive' || m.sentiment === 'negative') ? m.sentiment : 'neutral',
+      mentionType: (m.mentionType === 'url' || m.mentionType === 'brand') ? m.mentionType : 'text'
+    })) : [];
+
+    // Build names from domains/brands if not present
+    const aiNames = [
+      ...((analysis.competitorData?.domains || []).map((d: any) => d.name || '').filter(Boolean)),
+      ...((analysis.competitorData?.brands || []).map((b: any) => b.name || '').filter(Boolean))
+    ];
+
+    // Prefer AI-provided highlight from mentionDetails
+    const firstMentionText = analysis.domainAnalysis?.mentionDetails?.[0]?.text || '';
+
     return {
       presence: analysis.finalScores.presence,
       relevance: analysis.contentMetrics.relevanceScore,
@@ -164,23 +158,20 @@ function parseAndTransformAIResponse(aiResponse: string) {
       sentiment: analysis.contentMetrics.sentimentScore,
       overall: analysis.finalScores.overall,
       domainRank: analysis.domainAnalysis.rank,
-      foundDomains: Array.isArray(analysis.competitorData?.domains) ? analysis.competitorData.domains.map((d: any) => d.name) : [],
+      foundDomains: Array.isArray(analysis.competitorData?.domains) ? analysis.competitorData.domains.map((d: any) => d.name).filter(Boolean) : [],
       confidence: analysis.domainAnalysis.confidence,
       sources: analysis.contentMetrics.sources,
       competitorUrls: analysis.competitorData.urls,
-      competitorMatchScore: calculateCompetitorMatchScore(analysis),
+      competitorMatchScore: 60,
       comprehensiveness: analysis.contentMetrics.comprehensiveness,
       context: analysis.domainAnalysis.context,
       mentions: analysis.domainAnalysis.totalMentions,
-      highlightContext: analysis.domainAnalysis.mentionDetails?.[0]?.text || '',
+      highlightContext: firstMentionText,
       detectionMethod: analysis.domainAnalysis.detectionMethod,
       competitors: {
-        names: [
-          ...((analysis.competitorData?.domains || []).map((d: any) => d.name)),
-          ...((analysis.competitorData?.brands || []).map((b: any) => b.name))
-        ],
-        mentions: analysis.competitorData?.brands || [],
-        totalMentions: analysis.competitorData?.totalCount || 0
+        names: aiNames,
+        mentions: aiMentions,
+        totalMentions: analysis.competitorData?.totalCount || aiMentions.length || 0
       }
     };
   } catch (parseError: any) {
@@ -188,252 +179,7 @@ function parseAndTransformAIResponse(aiResponse: string) {
   }
 }
 
-// Enhance AI analysis with verification detection
-function enhanceAnalysisWithAdvancedDetection(aiAnalysis: any, response: string, domain?: string) {
-  // Run our advanced detection as verification
-  const verification = enhancedDomainDetection(response, domain);
-  
-  // Use AI as primary, verification as backup/enhancement
-  return {
-    ...aiAnalysis,
-    // Override if verification found something AI missed
-    presence: aiAnalysis.presence || (verification.mentions > 0 ? 1 : 0),
-    domainRank: aiAnalysis.domainRank || verification.rank,
-    mentions: Math.max(aiAnalysis.mentions || 0, verification.mentions),
-    confidence: Math.max(aiAnalysis.confidence || 0, verification.confidence),
-    detectionMethod: aiAnalysis.detectionMethod || verification.detectionMethod,
-    // Enhance overall score if verification found better ranking
-    overall: aiAnalysis.overall || (verification.rank > 0 ? calculateVerificationOverall(verification) : 0)
-  };
-}
-
-function calculateVerificationOverall(verification: any): number {
-  if (verification.rank === 0) return 0;
-  
-  let score = 3; // Base score for presence
-  
-  // Rank bonus
-  if (verification.rank === 1) score = 5;
-  else if (verification.rank <= 2) score = 4;
-  else if (verification.rank <= 5) score = 3;
-  else score = 2;
-  
-  // Context bonus
-  if (verification.context === 'positive_mention') score = Math.min(5, score + 1);
-  if (verification.context === 'url_mention') score = Math.min(5, score + 0.5);
-  
-  return Math.round(score);
-}
-
-// Industry-grade enhanced fallback scoring system
-function enhancedFallbackScoring(phrase: string, response: string, domain?: string, location?: string) {
-  console.log(`Enhanced fallback analysis for domain: ${domain}`);
-  
-  const lowerResponse = response.toLowerCase();
-  const tokens = phrase.toLowerCase().split(/\s+/).filter(t => t.length > 2);
-  const hasQueryTerms = tokens.some(term => lowerResponse.includes(term));
-  
-  // Enhanced domain detection system
-  const domainAnalysis = enhancedDomainDetection(response, domain);
-  const competitorAnalysis = enhancedCompetitorDetection(response, domain);
-  const contentAnalysis = enhancedContentAnalysis(response, phrase);
-  
-  console.log(`Domain analysis result:`, {
-    rank: domainAnalysis.rank,
-    mentions: domainAnalysis.mentions,
-    confidence: domainAnalysis.confidence,
-    method: domainAnalysis.detectionMethod
-  });
-  
-  // Calculate sophisticated scores
-  const presence = domainAnalysis.mentions > 0 ? 1 : 0;
-  const relevance = calculateAdvancedRelevanceScore(contentAnalysis, hasQueryTerms);
-  const accuracy = calculateAdvancedAccuracyScore(contentAnalysis, domainAnalysis);
-  const sentiment = calculateAdvancedSentimentScore(domainAnalysis, contentAnalysis);
-  const overall = calculateAdvancedOverallScore(domainAnalysis, contentAnalysis);
-  
-  return {
-    presence,
-    relevance,
-    accuracy,
-    sentiment,
-    overall,
-    domainRank: domainAnalysis.rank,
-    foundDomains: domainAnalysis.allDomains,
-    confidence: domainAnalysis.confidence,
-    sources: contentAnalysis.sources,
-    competitorUrls: competitorAnalysis.urls,
-    competitorMatchScore: competitorAnalysis.matchScore,
-    comprehensiveness: contentAnalysis.comprehensiveness,
-    context: domainAnalysis.context,
-    mentions: domainAnalysis.mentions,
-    highlightContext: domainAnalysis.highlightContext,
-    detectionMethod: domainAnalysis.detectionMethod,
-    competitors: competitorAnalysis.competitors
-  };
-}
-
-// Advanced scoring functions
-function calculateAdvancedRelevanceScore(contentAnalysis: any, hasQueryTerms: boolean): number {
-  let score = hasQueryTerms ? 3.5 : 2.0;
-  
-  if (contentAnalysis.hasTechnicalTerms) score += 0.5;
-  if (contentAnalysis.hasIndustryTerms) score += 0.5;
-  if (contentAnalysis.hasActionableContent) score += 0.3;
-  if (contentAnalysis.length > 500) score += 0.4;
-  if (contentAnalysis.length > 1000) score += 0.3;
-  
-  return Math.min(5, Math.round(score * 10) / 10);
-}
-
-function calculateAdvancedAccuracyScore(contentAnalysis: any, domainAnalysis: any): number {
-  let score = 3.0;
-  
-  if (domainAnalysis.confidence > 90) score += 1.0;
-  else if (domainAnalysis.confidence > 80) score += 0.7;
-  else if (domainAnalysis.confidence > 70) score += 0.4;
-  
-  if (contentAnalysis.sources.length > 3) score += 0.5;
-  else if (contentAnalysis.sources.length > 1) score += 0.3;
-  
-  if (contentAnalysis.hasTechnicalTerms) score += 0.3;
-  if (domainAnalysis.detectionMethod === 'url_detection') score += 0.4;
-  
-  return Math.min(5, Math.round(score * 10) / 10);
-}
-
-function calculateAdvancedSentimentScore(domainAnalysis: any, contentAnalysis: any): number {
-  let score = 3.0; // Neutral baseline
-  
-  // Context-based scoring
-  switch (domainAnalysis.context) {
-    case 'positive_mention':
-    case 'recommendation':
-      score = 5.0;
-      break;
-    case 'comparison_mention':
-      score = 4.0;
-      break;
-    case 'url_mention':
-      score = 4.0;
-      break;
-    case 'text_mention':
-      score = 3.5;
-      break;
-  }
-  
-  // Content quality adjustments
-  if (contentAnalysis.hasActionableContent) score += 0.2;
-  if (domainAnalysis.mentions > 2) score += 0.2;
-  if (domainAnalysis.rank === 1) score += 0.3;
-  
-  return Math.min(5, Math.round(score * 10) / 10);
-}
-
-function calculateAdvancedOverallScore(domainAnalysis: any, contentAnalysis: any): number {
-  if (domainAnalysis.mentions === 0) return 0; // No presence = 0 overall
-  
-  let score = 0;
-  
-  // Rank-based scoring (most important factor)
-  let rankScore = 1.0;
-  if (domainAnalysis.rank > 0) {
-    if (domainAnalysis.rank === 1) rankScore = 1.0;
-    else if (domainAnalysis.rank === 2) rankScore = 0.9;
-    else if (domainAnalysis.rank === 3) rankScore = 0.8;
-    else if (domainAnalysis.rank <= 5) rankScore = 0.7;
-    else if (domainAnalysis.rank <= 8) rankScore = 0.6;
-    else if (domainAnalysis.rank <= 12) rankScore = 0.5;
-    else rankScore = 0.4;
-  }
-  
-  // Context quality multiplier
-  let contextMultiplier = 0.8;
-  switch (domainAnalysis.context) {
-    case 'positive_mention':
-    case 'recommendation':
-      contextMultiplier = 1.0;
-      break;
-    case 'url_mention':
-      contextMultiplier = 0.95;
-      break;
-    case 'comparison_mention':
-      contextMultiplier = 0.85;
-      break;
-    case 'contextual_mention':
-      contextMultiplier = 0.9;
-      break;
-    case 'text_mention':
-      contextMultiplier = 0.8;
-      break;
-  }
-  
-  // Confidence multiplier
-  const confidenceMultiplier = Math.min(1.0, (domainAnalysis.confidence || 0) / 100);
-  
-  // Detection method reliability
-  let methodMultiplier = 0.8;
-  switch (domainAnalysis.detectionMethod) {
-    case 'url_detection':
-      methodMultiplier = 1.0;
-      break;
-    case 'extension_detection':
-      methodMultiplier = 0.95;
-      break;
-    case 'contextual_detection':
-      methodMultiplier = 0.85;
-      break;
-    case 'brand_detection':
-      methodMultiplier = 0.8;
-      break;
-  }
-  
-  // Multiple mentions bonus
-  let mentionBonus = 1.0;
-  if (domainAnalysis.mentions > 1) {
-    mentionBonus = Math.min(1.2, 1.0 + (domainAnalysis.mentions - 1) * 0.05);
-  }
-  
-  // Calculate final score
-  score = rankScore * contextMultiplier * confidenceMultiplier * methodMultiplier * mentionBonus * 5;
-  
-  return Math.round(Math.max(1, Math.min(5, score)));
-}
-
-// Helper function - implement this based on your AI service
-async function callYourAIService(prompt: string, model: string): Promise<string> {
-  // Use existing OpenAI client via dynamic import to avoid circular deps
-  const { default: OpenAI } = await import('openai');
-  const apiKey = process.env.OPENAI_API_KEY;
-  if (!apiKey) throw new Error('OPENAI_API_KEY is not set');
-  const openai = new OpenAI({ apiKey });
-
-  const completion = await openai.chat.completions.create({
-    model: 'gpt-4o',
-    messages: [
-      { role: 'system', content: 'You are an expert SEO analyst. Output strictly valid JSON only with no extra text.' },
-      { role: 'user', content: prompt }
-    ],
-    temperature: 0.1,
-    max_tokens: 2000
-  });
-
-  const content = completion.choices[0].message?.content || '';
-  return content;
-}
-
-function calculateCompetitorMatchScore(analysis: any): number {
-  let score = 60;
-  
-  if (analysis.competitorData?.totalCount >= 3) score += 15;
-  if (analysis.competitorData?.totalCount >= 5) score += 10;
-  if (analysis.domainAnalysis?.context === 'comparison') score += 10;
-  if ((analysis.domainAnalysis?.confidence || 0) > 80) score += 5;
-  
-  return Math.min(95, score);
-}
-
-// --- Local helper implementations to support enhanced detection ---
+// Simple helper functions
 function cleanDomainName(input: string): string {
   return input
     .toLowerCase()
@@ -451,144 +197,39 @@ function extractBrandName(domain: string): string {
   }
 }
 
-function enhancedDomainDetection(text: string, domain?: string) {
-  const response = text || '';
-  const lower = response.toLowerCase();
-  const urlRegex = /https?:\/\/[^^\s\)\]}"']+/g;
-  const urls: string[] = response.match(urlRegex) || [];
-  const allDomains: string[] = urls.map(u => {
+// Simple competitor detection from text
+function extractCompetitorsFromText(text: string, targetDomain?: string): {
+  names: string[];
+  mentions: Array<{
+    name: string;
+    domain: string;
+    position: number;
+    context: string;
+    sentiment: 'positive' | 'neutral' | 'negative';
+    mentionType: 'url' | 'text' | 'brand';
+  }>;
+  totalMentions: number;
+} {
+  const urlRegex = /https?:\/\/[^\s\n\)\]}"']+/g;
+  const urls = text.match(urlRegex) || [];
+  const domains = urls.map(u => {
     try { return new URL(u).hostname.toLowerCase().replace(/^www\./, ''); } catch { return ''; }
-  }).filter(Boolean);
-
-  const target = domain ? cleanDomainName(domain) : '';
-  let rank = 0;
-  let mentions = 0;
-  let detectionMethod: 'url_detection' | 'brand_detection' | 'contextual_detection' | 'extension_detection' | 'not_found' = 'not_found';
-  let context: 'positive_mention' | 'comparison_mention' | 'url_mention' | 'text_mention' | 'recommendation' | 'contextual_mention' | 'not_found' = 'not_found';
-
-  if (target) {
-    for (let i = 0; i < allDomains.length; i++) {
-      const d = allDomains[i];
-      if (d === target || d.endsWith('.' + target) || target.endsWith('.' + d)) {
-        rank = i + 1;
-        detectionMethod = 'url_detection';
-        context = 'url_mention';
-        mentions++;
-        break;
-      }
-    }
-
-    // Brand/text mention
-    const brand = extractBrandName(target);
-    const domainPattern = new RegExp(`\\b${target.replace(/\./g, '\\.')}\\b`, 'gi');
-    const brandPattern = new RegExp(`\\b${brand}\\b`, 'gi');
-
-    const domainMatches = response.match(domainPattern) || [];
-    const brandMatches = response.match(brandPattern) || [];
-    mentions += domainMatches.length + brandMatches.length;
-    if (!rank && mentions > 0) {
-      detectionMethod = brandMatches.length > 0 ? 'brand_detection' : 'contextual_detection';
-      context = brandMatches.length > 0 ? 'text_mention' : 'contextual_mention';
-      // derive rank based on first occurrence proximity
-      const idx = lower.indexOf(brand.toLowerCase()) >= 0 ? lower.indexOf(brand.toLowerCase()) : lower.indexOf(target.toLowerCase());
-      if (idx >= 0) {
-        // approximate sentence order: 120 chars per sentence
-        rank = Math.max(1, Math.ceil((idx + 1) / 240));
-      }
-    }
-  }
-
-  // Determine context quality from surrounding text
-  if (mentions > 0 || rank > 0) {
-    const surround = target ? extractSurroundingContext(response, target) : response.slice(0, 200).toLowerCase();
-    if (/recommend|best|top|leading|excellent/.test(surround)) context = 'recommendation';
-    else if (/\svs\s|compared to|alternative|compare/.test(surround)) context = 'comparison_mention';
-  }
-
-  // Confidence calculation
-  let confidence = 50;
-  if (detectionMethod === 'url_detection') confidence = 90;
-  else if (detectionMethod === 'brand_detection') confidence = 75;
-  else if (detectionMethod === 'contextual_detection') confidence = 65;
-  if (rank === 1) confidence += 5;
-  confidence = Math.max(30, Math.min(95, confidence + Math.min(mentions * 3, 10)));
-
-  const highlightContext = target ? extractSurroundingContext(response, target) : '';
-
-  return {
-    rank,
-    mentions,
-    confidence,
-    detectionMethod,
-    context,
-    allDomains: Array.from(new Set(allDomains)),
-    highlightContext
-  };
-}
-
-function enhancedCompetitorDetection(text: string, domain?: string) {
-  const urlRegex = /https?:\/\/[^^\s\)\]"'}]+/g;
-  const urls: string[] = (text || '').match(urlRegex) || [];
-  const domains: string[] = urls.map(u => { try { return new URL(u).hostname.toLowerCase().replace(/^www\./, ''); } catch { return ''; } }).filter(Boolean);
-  const target = domain ? cleanDomainName(domain) : '';
-  const competitorDomains = domains.filter(d => target ? !(d === target || d.endsWith('.' + target) || target.endsWith('.' + d)) : true);
-
-  let matchScore = 60;
-  if (competitorDomains.length >= 3) matchScore += 15;
-  if (/\svs\s|alternative|compared to|benchmark/i.test(text)) matchScore += 10;
-  matchScore = Math.min(95, matchScore);
-
-  const competitorNames = Array.from(new Set(competitorDomains));
-  const mentions = competitorNames.map(name => ({ name, domain: name, rank: competitorDomains.indexOf(name) + 1, mentions: 1, context: 'neutral', mentionType: 'url' }));
-
-  return {
-    urls: competitorDomains.slice(0, 8).map(d => `https://${d}`),
-    matchScore,
-    competitors: {
-      names: competitorNames,
-      mentions,
-      totalMentions: competitorDomains.length
-    }
-  };
-}
-
-function enhancedContentAnalysis(response: string, phrase: string) {
-  const lower = (response || '').toLowerCase();
-  const length = (response || '').length;
-  const hasTechnicalTerms = /(api|sdk|integration|configuration|performance|scalable|latency|throughput|architecture|algorithm)/i.test(lower);
-  const hasIndustryTerms = /(market|industry|trend|benchmark|analysis|enterprise|saas|b2b|roi)/i.test(lower);
-  const hasActionableContent = /(step|how to|guide|best practice|recommend|consider|tips|strategy)/i.test(lower);
-
-  const sources: string[] = [];
-  if (/(official|documentation|api|docs\.)/i.test(lower)) sources.push('Official Documentation');
-  if (/(community|discussion|forum|stack overflow|stackoverflow)/i.test(lower)) sources.push('Community Discussions');
-  if (/(industry|market|trend|gartner|forrester|research)/i.test(lower)) sources.push('Industry Reports');
-  if (/(case study|success story|customer story|implementation)/i.test(lower)) sources.push('Case Studies');
-  if (/(research|study|analysis|survey|academic)/i.test(lower)) sources.push('Research Data');
-  if (/(benchmark|comparison|\svs\s|alternative|competitor)/i.test(lower)) sources.push('Benchmark Analysis');
-  if (/(\bai\b|machine learning|\bml\b|predictive|neural|algorithm)/i.test(lower)) sources.push('AI & ML Insights');
-  if (/(saas|cloud|platform|enterprise|business)/i.test(lower)) sources.push('Enterprise Solutions');
-
-  const comprehensiveness = length > 1000 ? 5 : length > 800 ? 4 : length > 600 ? 3 : length > 300 ? 2 : 1;
-
-  return {
-    hasTechnicalTerms,
-    hasIndustryTerms,
-    hasActionableContent,
-    length,
-    sources: sources.length ? Array.from(new Set(sources)) : ['AI-Generated Analysis'],
-    comprehensiveness
-  };
-}
-
-// Helper function to extract surrounding context
-function extractSurroundingContext(text: string, domain: string): string {
-  const index = text.toLowerCase().indexOf(domain.toLowerCase());
-  if (index === -1) return '';
+  }).filter(d => d && d !== targetDomain);
   
-  const start = Math.max(0, index - 100);
-  const end = Math.min(text.length, index + domain.length + 100);
-  return text.substring(start, end).toLowerCase();
+  const mentions = domains.slice(0, 8).map((d, i) => ({
+    name: d,
+    domain: d,
+    position: i + 1,
+    context: 'neutral',
+    sentiment: 'neutral' as const,
+    mentionType: 'url' as const
+  }));
+  
+  return {
+    names: domains.slice(0, 8),
+    mentions,
+    totalMentions: domains.length
+  };
 }
 
 async function calculateComprehensiveStats(results: any[], domainId: number) {
@@ -1250,6 +891,11 @@ async function processQueryBatch(
           
           console.log(`Sending result with model: ${model} for phrase: "${query.phrase}"`);
           console.log(`Model mapping: ${model} -> Frontend will map to: ${model === 'GPT-4o' ? 'chatgpt' : model === 'Claude 3' ? 'claude' : 'gemini'}`);
+          console.log(`Competitor data being sent:`, {
+            names: scores.competitors?.names,
+            mentions: scores.competitors?.mentions,
+            totalMentions: scores.competitors?.totalMentions
+          });
           
           // Mark as processed
           processedQueries.add(queryId);
@@ -1956,6 +1602,14 @@ router.get('/results/:domainId', authenticateToken, asyncHandler(async (req: Aut
 
     console.log(`AI Query Results - Retrieved ${results.length} results for domain ${domainId}, total: ${totalCount}`);
     
+    // Debug: Check what competitor data exists in raw results
+    console.log('Raw competitor data in results:', results.slice(0, 2).map(r => ({
+      id: r.id,
+      competitorNames: (r as any).competitorNames,
+      competitorMentions: (r as any).competitorMentions,
+      competitorCount: (r as any).competitorCount
+    })));
+    
     // Transform and ENRICH results with evidence extracted from stored responses
     const transformedResults = results.map(result => {
       const r: any = result as any;
@@ -1970,6 +1624,16 @@ router.get('/results/:domainId', authenticateToken, asyncHandler(async (req: Aut
       let derivedSources: string[] = [];
       let derivedCompetitorUrls: string[] = [];
       let derivedCompetitorMatchScore = 0;
+      let derivedCompetitorNames: string[] = [];
+      let derivedCompetitorMentions: Array<{
+        name: string;
+        domain: string;
+        position: number;
+        context: string;
+        sentiment: 'positive' | 'neutral' | 'negative';
+        mentionType: 'url' | 'text' | 'brand';
+      }> = [];
+      
       try {
         const text = result.response || '';
         const urlRegex = /https?:\/\/[^\s\n\)\]}"']+/g;
@@ -2003,7 +1667,7 @@ router.get('/results/:domainId', authenticateToken, asyncHandler(async (req: Aut
         if (/(startup|innovation|cutting-edge|emerging|future)/.test(lower)) srcs.push('Innovation Insights');
         if (/(tutorial|guide|how-to|step-by-step|practical)/.test(lower)) srcs.push('Practical Guides');
         derivedSources = srcs.length === 0 ? [length > 400 ? 'Comprehensive Analysis' : length > 200 ? 'Detailed Insights' : 'AI-Generated Analysis'] : Array.from(new Set(srcs));
-        // Competitor
+        // Competitor - Always extract from response text
         derivedCompetitorUrls = urls.slice(0, 5);
         let compScore = 60;
         if (domains.length) compScore += Math.min(domains.length * 4, 15);
@@ -2012,6 +1676,18 @@ router.get('/results/:domainId', authenticateToken, asyncHandler(async (req: Aut
         if (/(enterprise|saas|platform|solution)/.test(lower)) compScore += 3;
         if (/(recommend|suggest|consider)/.test(lower)) compScore += 2;
         derivedCompetitorMatchScore = Math.min(compScore, 92);
+        
+        // Extract competitor names from domains (excluding target domain)
+        const competitorDomains = domains.filter(d => d !== domainUrl);
+        derivedCompetitorNames = competitorDomains.slice(0, 8);
+        derivedCompetitorMentions = derivedCompetitorNames.map((name, i) => ({
+          name: name,
+          domain: name,
+          position: i + 1,
+          context: 'neutral',
+          sentiment: 'neutral' as const,
+          mentionType: 'url' as const
+        }));
       } catch {}
 
       // Prefer stored AI-derived values when available
@@ -2053,16 +1729,20 @@ router.get('/results/:domainId', authenticateToken, asyncHandler(async (req: Aut
           highlightContext: finalHighlightContext,
           detectionMethod: finalDetectionMethod,
           competitors: {
-            names: (result as any).competitorNames || [],
-            mentions: Array.isArray((result as any).competitorMentions) ? (result as any).competitorMentions.map((mention: any) => ({
-              name: mention.name || mention.domain || '',
-              domain: mention.domain || mention.name || '',
-              position: mention.position || 0,
-              context: mention.context || '',
-              sentiment: mention.sentiment || 'neutral',
-              mentionType: mention.mentionType || 'text'
-            })) : [],
-            totalMentions: typeof (result as any).competitorCount === 'number' ? (result as any).competitorCount : ((result as any).competitorMentions ? (result as any).competitorMentions.length : 0)
+            names: (result as any).competitorNames || derivedCompetitorNames || [],
+            mentions: Array.isArray((result as any).competitorMentions) && (result as any).competitorMentions.length > 0 ? 
+              (result as any).competitorMentions.map((mention: any) => ({
+                name: mention.name || mention.domain || '',
+                domain: mention.domain || mention.name || '',
+                position: mention.position || 0,
+                context: mention.context || '',
+                sentiment: mention.sentiment || 'neutral',
+                mentionType: mention.mentionType || 'text'
+              })) : 
+              (derivedCompetitorMentions || []),
+            totalMentions: typeof (result as any).competitorCount === 'number' ? (result as any).competitorCount : 
+              ((result as any).competitorMentions ? (result as any).competitorMentions.length : 
+               (derivedCompetitorMentions ? derivedCompetitorMentions.length : 0))
           }
         },
         progress: 100
@@ -2071,6 +1751,12 @@ router.get('/results/:domainId', authenticateToken, asyncHandler(async (req: Aut
 
     // Calculate stats from existing results
     const stats = calculateStats(transformedResults);
+    
+    // Debug: Check final competitor data being sent
+    console.log('Final competitor data being sent:', transformedResults.slice(0, 2).map(r => ({
+      phrase: r.phrase,
+      competitors: r.scores.competitors
+    })));
     
     res.json({
       results: transformedResults,
