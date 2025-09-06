@@ -21,10 +21,10 @@
  * - Faster processing with maintained quality
  */
 
-import { Router } from 'express';
+import { Router, Request, Response } from 'express';
 import { PrismaClient } from '../../generated/prisma';
 import OpenAI from 'openai';
-import { authenticateToken } from '../middleware/auth';
+import { authenticateToken, AuthenticatedRequest } from '../middleware/auth';
 
 /**
  * FIXED REDDIT DATA MINING
@@ -3169,6 +3169,229 @@ router.post('/:domainId/:keywordId/generate-more', authenticateToken, async (req
       details: error instanceof Error ? error.message : 'Unknown error'
     });
     res.end();
+  }
+});
+
+// Custom phrase analysis endpoint
+router.post('/:domainId/custom-phrase', authenticateToken, async (req, res) => {
+  try {
+    const authReq = req as AuthenticatedRequest;
+    const { domainId } = req.params;
+    const { phrase } = req.body;
+
+    if (!phrase || typeof phrase !== 'string' || phrase.trim().length === 0) {
+      return res.status(400).json({
+        success: false,
+        error: 'Phrase is required and must be a non-empty string'
+      });
+    }
+
+    // Get domain and verify access
+    const domain = await prisma.domain.findUnique({
+      where: { id: parseInt(domainId) },
+      include: {
+        keywords: true,
+        semanticAnalyses: true
+      }
+    });
+
+    if (!domain || domain.userId !== authReq.user.userId) {
+      return res.status(403).json({
+        success: false,
+        error: 'Access denied'
+      });
+    }
+
+    // Get semantic context
+    const semanticContext = domain.semanticAnalyses?.[0]?.contentSummary || '';
+
+    // Analyze the custom phrase using AI to extract keyword and metrics
+    const analysisPrompt = `
+You are an expert SEO and content strategist. Analyze this custom phrase and extract the primary keyword and relevant metrics.
+
+Custom Phrase: "${phrase.trim()}"
+Domain Context: ${semanticContext}
+
+Please provide a JSON response with the following structure:
+{
+  "extractedKeyword": "the primary keyword from the phrase",
+  "intent": "Informational|Transactional|Commercial|Navigational",
+  "relevanceScore": 85,
+  "wordCount": 12,
+  "sources": ["Custom Input"],
+  "trend": "Stable|Growing|Declining",
+  "analysis": "Brief analysis of why this phrase is valuable"
+}
+
+Guidelines:
+- Extract the most important keyword from the phrase
+- Determine intent based on the phrase content
+- Calculate relevance score (0-100) based on phrase quality and domain relevance
+- Count words in the phrase
+- Set sources as ["Custom Input"]
+- Determine trend based on phrase characteristics
+- Provide brief analysis of the phrase's value
+
+Respond with valid JSON only.
+`;
+
+    const completion = await openai.chat.completions.create({
+      model: 'gpt-4o-mini',
+      messages: [{ role: 'user', content: analysisPrompt }],
+      temperature: 0.2,
+      max_tokens: 800,
+      response_format: { type: "json_object" }
+    });
+    
+    const geminiResponse = completion.choices[0]?.message?.content || '';
+    let analysisResult;
+
+    try {
+      analysisResult = JSON.parse(geminiResponse);
+    } catch (parseError) {
+      console.error('Failed to parse AI response:', geminiResponse);
+      // Fallback analysis
+      analysisResult = {
+        extractedKeyword: phrase.trim().split(' ').slice(0, 3).join(' '), // First 3 words as keyword
+        intent: 'Informational',
+        relevanceScore: 75,
+        wordCount: phrase.trim().split(/\s+/).length,
+        sources: ['Custom Input'],
+        trend: 'Stable',
+        analysis: 'Custom phrase provided by user'
+      };
+    }
+
+    // Check if the extracted keyword already exists in the database
+    let targetKeyword = domain.keywords.find(kw => 
+      kw.term.toLowerCase().trim() === analysisResult.extractedKeyword.toLowerCase().trim()
+    );
+
+    let keywordId: number;
+
+    if (targetKeyword) {
+      // Use existing keyword
+      keywordId = targetKeyword.id;
+      console.log(`Using existing keyword: ${targetKeyword.term} (ID: ${keywordId})`);
+    } else {
+      // Create new keyword with AI-generated metrics
+      const keywordMetricsPrompt = `
+You are an expert SEO analyst. Generate realistic keyword metrics for this keyword.
+
+Keyword: "${analysisResult.extractedKeyword}"
+Domain Context: ${semanticContext}
+
+Provide a JSON response with realistic metrics:
+{
+  "volume": 1500,
+  "difficulty": "Medium",
+  "cpc": 2.50,
+  "intent": "Informational|Transactional|Commercial|Navigational"
+}
+
+Guidelines:
+- Volume: realistic search volume (100-10000)
+- Difficulty: "Low", "Medium", or "High"
+- CPC: realistic cost per click (0.50-5.00)
+- Intent: match the phrase intent
+
+Respond with valid JSON only.
+`;
+
+      const metricsCompletion = await openai.chat.completions.create({
+        model: 'gpt-4o-mini',
+        messages: [{ role: 'user', content: keywordMetricsPrompt }],
+        temperature: 0.2,
+        max_tokens: 400,
+        response_format: { type: "json_object" }
+      });
+      
+      const metricsResponse = metricsCompletion.choices[0]?.message?.content || '';
+      let keywordMetrics;
+
+      try {
+        keywordMetrics = JSON.parse(metricsResponse);
+      } catch (parseError) {
+        console.error('Failed to parse keyword metrics:', metricsResponse);
+        // Fallback metrics
+        keywordMetrics = {
+          volume: 1000,
+          difficulty: 'Medium',
+          cpc: 2.00,
+          intent: analysisResult.intent
+        };
+      }
+
+      // Create new keyword
+      const newKeyword = await prisma.keyword.create({
+        data: {
+          term: analysisResult.extractedKeyword,
+          volume: keywordMetrics.volume,
+          difficulty: keywordMetrics.difficulty,
+          cpc: keywordMetrics.cpc,
+          domainId: domain.id,
+          isSelected: true, // Auto-select custom keywords
+          isCustom: true
+        }
+      });
+
+      keywordId = newKeyword.id;
+      console.log(`Created new keyword: ${newKeyword.term} (ID: ${keywordId})`);
+    }
+
+    // Create the intent phrase
+    const newPhrase = await prisma.generatedIntentPhrase.create({
+      data: {
+        phrase: phrase.trim(),
+        relevanceScore: analysisResult.relevanceScore,
+        intent: analysisResult.intent,
+        intentConfidence: 90, // High confidence for custom phrases
+        sources: analysisResult.sources,
+        trend: analysisResult.trend,
+        isSelected: false,
+        keywordId: keywordId,
+        domainId: domain.id
+      }
+    });
+
+    console.log(`Created custom phrase: "${newPhrase.phrase}" mapped to keyword ID: ${keywordId}`);
+
+    return res.json({
+      success: true,
+      phrase: {
+        id: newPhrase.id,
+        phrase: newPhrase.phrase,
+        relevanceScore: newPhrase.relevanceScore,
+        intent: newPhrase.intent,
+        intentConfidence: newPhrase.intentConfidence,
+        sources: newPhrase.sources,
+        trend: newPhrase.trend,
+        editable: true,
+        selected: newPhrase.isSelected,
+        parentKeyword: analysisResult.extractedKeyword,
+        keywordId: newPhrase.keywordId,
+        wordCount: analysisResult.wordCount,
+        isAdditional: true
+      },
+      keyword: targetKeyword ? {
+        id: targetKeyword.id,
+        term: targetKeyword.term,
+        isExisting: true
+      } : {
+        id: keywordId,
+        term: analysisResult.extractedKeyword,
+        isExisting: false
+      },
+      analysis: analysisResult.analysis
+    });
+
+  } catch (error) {
+    console.error('Error analyzing custom phrase:', error);
+    return res.status(500).json({
+      success: false,
+      error: 'Failed to analyze custom phrase',
+      details: error instanceof Error ? error.message : 'Unknown error'
+    });
   }
 });
 

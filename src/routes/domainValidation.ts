@@ -258,7 +258,8 @@ router.post('/configure-geo', authenticateToken, asyncHandler(async (req: Reques
         intentPhrases: intentPhrases || '',
         chatModel: chatModel || 'GPT-4o',
         runAllModels: runAllModels || false,
-        locationContext: locationContext // Store AI-generated context
+        locationContext: locationContext, // Store AI-generated context
+        currentStep: 0
       }
     });
 

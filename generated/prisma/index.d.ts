@@ -4688,11 +4688,13 @@ export namespace Prisma {
   export type DomainAvgAggregateOutputType = {
     id: number | null
     userId: number | null
+    currentStep: number | null
   }
 
   export type DomainSumAggregateOutputType = {
     id: number | null
     userId: number | null
+    currentStep: number | null
   }
 
   export type DomainMinAggregateOutputType = {
@@ -4708,6 +4710,7 @@ export namespace Prisma {
     intentPhrases: string | null
     runAllModels: boolean | null
     locationContext: string | null
+    currentStep: number | null
   }
 
   export type DomainMaxAggregateOutputType = {
@@ -4723,6 +4726,7 @@ export namespace Prisma {
     intentPhrases: string | null
     runAllModels: boolean | null
     locationContext: string | null
+    currentStep: number | null
   }
 
   export type DomainCountAggregateOutputType = {
@@ -4738,6 +4742,7 @@ export namespace Prisma {
     intentPhrases: number
     runAllModels: number
     locationContext: number
+    currentStep: number
     _all: number
   }
 
@@ -4745,11 +4750,13 @@ export namespace Prisma {
   export type DomainAvgAggregateInputType = {
     id?: true
     userId?: true
+    currentStep?: true
   }
 
   export type DomainSumAggregateInputType = {
     id?: true
     userId?: true
+    currentStep?: true
   }
 
   export type DomainMinAggregateInputType = {
@@ -4765,6 +4772,7 @@ export namespace Prisma {
     intentPhrases?: true
     runAllModels?: true
     locationContext?: true
+    currentStep?: true
   }
 
   export type DomainMaxAggregateInputType = {
@@ -4780,6 +4788,7 @@ export namespace Prisma {
     intentPhrases?: true
     runAllModels?: true
     locationContext?: true
+    currentStep?: true
   }
 
   export type DomainCountAggregateInputType = {
@@ -4795,6 +4804,7 @@ export namespace Prisma {
     intentPhrases?: true
     runAllModels?: true
     locationContext?: true
+    currentStep?: true
     _all?: true
   }
 
@@ -4897,6 +4907,7 @@ export namespace Prisma {
     intentPhrases: string | null
     runAllModels: boolean
     locationContext: string | null
+    currentStep: number
     _count: DomainCountAggregateOutputType | null
     _avg: DomainAvgAggregateOutputType | null
     _sum: DomainSumAggregateOutputType | null
@@ -4931,6 +4942,7 @@ export namespace Prisma {
     intentPhrases?: boolean
     runAllModels?: boolean
     locationContext?: boolean
+    currentStep?: boolean
     analysisPhases?: boolean | Domain$analysisPhasesArgs<ExtArgs>
     analysisReports?: boolean | Domain$analysisReportsArgs<ExtArgs>
     communityInsights?: boolean | Domain$communityInsightsArgs<ExtArgs>
@@ -4970,6 +4982,7 @@ export namespace Prisma {
     intentPhrases?: boolean
     runAllModels?: boolean
     locationContext?: boolean
+    currentStep?: boolean
     user?: boolean | Domain$userArgs<ExtArgs>
   }, ExtArgs["result"]["domain"]>
 
@@ -4987,9 +5000,10 @@ export namespace Prisma {
     intentPhrases?: boolean
     runAllModels?: boolean
     locationContext?: boolean
+    currentStep?: boolean
   }
 
-  export type DomainOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "url" | "context" | "createdAt" | "updatedAt" | "userId" | "location" | "chatModel" | "customKeywords" | "intentPhrases" | "runAllModels" | "locationContext", ExtArgs["result"]["domain"]>
+  export type DomainOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "url" | "context" | "createdAt" | "updatedAt" | "userId" | "location" | "chatModel" | "customKeywords" | "intentPhrases" | "runAllModels" | "locationContext" | "currentStep", ExtArgs["result"]["domain"]>
   export type DomainInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     analysisPhases?: boolean | Domain$analysisPhasesArgs<ExtArgs>
     analysisReports?: boolean | Domain$analysisReportsArgs<ExtArgs>
@@ -5060,6 +5074,7 @@ export namespace Prisma {
       intentPhrases: string | null
       runAllModels: boolean
       locationContext: string | null
+      currentStep: number
     }, ExtArgs["result"]["domain"]>
     composites: {}
   }
@@ -5488,6 +5503,7 @@ export namespace Prisma {
     readonly intentPhrases: FieldRef<"Domain", 'String'>
     readonly runAllModels: FieldRef<"Domain", 'Boolean'>
     readonly locationContext: FieldRef<"Domain", 'String'>
+    readonly currentStep: FieldRef<"Domain", 'Int'>
   }
     
 
@@ -7516,6 +7532,7 @@ export namespace Prisma {
     updatedAt: Date | null
     domainId: number | null
     intent: string | null
+    isCustom: boolean | null
   }
 
   export type KeywordMaxAggregateOutputType = {
@@ -7529,6 +7546,7 @@ export namespace Prisma {
     updatedAt: Date | null
     domainId: number | null
     intent: string | null
+    isCustom: boolean | null
   }
 
   export type KeywordCountAggregateOutputType = {
@@ -7542,6 +7560,7 @@ export namespace Prisma {
     updatedAt: number
     domainId: number
     intent: number
+    isCustom: number
     _all: number
   }
 
@@ -7571,6 +7590,7 @@ export namespace Prisma {
     updatedAt?: true
     domainId?: true
     intent?: true
+    isCustom?: true
   }
 
   export type KeywordMaxAggregateInputType = {
@@ -7584,6 +7604,7 @@ export namespace Prisma {
     updatedAt?: true
     domainId?: true
     intent?: true
+    isCustom?: true
   }
 
   export type KeywordCountAggregateInputType = {
@@ -7597,6 +7618,7 @@ export namespace Prisma {
     updatedAt?: true
     domainId?: true
     intent?: true
+    isCustom?: true
     _all?: true
   }
 
@@ -7697,6 +7719,7 @@ export namespace Prisma {
     updatedAt: Date
     domainId: number | null
     intent: string | null
+    isCustom: boolean
     _count: KeywordCountAggregateOutputType | null
     _avg: KeywordAvgAggregateOutputType | null
     _sum: KeywordSumAggregateOutputType | null
@@ -7729,6 +7752,7 @@ export namespace Prisma {
     updatedAt?: boolean
     domainId?: boolean
     intent?: boolean
+    isCustom?: boolean
     communityInsights?: boolean | Keyword$communityInsightsArgs<ExtArgs>
     communityMiningResults?: boolean | Keyword$communityMiningResultsArgs<ExtArgs>
     generatedIntentPhrases?: boolean | Keyword$generatedIntentPhrasesArgs<ExtArgs>
@@ -7751,6 +7775,7 @@ export namespace Prisma {
     updatedAt?: boolean
     domainId?: boolean
     intent?: boolean
+    isCustom?: boolean
     domain?: boolean | Keyword$domainArgs<ExtArgs>
   }, ExtArgs["result"]["keyword"]>
 
@@ -7766,9 +7791,10 @@ export namespace Prisma {
     updatedAt?: boolean
     domainId?: boolean
     intent?: boolean
+    isCustom?: boolean
   }
 
-  export type KeywordOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "term" | "volume" | "difficulty" | "cpc" | "isSelected" | "createdAt" | "updatedAt" | "domainId" | "intent", ExtArgs["result"]["keyword"]>
+  export type KeywordOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "term" | "volume" | "difficulty" | "cpc" | "isSelected" | "createdAt" | "updatedAt" | "domainId" | "intent" | "isCustom", ExtArgs["result"]["keyword"]>
   export type KeywordInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     communityInsights?: boolean | Keyword$communityInsightsArgs<ExtArgs>
     communityMiningResults?: boolean | Keyword$communityMiningResultsArgs<ExtArgs>
@@ -7807,6 +7833,7 @@ export namespace Prisma {
       updatedAt: Date
       domainId: number | null
       intent: string | null
+      isCustom: boolean
     }, ExtArgs["result"]["keyword"]>
     composites: {}
   }
@@ -8218,6 +8245,7 @@ export namespace Prisma {
     readonly updatedAt: FieldRef<"Keyword", 'DateTime'>
     readonly domainId: FieldRef<"Keyword", 'Int'>
     readonly intent: FieldRef<"Keyword", 'String'>
+    readonly isCustom: FieldRef<"Keyword", 'Boolean'>
   }
     
 
@@ -35416,7 +35444,8 @@ export namespace Prisma {
     customKeywords: 'customKeywords',
     intentPhrases: 'intentPhrases',
     runAllModels: 'runAllModels',
-    locationContext: 'locationContext'
+    locationContext: 'locationContext',
+    currentStep: 'currentStep'
   };
 
   export type DomainScalarFieldEnum = (typeof DomainScalarFieldEnum)[keyof typeof DomainScalarFieldEnum]
@@ -35445,7 +35474,8 @@ export namespace Prisma {
     createdAt: 'createdAt',
     updatedAt: 'updatedAt',
     domainId: 'domainId',
-    intent: 'intent'
+    intent: 'intent',
+    isCustom: 'isCustom'
   };
 
   export type KeywordScalarFieldEnum = (typeof KeywordScalarFieldEnum)[keyof typeof KeywordScalarFieldEnum]
@@ -36051,6 +36081,7 @@ export namespace Prisma {
     intentPhrases?: StringNullableFilter<"Domain"> | string | null
     runAllModels?: BoolFilter<"Domain"> | boolean
     locationContext?: StringNullableFilter<"Domain"> | string | null
+    currentStep?: IntFilter<"Domain"> | number
     analysisPhases?: AnalysisPhaseListRelationFilter
     analysisReports?: AnalysisReportListRelationFilter
     communityInsights?: CommunityInsightListRelationFilter
@@ -36089,6 +36120,7 @@ export namespace Prisma {
     intentPhrases?: SortOrderInput | SortOrder
     runAllModels?: SortOrder
     locationContext?: SortOrderInput | SortOrder
+    currentStep?: SortOrder
     analysisPhases?: AnalysisPhaseOrderByRelationAggregateInput
     analysisReports?: AnalysisReportOrderByRelationAggregateInput
     communityInsights?: CommunityInsightOrderByRelationAggregateInput
@@ -36131,6 +36163,7 @@ export namespace Prisma {
     intentPhrases?: StringNullableFilter<"Domain"> | string | null
     runAllModels?: BoolFilter<"Domain"> | boolean
     locationContext?: StringNullableFilter<"Domain"> | string | null
+    currentStep?: IntFilter<"Domain"> | number
     analysisPhases?: AnalysisPhaseListRelationFilter
     analysisReports?: AnalysisReportListRelationFilter
     communityInsights?: CommunityInsightListRelationFilter
@@ -36169,6 +36202,7 @@ export namespace Prisma {
     intentPhrases?: SortOrderInput | SortOrder
     runAllModels?: SortOrder
     locationContext?: SortOrderInput | SortOrder
+    currentStep?: SortOrder
     _count?: DomainCountOrderByAggregateInput
     _avg?: DomainAvgOrderByAggregateInput
     _max?: DomainMaxOrderByAggregateInput
@@ -36192,6 +36226,7 @@ export namespace Prisma {
     intentPhrases?: StringNullableWithAggregatesFilter<"Domain"> | string | null
     runAllModels?: BoolWithAggregatesFilter<"Domain"> | boolean
     locationContext?: StringNullableWithAggregatesFilter<"Domain"> | string | null
+    currentStep?: IntWithAggregatesFilter<"Domain"> | number
   }
 
   export type CrawlResultWhereInput = {
@@ -36275,6 +36310,7 @@ export namespace Prisma {
     updatedAt?: DateTimeFilter<"Keyword"> | Date | string
     domainId?: IntNullableFilter<"Keyword"> | number | null
     intent?: StringNullableFilter<"Keyword"> | string | null
+    isCustom?: BoolFilter<"Keyword"> | boolean
     communityInsights?: CommunityInsightListRelationFilter
     communityMiningResults?: CommunityMiningResultListRelationFilter
     generatedIntentPhrases?: GeneratedIntentPhraseListRelationFilter
@@ -36296,6 +36332,7 @@ export namespace Prisma {
     updatedAt?: SortOrder
     domainId?: SortOrderInput | SortOrder
     intent?: SortOrderInput | SortOrder
+    isCustom?: SortOrder
     communityInsights?: CommunityInsightOrderByRelationAggregateInput
     communityMiningResults?: CommunityMiningResultOrderByRelationAggregateInput
     generatedIntentPhrases?: GeneratedIntentPhraseOrderByRelationAggregateInput
@@ -36321,6 +36358,7 @@ export namespace Prisma {
     updatedAt?: DateTimeFilter<"Keyword"> | Date | string
     domainId?: IntNullableFilter<"Keyword"> | number | null
     intent?: StringNullableFilter<"Keyword"> | string | null
+    isCustom?: BoolFilter<"Keyword"> | boolean
     communityInsights?: CommunityInsightListRelationFilter
     communityMiningResults?: CommunityMiningResultListRelationFilter
     generatedIntentPhrases?: GeneratedIntentPhraseListRelationFilter
@@ -36342,6 +36380,7 @@ export namespace Prisma {
     updatedAt?: SortOrder
     domainId?: SortOrderInput | SortOrder
     intent?: SortOrderInput | SortOrder
+    isCustom?: SortOrder
     _count?: KeywordCountOrderByAggregateInput
     _avg?: KeywordAvgOrderByAggregateInput
     _max?: KeywordMaxOrderByAggregateInput
@@ -36363,6 +36402,7 @@ export namespace Prisma {
     updatedAt?: DateTimeWithAggregatesFilter<"Keyword"> | Date | string
     domainId?: IntNullableWithAggregatesFilter<"Keyword"> | number | null
     intent?: StringNullableWithAggregatesFilter<"Keyword"> | string | null
+    isCustom?: BoolWithAggregatesFilter<"Keyword"> | boolean
   }
 
   export type PhraseWhereInput = {
@@ -38504,6 +38544,7 @@ export namespace Prisma {
     intentPhrases?: string | null
     runAllModels?: boolean
     locationContext?: string | null
+    currentStep?: number
     analysisPhases?: AnalysisPhaseCreateNestedManyWithoutDomainInput
     analysisReports?: AnalysisReportCreateNestedManyWithoutDomainInput
     communityInsights?: CommunityInsightCreateNestedManyWithoutDomainInput
@@ -38542,6 +38583,7 @@ export namespace Prisma {
     intentPhrases?: string | null
     runAllModels?: boolean
     locationContext?: string | null
+    currentStep?: number
     analysisPhases?: AnalysisPhaseUncheckedCreateNestedManyWithoutDomainInput
     analysisReports?: AnalysisReportUncheckedCreateNestedManyWithoutDomainInput
     communityInsights?: CommunityInsightUncheckedCreateNestedManyWithoutDomainInput
@@ -38577,6 +38619,7 @@ export namespace Prisma {
     intentPhrases?: NullableStringFieldUpdateOperationsInput | string | null
     runAllModels?: BoolFieldUpdateOperationsInput | boolean
     locationContext?: NullableStringFieldUpdateOperationsInput | string | null
+    currentStep?: IntFieldUpdateOperationsInput | number
     analysisPhases?: AnalysisPhaseUpdateManyWithoutDomainNestedInput
     analysisReports?: AnalysisReportUpdateManyWithoutDomainNestedInput
     communityInsights?: CommunityInsightUpdateManyWithoutDomainNestedInput
@@ -38615,6 +38658,7 @@ export namespace Prisma {
     intentPhrases?: NullableStringFieldUpdateOperationsInput | string | null
     runAllModels?: BoolFieldUpdateOperationsInput | boolean
     locationContext?: NullableStringFieldUpdateOperationsInput | string | null
+    currentStep?: IntFieldUpdateOperationsInput | number
     analysisPhases?: AnalysisPhaseUncheckedUpdateManyWithoutDomainNestedInput
     analysisReports?: AnalysisReportUncheckedUpdateManyWithoutDomainNestedInput
     communityInsights?: CommunityInsightUncheckedUpdateManyWithoutDomainNestedInput
@@ -38652,6 +38696,7 @@ export namespace Prisma {
     intentPhrases?: string | null
     runAllModels?: boolean
     locationContext?: string | null
+    currentStep?: number
   }
 
   export type DomainUpdateManyMutationInput = {
@@ -38665,6 +38710,7 @@ export namespace Prisma {
     intentPhrases?: NullableStringFieldUpdateOperationsInput | string | null
     runAllModels?: BoolFieldUpdateOperationsInput | boolean
     locationContext?: NullableStringFieldUpdateOperationsInput | string | null
+    currentStep?: IntFieldUpdateOperationsInput | number
   }
 
   export type DomainUncheckedUpdateManyInput = {
@@ -38680,6 +38726,7 @@ export namespace Prisma {
     intentPhrases?: NullableStringFieldUpdateOperationsInput | string | null
     runAllModels?: BoolFieldUpdateOperationsInput | boolean
     locationContext?: NullableStringFieldUpdateOperationsInput | string | null
+    currentStep?: IntFieldUpdateOperationsInput | number
   }
 
   export type CrawlResultCreateInput = {
@@ -38757,6 +38804,7 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     intent?: string | null
+    isCustom?: boolean
     communityInsights?: CommunityInsightCreateNestedManyWithoutKeywordInput
     communityMiningResults?: CommunityMiningResultCreateNestedManyWithoutKeywordInput
     generatedIntentPhrases?: GeneratedIntentPhraseCreateNestedManyWithoutKeywordInput
@@ -38778,6 +38826,7 @@ export namespace Prisma {
     updatedAt?: Date | string
     domainId?: number | null
     intent?: string | null
+    isCustom?: boolean
     communityInsights?: CommunityInsightUncheckedCreateNestedManyWithoutKeywordInput
     communityMiningResults?: CommunityMiningResultUncheckedCreateNestedManyWithoutKeywordInput
     generatedIntentPhrases?: GeneratedIntentPhraseUncheckedCreateNestedManyWithoutKeywordInput
@@ -38796,6 +38845,7 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     intent?: NullableStringFieldUpdateOperationsInput | string | null
+    isCustom?: BoolFieldUpdateOperationsInput | boolean
     communityInsights?: CommunityInsightUpdateManyWithoutKeywordNestedInput
     communityMiningResults?: CommunityMiningResultUpdateManyWithoutKeywordNestedInput
     generatedIntentPhrases?: GeneratedIntentPhraseUpdateManyWithoutKeywordNestedInput
@@ -38817,6 +38867,7 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     domainId?: NullableIntFieldUpdateOperationsInput | number | null
     intent?: NullableStringFieldUpdateOperationsInput | string | null
+    isCustom?: BoolFieldUpdateOperationsInput | boolean
     communityInsights?: CommunityInsightUncheckedUpdateManyWithoutKeywordNestedInput
     communityMiningResults?: CommunityMiningResultUncheckedUpdateManyWithoutKeywordNestedInput
     generatedIntentPhrases?: GeneratedIntentPhraseUncheckedUpdateManyWithoutKeywordNestedInput
@@ -38837,6 +38888,7 @@ export namespace Prisma {
     updatedAt?: Date | string
     domainId?: number | null
     intent?: string | null
+    isCustom?: boolean
   }
 
   export type KeywordUpdateManyMutationInput = {
@@ -38848,6 +38900,7 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     intent?: NullableStringFieldUpdateOperationsInput | string | null
+    isCustom?: BoolFieldUpdateOperationsInput | boolean
   }
 
   export type KeywordUncheckedUpdateManyInput = {
@@ -38861,6 +38914,7 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     domainId?: NullableIntFieldUpdateOperationsInput | number | null
     intent?: NullableStringFieldUpdateOperationsInput | string | null
+    isCustom?: BoolFieldUpdateOperationsInput | boolean
   }
 
   export type PhraseCreateInput = {
@@ -41471,11 +41525,13 @@ export namespace Prisma {
     intentPhrases?: SortOrder
     runAllModels?: SortOrder
     locationContext?: SortOrder
+    currentStep?: SortOrder
   }
 
   export type DomainAvgOrderByAggregateInput = {
     id?: SortOrder
     userId?: SortOrder
+    currentStep?: SortOrder
   }
 
   export type DomainMaxOrderByAggregateInput = {
@@ -41491,6 +41547,7 @@ export namespace Prisma {
     intentPhrases?: SortOrder
     runAllModels?: SortOrder
     locationContext?: SortOrder
+    currentStep?: SortOrder
   }
 
   export type DomainMinOrderByAggregateInput = {
@@ -41506,11 +41563,13 @@ export namespace Prisma {
     intentPhrases?: SortOrder
     runAllModels?: SortOrder
     locationContext?: SortOrder
+    currentStep?: SortOrder
   }
 
   export type DomainSumOrderByAggregateInput = {
     id?: SortOrder
     userId?: SortOrder
+    currentStep?: SortOrder
   }
 
   export type IntNullableWithAggregatesFilter<$PrismaModel = never> = {
@@ -41623,6 +41682,7 @@ export namespace Prisma {
     updatedAt?: SortOrder
     domainId?: SortOrder
     intent?: SortOrder
+    isCustom?: SortOrder
   }
 
   export type KeywordAvgOrderByAggregateInput = {
@@ -41643,6 +41703,7 @@ export namespace Prisma {
     updatedAt?: SortOrder
     domainId?: SortOrder
     intent?: SortOrder
+    isCustom?: SortOrder
   }
 
   export type KeywordMinOrderByAggregateInput = {
@@ -41656,6 +41717,7 @@ export namespace Prisma {
     updatedAt?: SortOrder
     domainId?: SortOrder
     intent?: SortOrder
+    isCustom?: SortOrder
   }
 
   export type KeywordSumOrderByAggregateInput = {
@@ -45430,6 +45492,7 @@ export namespace Prisma {
     intentPhrases?: string | null
     runAllModels?: boolean
     locationContext?: string | null
+    currentStep?: number
     analysisPhases?: AnalysisPhaseCreateNestedManyWithoutDomainInput
     analysisReports?: AnalysisReportCreateNestedManyWithoutDomainInput
     communityInsights?: CommunityInsightCreateNestedManyWithoutDomainInput
@@ -45466,6 +45529,7 @@ export namespace Prisma {
     intentPhrases?: string | null
     runAllModels?: boolean
     locationContext?: string | null
+    currentStep?: number
     analysisPhases?: AnalysisPhaseUncheckedCreateNestedManyWithoutDomainInput
     analysisReports?: AnalysisReportUncheckedCreateNestedManyWithoutDomainInput
     communityInsights?: CommunityInsightUncheckedCreateNestedManyWithoutDomainInput
@@ -45532,6 +45596,7 @@ export namespace Prisma {
     intentPhrases?: StringNullableFilter<"Domain"> | string | null
     runAllModels?: BoolFilter<"Domain"> | boolean
     locationContext?: StringNullableFilter<"Domain"> | string | null
+    currentStep?: IntFilter<"Domain"> | number
   }
 
   export type AnalysisPhaseCreateWithoutDomainInput = {
@@ -45957,6 +46022,7 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     intent?: string | null
+    isCustom?: boolean
     communityInsights?: CommunityInsightCreateNestedManyWithoutKeywordInput
     communityMiningResults?: CommunityMiningResultCreateNestedManyWithoutKeywordInput
     generatedIntentPhrases?: GeneratedIntentPhraseCreateNestedManyWithoutKeywordInput
@@ -45976,6 +46042,7 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     intent?: string | null
+    isCustom?: boolean
     communityInsights?: CommunityInsightUncheckedCreateNestedManyWithoutKeywordInput
     communityMiningResults?: CommunityMiningResultUncheckedCreateNestedManyWithoutKeywordInput
     generatedIntentPhrases?: GeneratedIntentPhraseUncheckedCreateNestedManyWithoutKeywordInput
@@ -46724,6 +46791,7 @@ export namespace Prisma {
     updatedAt?: DateTimeFilter<"Keyword"> | Date | string
     domainId?: IntNullableFilter<"Keyword"> | number | null
     intent?: StringNullableFilter<"Keyword"> | string | null
+    isCustom?: BoolFilter<"Keyword"> | boolean
   }
 
   export type KeywordAnalysisUpsertWithWhereUniqueWithoutDomainInput = {
@@ -47022,6 +47090,7 @@ export namespace Prisma {
     intentPhrases?: string | null
     runAllModels?: boolean
     locationContext?: string | null
+    currentStep?: number
     analysisPhases?: AnalysisPhaseCreateNestedManyWithoutDomainInput
     analysisReports?: AnalysisReportCreateNestedManyWithoutDomainInput
     communityInsights?: CommunityInsightCreateNestedManyWithoutDomainInput
@@ -47059,6 +47128,7 @@ export namespace Prisma {
     intentPhrases?: string | null
     runAllModels?: boolean
     locationContext?: string | null
+    currentStep?: number
     analysisPhases?: AnalysisPhaseUncheckedCreateNestedManyWithoutDomainInput
     analysisReports?: AnalysisReportUncheckedCreateNestedManyWithoutDomainInput
     communityInsights?: CommunityInsightUncheckedCreateNestedManyWithoutDomainInput
@@ -47109,6 +47179,7 @@ export namespace Prisma {
     intentPhrases?: NullableStringFieldUpdateOperationsInput | string | null
     runAllModels?: BoolFieldUpdateOperationsInput | boolean
     locationContext?: NullableStringFieldUpdateOperationsInput | string | null
+    currentStep?: IntFieldUpdateOperationsInput | number
     analysisPhases?: AnalysisPhaseUpdateManyWithoutDomainNestedInput
     analysisReports?: AnalysisReportUpdateManyWithoutDomainNestedInput
     communityInsights?: CommunityInsightUpdateManyWithoutDomainNestedInput
@@ -47146,6 +47217,7 @@ export namespace Prisma {
     intentPhrases?: NullableStringFieldUpdateOperationsInput | string | null
     runAllModels?: BoolFieldUpdateOperationsInput | boolean
     locationContext?: NullableStringFieldUpdateOperationsInput | string | null
+    currentStep?: IntFieldUpdateOperationsInput | number
     analysisPhases?: AnalysisPhaseUncheckedUpdateManyWithoutDomainNestedInput
     analysisReports?: AnalysisReportUncheckedUpdateManyWithoutDomainNestedInput
     communityInsights?: CommunityInsightUncheckedUpdateManyWithoutDomainNestedInput
@@ -47314,6 +47386,7 @@ export namespace Prisma {
     intentPhrases?: string | null
     runAllModels?: boolean
     locationContext?: string | null
+    currentStep?: number
     analysisPhases?: AnalysisPhaseCreateNestedManyWithoutDomainInput
     analysisReports?: AnalysisReportCreateNestedManyWithoutDomainInput
     communityInsights?: CommunityInsightCreateNestedManyWithoutDomainInput
@@ -47351,6 +47424,7 @@ export namespace Prisma {
     intentPhrases?: string | null
     runAllModels?: boolean
     locationContext?: string | null
+    currentStep?: number
     analysisPhases?: AnalysisPhaseUncheckedCreateNestedManyWithoutDomainInput
     analysisReports?: AnalysisReportUncheckedCreateNestedManyWithoutDomainInput
     communityInsights?: CommunityInsightUncheckedCreateNestedManyWithoutDomainInput
@@ -47562,6 +47636,7 @@ export namespace Prisma {
     intentPhrases?: NullableStringFieldUpdateOperationsInput | string | null
     runAllModels?: BoolFieldUpdateOperationsInput | boolean
     locationContext?: NullableStringFieldUpdateOperationsInput | string | null
+    currentStep?: IntFieldUpdateOperationsInput | number
     analysisPhases?: AnalysisPhaseUpdateManyWithoutDomainNestedInput
     analysisReports?: AnalysisReportUpdateManyWithoutDomainNestedInput
     communityInsights?: CommunityInsightUpdateManyWithoutDomainNestedInput
@@ -47599,6 +47674,7 @@ export namespace Prisma {
     intentPhrases?: NullableStringFieldUpdateOperationsInput | string | null
     runAllModels?: BoolFieldUpdateOperationsInput | boolean
     locationContext?: NullableStringFieldUpdateOperationsInput | string | null
+    currentStep?: IntFieldUpdateOperationsInput | number
     analysisPhases?: AnalysisPhaseUncheckedUpdateManyWithoutDomainNestedInput
     analysisReports?: AnalysisReportUncheckedUpdateManyWithoutDomainNestedInput
     communityInsights?: CommunityInsightUncheckedUpdateManyWithoutDomainNestedInput
@@ -47696,6 +47772,7 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     intent?: string | null
+    isCustom?: boolean
     communityInsights?: CommunityInsightCreateNestedManyWithoutKeywordInput
     communityMiningResults?: CommunityMiningResultCreateNestedManyWithoutKeywordInput
     generatedIntentPhrases?: GeneratedIntentPhraseCreateNestedManyWithoutKeywordInput
@@ -47716,6 +47793,7 @@ export namespace Prisma {
     updatedAt?: Date | string
     domainId?: number | null
     intent?: string | null
+    isCustom?: boolean
     communityInsights?: CommunityInsightUncheckedCreateNestedManyWithoutKeywordInput
     communityMiningResults?: CommunityMiningResultUncheckedCreateNestedManyWithoutKeywordInput
     generatedIntentPhrases?: GeneratedIntentPhraseUncheckedCreateNestedManyWithoutKeywordInput
@@ -47795,6 +47873,7 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     intent?: NullableStringFieldUpdateOperationsInput | string | null
+    isCustom?: BoolFieldUpdateOperationsInput | boolean
     communityInsights?: CommunityInsightUpdateManyWithoutKeywordNestedInput
     communityMiningResults?: CommunityMiningResultUpdateManyWithoutKeywordNestedInput
     generatedIntentPhrases?: GeneratedIntentPhraseUpdateManyWithoutKeywordNestedInput
@@ -47815,6 +47894,7 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     domainId?: NullableIntFieldUpdateOperationsInput | number | null
     intent?: NullableStringFieldUpdateOperationsInput | string | null
+    isCustom?: BoolFieldUpdateOperationsInput | boolean
     communityInsights?: CommunityInsightUncheckedUpdateManyWithoutKeywordNestedInput
     communityMiningResults?: CommunityMiningResultUncheckedUpdateManyWithoutKeywordNestedInput
     generatedIntentPhrases?: GeneratedIntentPhraseUncheckedUpdateManyWithoutKeywordNestedInput
@@ -47978,6 +48058,7 @@ export namespace Prisma {
     intentPhrases?: string | null
     runAllModels?: boolean
     locationContext?: string | null
+    currentStep?: number
     analysisPhases?: AnalysisPhaseCreateNestedManyWithoutDomainInput
     communityInsights?: CommunityInsightCreateNestedManyWithoutDomainInput
     communityMiningResults?: CommunityMiningResultCreateNestedManyWithoutDomainInput
@@ -48015,6 +48096,7 @@ export namespace Prisma {
     intentPhrases?: string | null
     runAllModels?: boolean
     locationContext?: string | null
+    currentStep?: number
     analysisPhases?: AnalysisPhaseUncheckedCreateNestedManyWithoutDomainInput
     communityInsights?: CommunityInsightUncheckedCreateNestedManyWithoutDomainInput
     communityMiningResults?: CommunityMiningResultUncheckedCreateNestedManyWithoutDomainInput
@@ -48065,6 +48147,7 @@ export namespace Prisma {
     intentPhrases?: NullableStringFieldUpdateOperationsInput | string | null
     runAllModels?: BoolFieldUpdateOperationsInput | boolean
     locationContext?: NullableStringFieldUpdateOperationsInput | string | null
+    currentStep?: IntFieldUpdateOperationsInput | number
     analysisPhases?: AnalysisPhaseUpdateManyWithoutDomainNestedInput
     communityInsights?: CommunityInsightUpdateManyWithoutDomainNestedInput
     communityMiningResults?: CommunityMiningResultUpdateManyWithoutDomainNestedInput
@@ -48102,6 +48185,7 @@ export namespace Prisma {
     intentPhrases?: NullableStringFieldUpdateOperationsInput | string | null
     runAllModels?: BoolFieldUpdateOperationsInput | boolean
     locationContext?: NullableStringFieldUpdateOperationsInput | string | null
+    currentStep?: IntFieldUpdateOperationsInput | number
     analysisPhases?: AnalysisPhaseUncheckedUpdateManyWithoutDomainNestedInput
     communityInsights?: CommunityInsightUncheckedUpdateManyWithoutDomainNestedInput
     communityMiningResults?: CommunityMiningResultUncheckedUpdateManyWithoutDomainNestedInput
@@ -48136,6 +48220,7 @@ export namespace Prisma {
     intentPhrases?: string | null
     runAllModels?: boolean
     locationContext?: string | null
+    currentStep?: number
     analysisPhases?: AnalysisPhaseCreateNestedManyWithoutDomainInput
     analysisReports?: AnalysisReportCreateNestedManyWithoutDomainInput
     communityInsights?: CommunityInsightCreateNestedManyWithoutDomainInput
@@ -48173,6 +48258,7 @@ export namespace Prisma {
     intentPhrases?: string | null
     runAllModels?: boolean
     locationContext?: string | null
+    currentStep?: number
     analysisPhases?: AnalysisPhaseUncheckedCreateNestedManyWithoutDomainInput
     analysisReports?: AnalysisReportUncheckedCreateNestedManyWithoutDomainInput
     communityInsights?: CommunityInsightUncheckedCreateNestedManyWithoutDomainInput
@@ -48223,6 +48309,7 @@ export namespace Prisma {
     intentPhrases?: NullableStringFieldUpdateOperationsInput | string | null
     runAllModels?: BoolFieldUpdateOperationsInput | boolean
     locationContext?: NullableStringFieldUpdateOperationsInput | string | null
+    currentStep?: IntFieldUpdateOperationsInput | number
     analysisPhases?: AnalysisPhaseUpdateManyWithoutDomainNestedInput
     analysisReports?: AnalysisReportUpdateManyWithoutDomainNestedInput
     communityInsights?: CommunityInsightUpdateManyWithoutDomainNestedInput
@@ -48260,6 +48347,7 @@ export namespace Prisma {
     intentPhrases?: NullableStringFieldUpdateOperationsInput | string | null
     runAllModels?: BoolFieldUpdateOperationsInput | boolean
     locationContext?: NullableStringFieldUpdateOperationsInput | string | null
+    currentStep?: IntFieldUpdateOperationsInput | number
     analysisPhases?: AnalysisPhaseUncheckedUpdateManyWithoutDomainNestedInput
     analysisReports?: AnalysisReportUncheckedUpdateManyWithoutDomainNestedInput
     communityInsights?: CommunityInsightUncheckedUpdateManyWithoutDomainNestedInput
@@ -48294,6 +48382,7 @@ export namespace Prisma {
     intentPhrases?: string | null
     runAllModels?: boolean
     locationContext?: string | null
+    currentStep?: number
     analysisPhases?: AnalysisPhaseCreateNestedManyWithoutDomainInput
     analysisReports?: AnalysisReportCreateNestedManyWithoutDomainInput
     communityInsights?: CommunityInsightCreateNestedManyWithoutDomainInput
@@ -48331,6 +48420,7 @@ export namespace Prisma {
     intentPhrases?: string | null
     runAllModels?: boolean
     locationContext?: string | null
+    currentStep?: number
     analysisPhases?: AnalysisPhaseUncheckedCreateNestedManyWithoutDomainInput
     analysisReports?: AnalysisReportUncheckedCreateNestedManyWithoutDomainInput
     communityInsights?: CommunityInsightUncheckedCreateNestedManyWithoutDomainInput
@@ -48381,6 +48471,7 @@ export namespace Prisma {
     intentPhrases?: NullableStringFieldUpdateOperationsInput | string | null
     runAllModels?: BoolFieldUpdateOperationsInput | boolean
     locationContext?: NullableStringFieldUpdateOperationsInput | string | null
+    currentStep?: IntFieldUpdateOperationsInput | number
     analysisPhases?: AnalysisPhaseUpdateManyWithoutDomainNestedInput
     analysisReports?: AnalysisReportUpdateManyWithoutDomainNestedInput
     communityInsights?: CommunityInsightUpdateManyWithoutDomainNestedInput
@@ -48418,6 +48509,7 @@ export namespace Prisma {
     intentPhrases?: NullableStringFieldUpdateOperationsInput | string | null
     runAllModels?: BoolFieldUpdateOperationsInput | boolean
     locationContext?: NullableStringFieldUpdateOperationsInput | string | null
+    currentStep?: IntFieldUpdateOperationsInput | number
     analysisPhases?: AnalysisPhaseUncheckedUpdateManyWithoutDomainNestedInput
     analysisReports?: AnalysisReportUncheckedUpdateManyWithoutDomainNestedInput
     communityInsights?: CommunityInsightUncheckedUpdateManyWithoutDomainNestedInput
@@ -48452,6 +48544,7 @@ export namespace Prisma {
     intentPhrases?: string | null
     runAllModels?: boolean
     locationContext?: string | null
+    currentStep?: number
     analysisPhases?: AnalysisPhaseCreateNestedManyWithoutDomainInput
     analysisReports?: AnalysisReportCreateNestedManyWithoutDomainInput
     communityInsights?: CommunityInsightCreateNestedManyWithoutDomainInput
@@ -48489,6 +48582,7 @@ export namespace Prisma {
     intentPhrases?: string | null
     runAllModels?: boolean
     locationContext?: string | null
+    currentStep?: number
     analysisPhases?: AnalysisPhaseUncheckedCreateNestedManyWithoutDomainInput
     analysisReports?: AnalysisReportUncheckedCreateNestedManyWithoutDomainInput
     communityInsights?: CommunityInsightUncheckedCreateNestedManyWithoutDomainInput
@@ -48539,6 +48633,7 @@ export namespace Prisma {
     intentPhrases?: NullableStringFieldUpdateOperationsInput | string | null
     runAllModels?: BoolFieldUpdateOperationsInput | boolean
     locationContext?: NullableStringFieldUpdateOperationsInput | string | null
+    currentStep?: IntFieldUpdateOperationsInput | number
     analysisPhases?: AnalysisPhaseUpdateManyWithoutDomainNestedInput
     analysisReports?: AnalysisReportUpdateManyWithoutDomainNestedInput
     communityInsights?: CommunityInsightUpdateManyWithoutDomainNestedInput
@@ -48576,6 +48671,7 @@ export namespace Prisma {
     intentPhrases?: NullableStringFieldUpdateOperationsInput | string | null
     runAllModels?: BoolFieldUpdateOperationsInput | boolean
     locationContext?: NullableStringFieldUpdateOperationsInput | string | null
+    currentStep?: IntFieldUpdateOperationsInput | number
     analysisPhases?: AnalysisPhaseUncheckedUpdateManyWithoutDomainNestedInput
     analysisReports?: AnalysisReportUncheckedUpdateManyWithoutDomainNestedInput
     communityInsights?: CommunityInsightUncheckedUpdateManyWithoutDomainNestedInput
@@ -48610,6 +48706,7 @@ export namespace Prisma {
     intentPhrases?: string | null
     runAllModels?: boolean
     locationContext?: string | null
+    currentStep?: number
     analysisPhases?: AnalysisPhaseCreateNestedManyWithoutDomainInput
     analysisReports?: AnalysisReportCreateNestedManyWithoutDomainInput
     communityInsights?: CommunityInsightCreateNestedManyWithoutDomainInput
@@ -48647,6 +48744,7 @@ export namespace Prisma {
     intentPhrases?: string | null
     runAllModels?: boolean
     locationContext?: string | null
+    currentStep?: number
     analysisPhases?: AnalysisPhaseUncheckedCreateNestedManyWithoutDomainInput
     analysisReports?: AnalysisReportUncheckedCreateNestedManyWithoutDomainInput
     communityInsights?: CommunityInsightUncheckedCreateNestedManyWithoutDomainInput
@@ -48697,6 +48795,7 @@ export namespace Prisma {
     intentPhrases?: NullableStringFieldUpdateOperationsInput | string | null
     runAllModels?: BoolFieldUpdateOperationsInput | boolean
     locationContext?: NullableStringFieldUpdateOperationsInput | string | null
+    currentStep?: IntFieldUpdateOperationsInput | number
     analysisPhases?: AnalysisPhaseUpdateManyWithoutDomainNestedInput
     analysisReports?: AnalysisReportUpdateManyWithoutDomainNestedInput
     communityInsights?: CommunityInsightUpdateManyWithoutDomainNestedInput
@@ -48734,6 +48833,7 @@ export namespace Prisma {
     intentPhrases?: NullableStringFieldUpdateOperationsInput | string | null
     runAllModels?: BoolFieldUpdateOperationsInput | boolean
     locationContext?: NullableStringFieldUpdateOperationsInput | string | null
+    currentStep?: IntFieldUpdateOperationsInput | number
     analysisPhases?: AnalysisPhaseUncheckedUpdateManyWithoutDomainNestedInput
     analysisReports?: AnalysisReportUncheckedUpdateManyWithoutDomainNestedInput
     communityInsights?: CommunityInsightUncheckedUpdateManyWithoutDomainNestedInput
@@ -48768,6 +48868,7 @@ export namespace Prisma {
     intentPhrases?: string | null
     runAllModels?: boolean
     locationContext?: string | null
+    currentStep?: number
     analysisPhases?: AnalysisPhaseCreateNestedManyWithoutDomainInput
     analysisReports?: AnalysisReportCreateNestedManyWithoutDomainInput
     communityInsights?: CommunityInsightCreateNestedManyWithoutDomainInput
@@ -48805,6 +48906,7 @@ export namespace Prisma {
     intentPhrases?: string | null
     runAllModels?: boolean
     locationContext?: string | null
+    currentStep?: number
     analysisPhases?: AnalysisPhaseUncheckedCreateNestedManyWithoutDomainInput
     analysisReports?: AnalysisReportUncheckedCreateNestedManyWithoutDomainInput
     communityInsights?: CommunityInsightUncheckedCreateNestedManyWithoutDomainInput
@@ -48855,6 +48957,7 @@ export namespace Prisma {
     intentPhrases?: NullableStringFieldUpdateOperationsInput | string | null
     runAllModels?: BoolFieldUpdateOperationsInput | boolean
     locationContext?: NullableStringFieldUpdateOperationsInput | string | null
+    currentStep?: IntFieldUpdateOperationsInput | number
     analysisPhases?: AnalysisPhaseUpdateManyWithoutDomainNestedInput
     analysisReports?: AnalysisReportUpdateManyWithoutDomainNestedInput
     communityInsights?: CommunityInsightUpdateManyWithoutDomainNestedInput
@@ -48892,6 +48995,7 @@ export namespace Prisma {
     intentPhrases?: NullableStringFieldUpdateOperationsInput | string | null
     runAllModels?: BoolFieldUpdateOperationsInput | boolean
     locationContext?: NullableStringFieldUpdateOperationsInput | string | null
+    currentStep?: IntFieldUpdateOperationsInput | number
     analysisPhases?: AnalysisPhaseUncheckedUpdateManyWithoutDomainNestedInput
     analysisReports?: AnalysisReportUncheckedUpdateManyWithoutDomainNestedInput
     communityInsights?: CommunityInsightUncheckedUpdateManyWithoutDomainNestedInput
@@ -48926,6 +49030,7 @@ export namespace Prisma {
     intentPhrases?: string | null
     runAllModels?: boolean
     locationContext?: string | null
+    currentStep?: number
     analysisPhases?: AnalysisPhaseCreateNestedManyWithoutDomainInput
     analysisReports?: AnalysisReportCreateNestedManyWithoutDomainInput
     communityInsights?: CommunityInsightCreateNestedManyWithoutDomainInput
@@ -48963,6 +49068,7 @@ export namespace Prisma {
     intentPhrases?: string | null
     runAllModels?: boolean
     locationContext?: string | null
+    currentStep?: number
     analysisPhases?: AnalysisPhaseUncheckedCreateNestedManyWithoutDomainInput
     analysisReports?: AnalysisReportUncheckedCreateNestedManyWithoutDomainInput
     communityInsights?: CommunityInsightUncheckedCreateNestedManyWithoutDomainInput
@@ -49013,6 +49119,7 @@ export namespace Prisma {
     intentPhrases?: NullableStringFieldUpdateOperationsInput | string | null
     runAllModels?: BoolFieldUpdateOperationsInput | boolean
     locationContext?: NullableStringFieldUpdateOperationsInput | string | null
+    currentStep?: IntFieldUpdateOperationsInput | number
     analysisPhases?: AnalysisPhaseUpdateManyWithoutDomainNestedInput
     analysisReports?: AnalysisReportUpdateManyWithoutDomainNestedInput
     communityInsights?: CommunityInsightUpdateManyWithoutDomainNestedInput
@@ -49050,6 +49157,7 @@ export namespace Prisma {
     intentPhrases?: NullableStringFieldUpdateOperationsInput | string | null
     runAllModels?: BoolFieldUpdateOperationsInput | boolean
     locationContext?: NullableStringFieldUpdateOperationsInput | string | null
+    currentStep?: IntFieldUpdateOperationsInput | number
     analysisPhases?: AnalysisPhaseUncheckedUpdateManyWithoutDomainNestedInput
     analysisReports?: AnalysisReportUncheckedUpdateManyWithoutDomainNestedInput
     communityInsights?: CommunityInsightUncheckedUpdateManyWithoutDomainNestedInput
@@ -49084,6 +49192,7 @@ export namespace Prisma {
     intentPhrases?: string | null
     runAllModels?: boolean
     locationContext?: string | null
+    currentStep?: number
     analysisReports?: AnalysisReportCreateNestedManyWithoutDomainInput
     communityInsights?: CommunityInsightCreateNestedManyWithoutDomainInput
     communityMiningResults?: CommunityMiningResultCreateNestedManyWithoutDomainInput
@@ -49121,6 +49230,7 @@ export namespace Prisma {
     intentPhrases?: string | null
     runAllModels?: boolean
     locationContext?: string | null
+    currentStep?: number
     analysisReports?: AnalysisReportUncheckedCreateNestedManyWithoutDomainInput
     communityInsights?: CommunityInsightUncheckedCreateNestedManyWithoutDomainInput
     communityMiningResults?: CommunityMiningResultUncheckedCreateNestedManyWithoutDomainInput
@@ -49171,6 +49281,7 @@ export namespace Prisma {
     intentPhrases?: NullableStringFieldUpdateOperationsInput | string | null
     runAllModels?: BoolFieldUpdateOperationsInput | boolean
     locationContext?: NullableStringFieldUpdateOperationsInput | string | null
+    currentStep?: IntFieldUpdateOperationsInput | number
     analysisReports?: AnalysisReportUpdateManyWithoutDomainNestedInput
     communityInsights?: CommunityInsightUpdateManyWithoutDomainNestedInput
     communityMiningResults?: CommunityMiningResultUpdateManyWithoutDomainNestedInput
@@ -49208,6 +49319,7 @@ export namespace Prisma {
     intentPhrases?: NullableStringFieldUpdateOperationsInput | string | null
     runAllModels?: BoolFieldUpdateOperationsInput | boolean
     locationContext?: NullableStringFieldUpdateOperationsInput | string | null
+    currentStep?: IntFieldUpdateOperationsInput | number
     analysisReports?: AnalysisReportUncheckedUpdateManyWithoutDomainNestedInput
     communityInsights?: CommunityInsightUncheckedUpdateManyWithoutDomainNestedInput
     communityMiningResults?: CommunityMiningResultUncheckedUpdateManyWithoutDomainNestedInput
@@ -49242,6 +49354,7 @@ export namespace Prisma {
     intentPhrases?: string | null
     runAllModels?: boolean
     locationContext?: string | null
+    currentStep?: number
     analysisPhases?: AnalysisPhaseCreateNestedManyWithoutDomainInput
     analysisReports?: AnalysisReportCreateNestedManyWithoutDomainInput
     communityInsights?: CommunityInsightCreateNestedManyWithoutDomainInput
@@ -49279,6 +49392,7 @@ export namespace Prisma {
     intentPhrases?: string | null
     runAllModels?: boolean
     locationContext?: string | null
+    currentStep?: number
     analysisPhases?: AnalysisPhaseUncheckedCreateNestedManyWithoutDomainInput
     analysisReports?: AnalysisReportUncheckedCreateNestedManyWithoutDomainInput
     communityInsights?: CommunityInsightUncheckedCreateNestedManyWithoutDomainInput
@@ -49329,6 +49443,7 @@ export namespace Prisma {
     intentPhrases?: NullableStringFieldUpdateOperationsInput | string | null
     runAllModels?: BoolFieldUpdateOperationsInput | boolean
     locationContext?: NullableStringFieldUpdateOperationsInput | string | null
+    currentStep?: IntFieldUpdateOperationsInput | number
     analysisPhases?: AnalysisPhaseUpdateManyWithoutDomainNestedInput
     analysisReports?: AnalysisReportUpdateManyWithoutDomainNestedInput
     communityInsights?: CommunityInsightUpdateManyWithoutDomainNestedInput
@@ -49366,6 +49481,7 @@ export namespace Prisma {
     intentPhrases?: NullableStringFieldUpdateOperationsInput | string | null
     runAllModels?: BoolFieldUpdateOperationsInput | boolean
     locationContext?: NullableStringFieldUpdateOperationsInput | string | null
+    currentStep?: IntFieldUpdateOperationsInput | number
     analysisPhases?: AnalysisPhaseUncheckedUpdateManyWithoutDomainNestedInput
     analysisReports?: AnalysisReportUncheckedUpdateManyWithoutDomainNestedInput
     communityInsights?: CommunityInsightUncheckedUpdateManyWithoutDomainNestedInput
@@ -49400,6 +49516,7 @@ export namespace Prisma {
     intentPhrases?: string | null
     runAllModels?: boolean
     locationContext?: string | null
+    currentStep?: number
     analysisPhases?: AnalysisPhaseCreateNestedManyWithoutDomainInput
     analysisReports?: AnalysisReportCreateNestedManyWithoutDomainInput
     communityInsights?: CommunityInsightCreateNestedManyWithoutDomainInput
@@ -49437,6 +49554,7 @@ export namespace Prisma {
     intentPhrases?: string | null
     runAllModels?: boolean
     locationContext?: string | null
+    currentStep?: number
     analysisPhases?: AnalysisPhaseUncheckedCreateNestedManyWithoutDomainInput
     analysisReports?: AnalysisReportUncheckedCreateNestedManyWithoutDomainInput
     communityInsights?: CommunityInsightUncheckedCreateNestedManyWithoutDomainInput
@@ -49487,6 +49605,7 @@ export namespace Prisma {
     intentPhrases?: NullableStringFieldUpdateOperationsInput | string | null
     runAllModels?: BoolFieldUpdateOperationsInput | boolean
     locationContext?: NullableStringFieldUpdateOperationsInput | string | null
+    currentStep?: IntFieldUpdateOperationsInput | number
     analysisPhases?: AnalysisPhaseUpdateManyWithoutDomainNestedInput
     analysisReports?: AnalysisReportUpdateManyWithoutDomainNestedInput
     communityInsights?: CommunityInsightUpdateManyWithoutDomainNestedInput
@@ -49524,6 +49643,7 @@ export namespace Prisma {
     intentPhrases?: NullableStringFieldUpdateOperationsInput | string | null
     runAllModels?: BoolFieldUpdateOperationsInput | boolean
     locationContext?: NullableStringFieldUpdateOperationsInput | string | null
+    currentStep?: IntFieldUpdateOperationsInput | number
     analysisPhases?: AnalysisPhaseUncheckedUpdateManyWithoutDomainNestedInput
     analysisReports?: AnalysisReportUncheckedUpdateManyWithoutDomainNestedInput
     communityInsights?: CommunityInsightUncheckedUpdateManyWithoutDomainNestedInput
@@ -49558,6 +49678,7 @@ export namespace Prisma {
     intentPhrases?: string | null
     runAllModels?: boolean
     locationContext?: string | null
+    currentStep?: number
     analysisPhases?: AnalysisPhaseCreateNestedManyWithoutDomainInput
     analysisReports?: AnalysisReportCreateNestedManyWithoutDomainInput
     communityInsights?: CommunityInsightCreateNestedManyWithoutDomainInput
@@ -49595,6 +49716,7 @@ export namespace Prisma {
     intentPhrases?: string | null
     runAllModels?: boolean
     locationContext?: string | null
+    currentStep?: number
     analysisPhases?: AnalysisPhaseUncheckedCreateNestedManyWithoutDomainInput
     analysisReports?: AnalysisReportUncheckedCreateNestedManyWithoutDomainInput
     communityInsights?: CommunityInsightUncheckedCreateNestedManyWithoutDomainInput
@@ -49645,6 +49767,7 @@ export namespace Prisma {
     intentPhrases?: NullableStringFieldUpdateOperationsInput | string | null
     runAllModels?: BoolFieldUpdateOperationsInput | boolean
     locationContext?: NullableStringFieldUpdateOperationsInput | string | null
+    currentStep?: IntFieldUpdateOperationsInput | number
     analysisPhases?: AnalysisPhaseUpdateManyWithoutDomainNestedInput
     analysisReports?: AnalysisReportUpdateManyWithoutDomainNestedInput
     communityInsights?: CommunityInsightUpdateManyWithoutDomainNestedInput
@@ -49682,6 +49805,7 @@ export namespace Prisma {
     intentPhrases?: NullableStringFieldUpdateOperationsInput | string | null
     runAllModels?: BoolFieldUpdateOperationsInput | boolean
     locationContext?: NullableStringFieldUpdateOperationsInput | string | null
+    currentStep?: IntFieldUpdateOperationsInput | number
     analysisPhases?: AnalysisPhaseUncheckedUpdateManyWithoutDomainNestedInput
     analysisReports?: AnalysisReportUncheckedUpdateManyWithoutDomainNestedInput
     communityInsights?: CommunityInsightUncheckedUpdateManyWithoutDomainNestedInput
@@ -49716,6 +49840,7 @@ export namespace Prisma {
     intentPhrases?: string | null
     runAllModels?: boolean
     locationContext?: string | null
+    currentStep?: number
     analysisPhases?: AnalysisPhaseCreateNestedManyWithoutDomainInput
     analysisReports?: AnalysisReportCreateNestedManyWithoutDomainInput
     communityInsights?: CommunityInsightCreateNestedManyWithoutDomainInput
@@ -49753,6 +49878,7 @@ export namespace Prisma {
     intentPhrases?: string | null
     runAllModels?: boolean
     locationContext?: string | null
+    currentStep?: number
     analysisPhases?: AnalysisPhaseUncheckedCreateNestedManyWithoutDomainInput
     analysisReports?: AnalysisReportUncheckedCreateNestedManyWithoutDomainInput
     communityInsights?: CommunityInsightUncheckedCreateNestedManyWithoutDomainInput
@@ -49803,6 +49929,7 @@ export namespace Prisma {
     intentPhrases?: NullableStringFieldUpdateOperationsInput | string | null
     runAllModels?: BoolFieldUpdateOperationsInput | boolean
     locationContext?: NullableStringFieldUpdateOperationsInput | string | null
+    currentStep?: IntFieldUpdateOperationsInput | number
     analysisPhases?: AnalysisPhaseUpdateManyWithoutDomainNestedInput
     analysisReports?: AnalysisReportUpdateManyWithoutDomainNestedInput
     communityInsights?: CommunityInsightUpdateManyWithoutDomainNestedInput
@@ -49840,6 +49967,7 @@ export namespace Prisma {
     intentPhrases?: NullableStringFieldUpdateOperationsInput | string | null
     runAllModels?: BoolFieldUpdateOperationsInput | boolean
     locationContext?: NullableStringFieldUpdateOperationsInput | string | null
+    currentStep?: IntFieldUpdateOperationsInput | number
     analysisPhases?: AnalysisPhaseUncheckedUpdateManyWithoutDomainNestedInput
     analysisReports?: AnalysisReportUncheckedUpdateManyWithoutDomainNestedInput
     communityInsights?: CommunityInsightUncheckedUpdateManyWithoutDomainNestedInput
@@ -49874,6 +50002,7 @@ export namespace Prisma {
     intentPhrases?: string | null
     runAllModels?: boolean
     locationContext?: string | null
+    currentStep?: number
     analysisPhases?: AnalysisPhaseCreateNestedManyWithoutDomainInput
     analysisReports?: AnalysisReportCreateNestedManyWithoutDomainInput
     communityMiningResults?: CommunityMiningResultCreateNestedManyWithoutDomainInput
@@ -49911,6 +50040,7 @@ export namespace Prisma {
     intentPhrases?: string | null
     runAllModels?: boolean
     locationContext?: string | null
+    currentStep?: number
     analysisPhases?: AnalysisPhaseUncheckedCreateNestedManyWithoutDomainInput
     analysisReports?: AnalysisReportUncheckedCreateNestedManyWithoutDomainInput
     communityMiningResults?: CommunityMiningResultUncheckedCreateNestedManyWithoutDomainInput
@@ -49948,6 +50078,7 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     intent?: string | null
+    isCustom?: boolean
     communityMiningResults?: CommunityMiningResultCreateNestedManyWithoutKeywordInput
     generatedIntentPhrases?: GeneratedIntentPhraseCreateNestedManyWithoutKeywordInput
     intentClassificationResults?: IntentClassificationResultCreateNestedManyWithoutKeywordInput
@@ -49968,6 +50099,7 @@ export namespace Prisma {
     updatedAt?: Date | string
     domainId?: number | null
     intent?: string | null
+    isCustom?: boolean
     communityMiningResults?: CommunityMiningResultUncheckedCreateNestedManyWithoutKeywordInput
     generatedIntentPhrases?: GeneratedIntentPhraseUncheckedCreateNestedManyWithoutKeywordInput
     intentClassificationResults?: IntentClassificationResultUncheckedCreateNestedManyWithoutKeywordInput
@@ -50003,6 +50135,7 @@ export namespace Prisma {
     intentPhrases?: NullableStringFieldUpdateOperationsInput | string | null
     runAllModels?: BoolFieldUpdateOperationsInput | boolean
     locationContext?: NullableStringFieldUpdateOperationsInput | string | null
+    currentStep?: IntFieldUpdateOperationsInput | number
     analysisPhases?: AnalysisPhaseUpdateManyWithoutDomainNestedInput
     analysisReports?: AnalysisReportUpdateManyWithoutDomainNestedInput
     communityMiningResults?: CommunityMiningResultUpdateManyWithoutDomainNestedInput
@@ -50040,6 +50173,7 @@ export namespace Prisma {
     intentPhrases?: NullableStringFieldUpdateOperationsInput | string | null
     runAllModels?: BoolFieldUpdateOperationsInput | boolean
     locationContext?: NullableStringFieldUpdateOperationsInput | string | null
+    currentStep?: IntFieldUpdateOperationsInput | number
     analysisPhases?: AnalysisPhaseUncheckedUpdateManyWithoutDomainNestedInput
     analysisReports?: AnalysisReportUncheckedUpdateManyWithoutDomainNestedInput
     communityMiningResults?: CommunityMiningResultUncheckedUpdateManyWithoutDomainNestedInput
@@ -50083,6 +50217,7 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     intent?: NullableStringFieldUpdateOperationsInput | string | null
+    isCustom?: BoolFieldUpdateOperationsInput | boolean
     communityMiningResults?: CommunityMiningResultUpdateManyWithoutKeywordNestedInput
     generatedIntentPhrases?: GeneratedIntentPhraseUpdateManyWithoutKeywordNestedInput
     intentClassificationResults?: IntentClassificationResultUpdateManyWithoutKeywordNestedInput
@@ -50103,6 +50238,7 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     domainId?: NullableIntFieldUpdateOperationsInput | number | null
     intent?: NullableStringFieldUpdateOperationsInput | string | null
+    isCustom?: BoolFieldUpdateOperationsInput | boolean
     communityMiningResults?: CommunityMiningResultUncheckedUpdateManyWithoutKeywordNestedInput
     generatedIntentPhrases?: GeneratedIntentPhraseUncheckedUpdateManyWithoutKeywordNestedInput
     intentClassificationResults?: IntentClassificationResultUncheckedUpdateManyWithoutKeywordNestedInput
@@ -50122,6 +50258,7 @@ export namespace Prisma {
     intentPhrases?: string | null
     runAllModels?: boolean
     locationContext?: string | null
+    currentStep?: number
     analysisPhases?: AnalysisPhaseCreateNestedManyWithoutDomainInput
     analysisReports?: AnalysisReportCreateNestedManyWithoutDomainInput
     communityInsights?: CommunityInsightCreateNestedManyWithoutDomainInput
@@ -50159,6 +50296,7 @@ export namespace Prisma {
     intentPhrases?: string | null
     runAllModels?: boolean
     locationContext?: string | null
+    currentStep?: number
     analysisPhases?: AnalysisPhaseUncheckedCreateNestedManyWithoutDomainInput
     analysisReports?: AnalysisReportUncheckedCreateNestedManyWithoutDomainInput
     communityInsights?: CommunityInsightUncheckedCreateNestedManyWithoutDomainInput
@@ -50196,6 +50334,7 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     intent?: string | null
+    isCustom?: boolean
     communityInsights?: CommunityInsightCreateNestedManyWithoutKeywordInput
     communityMiningResults?: CommunityMiningResultCreateNestedManyWithoutKeywordInput
     generatedIntentPhrases?: GeneratedIntentPhraseCreateNestedManyWithoutKeywordInput
@@ -50216,6 +50355,7 @@ export namespace Prisma {
     updatedAt?: Date | string
     domainId?: number | null
     intent?: string | null
+    isCustom?: boolean
     communityInsights?: CommunityInsightUncheckedCreateNestedManyWithoutKeywordInput
     communityMiningResults?: CommunityMiningResultUncheckedCreateNestedManyWithoutKeywordInput
     generatedIntentPhrases?: GeneratedIntentPhraseUncheckedCreateNestedManyWithoutKeywordInput
@@ -50251,6 +50391,7 @@ export namespace Prisma {
     intentPhrases?: NullableStringFieldUpdateOperationsInput | string | null
     runAllModels?: BoolFieldUpdateOperationsInput | boolean
     locationContext?: NullableStringFieldUpdateOperationsInput | string | null
+    currentStep?: IntFieldUpdateOperationsInput | number
     analysisPhases?: AnalysisPhaseUpdateManyWithoutDomainNestedInput
     analysisReports?: AnalysisReportUpdateManyWithoutDomainNestedInput
     communityInsights?: CommunityInsightUpdateManyWithoutDomainNestedInput
@@ -50288,6 +50429,7 @@ export namespace Prisma {
     intentPhrases?: NullableStringFieldUpdateOperationsInput | string | null
     runAllModels?: BoolFieldUpdateOperationsInput | boolean
     locationContext?: NullableStringFieldUpdateOperationsInput | string | null
+    currentStep?: IntFieldUpdateOperationsInput | number
     analysisPhases?: AnalysisPhaseUncheckedUpdateManyWithoutDomainNestedInput
     analysisReports?: AnalysisReportUncheckedUpdateManyWithoutDomainNestedInput
     communityInsights?: CommunityInsightUncheckedUpdateManyWithoutDomainNestedInput
@@ -50331,6 +50473,7 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     intent?: NullableStringFieldUpdateOperationsInput | string | null
+    isCustom?: BoolFieldUpdateOperationsInput | boolean
     communityInsights?: CommunityInsightUpdateManyWithoutKeywordNestedInput
     communityMiningResults?: CommunityMiningResultUpdateManyWithoutKeywordNestedInput
     generatedIntentPhrases?: GeneratedIntentPhraseUpdateManyWithoutKeywordNestedInput
@@ -50351,6 +50494,7 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     domainId?: NullableIntFieldUpdateOperationsInput | number | null
     intent?: NullableStringFieldUpdateOperationsInput | string | null
+    isCustom?: BoolFieldUpdateOperationsInput | boolean
     communityInsights?: CommunityInsightUncheckedUpdateManyWithoutKeywordNestedInput
     communityMiningResults?: CommunityMiningResultUncheckedUpdateManyWithoutKeywordNestedInput
     generatedIntentPhrases?: GeneratedIntentPhraseUncheckedUpdateManyWithoutKeywordNestedInput
@@ -50518,6 +50662,7 @@ export namespace Prisma {
     intentPhrases?: string | null
     runAllModels?: boolean
     locationContext?: string | null
+    currentStep?: number
     analysisPhases?: AnalysisPhaseCreateNestedManyWithoutDomainInput
     analysisReports?: AnalysisReportCreateNestedManyWithoutDomainInput
     communityInsights?: CommunityInsightCreateNestedManyWithoutDomainInput
@@ -50555,6 +50700,7 @@ export namespace Prisma {
     intentPhrases?: string | null
     runAllModels?: boolean
     locationContext?: string | null
+    currentStep?: number
     analysisPhases?: AnalysisPhaseUncheckedCreateNestedManyWithoutDomainInput
     analysisReports?: AnalysisReportUncheckedCreateNestedManyWithoutDomainInput
     communityInsights?: CommunityInsightUncheckedCreateNestedManyWithoutDomainInput
@@ -50605,6 +50751,7 @@ export namespace Prisma {
     intentPhrases?: NullableStringFieldUpdateOperationsInput | string | null
     runAllModels?: BoolFieldUpdateOperationsInput | boolean
     locationContext?: NullableStringFieldUpdateOperationsInput | string | null
+    currentStep?: IntFieldUpdateOperationsInput | number
     analysisPhases?: AnalysisPhaseUpdateManyWithoutDomainNestedInput
     analysisReports?: AnalysisReportUpdateManyWithoutDomainNestedInput
     communityInsights?: CommunityInsightUpdateManyWithoutDomainNestedInput
@@ -50642,6 +50789,7 @@ export namespace Prisma {
     intentPhrases?: NullableStringFieldUpdateOperationsInput | string | null
     runAllModels?: BoolFieldUpdateOperationsInput | boolean
     locationContext?: NullableStringFieldUpdateOperationsInput | string | null
+    currentStep?: IntFieldUpdateOperationsInput | number
     analysisPhases?: AnalysisPhaseUncheckedUpdateManyWithoutDomainNestedInput
     analysisReports?: AnalysisReportUncheckedUpdateManyWithoutDomainNestedInput
     communityInsights?: CommunityInsightUncheckedUpdateManyWithoutDomainNestedInput
@@ -50676,6 +50824,7 @@ export namespace Prisma {
     intentPhrases?: string | null
     runAllModels?: boolean
     locationContext?: string | null
+    currentStep?: number
     analysisPhases?: AnalysisPhaseCreateNestedManyWithoutDomainInput
     analysisReports?: AnalysisReportCreateNestedManyWithoutDomainInput
     communityInsights?: CommunityInsightCreateNestedManyWithoutDomainInput
@@ -50713,6 +50862,7 @@ export namespace Prisma {
     intentPhrases?: string | null
     runAllModels?: boolean
     locationContext?: string | null
+    currentStep?: number
     analysisPhases?: AnalysisPhaseUncheckedCreateNestedManyWithoutDomainInput
     analysisReports?: AnalysisReportUncheckedCreateNestedManyWithoutDomainInput
     communityInsights?: CommunityInsightUncheckedCreateNestedManyWithoutDomainInput
@@ -50750,6 +50900,7 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     intent?: string | null
+    isCustom?: boolean
     communityInsights?: CommunityInsightCreateNestedManyWithoutKeywordInput
     generatedIntentPhrases?: GeneratedIntentPhraseCreateNestedManyWithoutKeywordInput
     intentClassificationResults?: IntentClassificationResultCreateNestedManyWithoutKeywordInput
@@ -50770,6 +50921,7 @@ export namespace Prisma {
     updatedAt?: Date | string
     domainId?: number | null
     intent?: string | null
+    isCustom?: boolean
     communityInsights?: CommunityInsightUncheckedCreateNestedManyWithoutKeywordInput
     generatedIntentPhrases?: GeneratedIntentPhraseUncheckedCreateNestedManyWithoutKeywordInput
     intentClassificationResults?: IntentClassificationResultUncheckedCreateNestedManyWithoutKeywordInput
@@ -50805,6 +50957,7 @@ export namespace Prisma {
     intentPhrases?: NullableStringFieldUpdateOperationsInput | string | null
     runAllModels?: BoolFieldUpdateOperationsInput | boolean
     locationContext?: NullableStringFieldUpdateOperationsInput | string | null
+    currentStep?: IntFieldUpdateOperationsInput | number
     analysisPhases?: AnalysisPhaseUpdateManyWithoutDomainNestedInput
     analysisReports?: AnalysisReportUpdateManyWithoutDomainNestedInput
     communityInsights?: CommunityInsightUpdateManyWithoutDomainNestedInput
@@ -50842,6 +50995,7 @@ export namespace Prisma {
     intentPhrases?: NullableStringFieldUpdateOperationsInput | string | null
     runAllModels?: BoolFieldUpdateOperationsInput | boolean
     locationContext?: NullableStringFieldUpdateOperationsInput | string | null
+    currentStep?: IntFieldUpdateOperationsInput | number
     analysisPhases?: AnalysisPhaseUncheckedUpdateManyWithoutDomainNestedInput
     analysisReports?: AnalysisReportUncheckedUpdateManyWithoutDomainNestedInput
     communityInsights?: CommunityInsightUncheckedUpdateManyWithoutDomainNestedInput
@@ -50885,6 +51039,7 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     intent?: NullableStringFieldUpdateOperationsInput | string | null
+    isCustom?: BoolFieldUpdateOperationsInput | boolean
     communityInsights?: CommunityInsightUpdateManyWithoutKeywordNestedInput
     generatedIntentPhrases?: GeneratedIntentPhraseUpdateManyWithoutKeywordNestedInput
     intentClassificationResults?: IntentClassificationResultUpdateManyWithoutKeywordNestedInput
@@ -50905,6 +51060,7 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     domainId?: NullableIntFieldUpdateOperationsInput | number | null
     intent?: NullableStringFieldUpdateOperationsInput | string | null
+    isCustom?: BoolFieldUpdateOperationsInput | boolean
     communityInsights?: CommunityInsightUncheckedUpdateManyWithoutKeywordNestedInput
     generatedIntentPhrases?: GeneratedIntentPhraseUncheckedUpdateManyWithoutKeywordNestedInput
     intentClassificationResults?: IntentClassificationResultUncheckedUpdateManyWithoutKeywordNestedInput
@@ -50924,6 +51080,7 @@ export namespace Prisma {
     intentPhrases?: string | null
     runAllModels?: boolean
     locationContext?: string | null
+    currentStep?: number
     analysisPhases?: AnalysisPhaseCreateNestedManyWithoutDomainInput
     analysisReports?: AnalysisReportCreateNestedManyWithoutDomainInput
     communityInsights?: CommunityInsightCreateNestedManyWithoutDomainInput
@@ -50961,6 +51118,7 @@ export namespace Prisma {
     intentPhrases?: string | null
     runAllModels?: boolean
     locationContext?: string | null
+    currentStep?: number
     analysisPhases?: AnalysisPhaseUncheckedCreateNestedManyWithoutDomainInput
     analysisReports?: AnalysisReportUncheckedCreateNestedManyWithoutDomainInput
     communityInsights?: CommunityInsightUncheckedCreateNestedManyWithoutDomainInput
@@ -50998,6 +51156,7 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     intent?: string | null
+    isCustom?: boolean
     communityInsights?: CommunityInsightCreateNestedManyWithoutKeywordInput
     communityMiningResults?: CommunityMiningResultCreateNestedManyWithoutKeywordInput
     generatedIntentPhrases?: GeneratedIntentPhraseCreateNestedManyWithoutKeywordInput
@@ -51018,6 +51177,7 @@ export namespace Prisma {
     updatedAt?: Date | string
     domainId?: number | null
     intent?: string | null
+    isCustom?: boolean
     communityInsights?: CommunityInsightUncheckedCreateNestedManyWithoutKeywordInput
     communityMiningResults?: CommunityMiningResultUncheckedCreateNestedManyWithoutKeywordInput
     generatedIntentPhrases?: GeneratedIntentPhraseUncheckedCreateNestedManyWithoutKeywordInput
@@ -51053,6 +51213,7 @@ export namespace Prisma {
     intentPhrases?: NullableStringFieldUpdateOperationsInput | string | null
     runAllModels?: BoolFieldUpdateOperationsInput | boolean
     locationContext?: NullableStringFieldUpdateOperationsInput | string | null
+    currentStep?: IntFieldUpdateOperationsInput | number
     analysisPhases?: AnalysisPhaseUpdateManyWithoutDomainNestedInput
     analysisReports?: AnalysisReportUpdateManyWithoutDomainNestedInput
     communityInsights?: CommunityInsightUpdateManyWithoutDomainNestedInput
@@ -51090,6 +51251,7 @@ export namespace Prisma {
     intentPhrases?: NullableStringFieldUpdateOperationsInput | string | null
     runAllModels?: BoolFieldUpdateOperationsInput | boolean
     locationContext?: NullableStringFieldUpdateOperationsInput | string | null
+    currentStep?: IntFieldUpdateOperationsInput | number
     analysisPhases?: AnalysisPhaseUncheckedUpdateManyWithoutDomainNestedInput
     analysisReports?: AnalysisReportUncheckedUpdateManyWithoutDomainNestedInput
     communityInsights?: CommunityInsightUncheckedUpdateManyWithoutDomainNestedInput
@@ -51133,6 +51295,7 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     intent?: NullableStringFieldUpdateOperationsInput | string | null
+    isCustom?: BoolFieldUpdateOperationsInput | boolean
     communityInsights?: CommunityInsightUpdateManyWithoutKeywordNestedInput
     communityMiningResults?: CommunityMiningResultUpdateManyWithoutKeywordNestedInput
     generatedIntentPhrases?: GeneratedIntentPhraseUpdateManyWithoutKeywordNestedInput
@@ -51153,6 +51316,7 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     domainId?: NullableIntFieldUpdateOperationsInput | number | null
     intent?: NullableStringFieldUpdateOperationsInput | string | null
+    isCustom?: BoolFieldUpdateOperationsInput | boolean
     communityInsights?: CommunityInsightUncheckedUpdateManyWithoutKeywordNestedInput
     communityMiningResults?: CommunityMiningResultUncheckedUpdateManyWithoutKeywordNestedInput
     generatedIntentPhrases?: GeneratedIntentPhraseUncheckedUpdateManyWithoutKeywordNestedInput
@@ -51172,6 +51336,7 @@ export namespace Prisma {
     intentPhrases?: string | null
     runAllModels?: boolean
     locationContext?: string | null
+    currentStep?: number
     analysisPhases?: AnalysisPhaseCreateNestedManyWithoutDomainInput
     analysisReports?: AnalysisReportCreateNestedManyWithoutDomainInput
     communityInsights?: CommunityInsightCreateNestedManyWithoutDomainInput
@@ -51209,6 +51374,7 @@ export namespace Prisma {
     intentPhrases?: string | null
     runAllModels?: boolean
     locationContext?: string | null
+    currentStep?: number
     analysisPhases?: AnalysisPhaseUncheckedCreateNestedManyWithoutDomainInput
     analysisReports?: AnalysisReportUncheckedCreateNestedManyWithoutDomainInput
     communityInsights?: CommunityInsightUncheckedCreateNestedManyWithoutDomainInput
@@ -51246,6 +51412,7 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     intent?: string | null
+    isCustom?: boolean
     communityInsights?: CommunityInsightCreateNestedManyWithoutKeywordInput
     communityMiningResults?: CommunityMiningResultCreateNestedManyWithoutKeywordInput
     generatedIntentPhrases?: GeneratedIntentPhraseCreateNestedManyWithoutKeywordInput
@@ -51266,6 +51433,7 @@ export namespace Prisma {
     updatedAt?: Date | string
     domainId?: number | null
     intent?: string | null
+    isCustom?: boolean
     communityInsights?: CommunityInsightUncheckedCreateNestedManyWithoutKeywordInput
     communityMiningResults?: CommunityMiningResultUncheckedCreateNestedManyWithoutKeywordInput
     generatedIntentPhrases?: GeneratedIntentPhraseUncheckedCreateNestedManyWithoutKeywordInput
@@ -51301,6 +51469,7 @@ export namespace Prisma {
     intentPhrases?: NullableStringFieldUpdateOperationsInput | string | null
     runAllModels?: BoolFieldUpdateOperationsInput | boolean
     locationContext?: NullableStringFieldUpdateOperationsInput | string | null
+    currentStep?: IntFieldUpdateOperationsInput | number
     analysisPhases?: AnalysisPhaseUpdateManyWithoutDomainNestedInput
     analysisReports?: AnalysisReportUpdateManyWithoutDomainNestedInput
     communityInsights?: CommunityInsightUpdateManyWithoutDomainNestedInput
@@ -51338,6 +51507,7 @@ export namespace Prisma {
     intentPhrases?: NullableStringFieldUpdateOperationsInput | string | null
     runAllModels?: BoolFieldUpdateOperationsInput | boolean
     locationContext?: NullableStringFieldUpdateOperationsInput | string | null
+    currentStep?: IntFieldUpdateOperationsInput | number
     analysisPhases?: AnalysisPhaseUncheckedUpdateManyWithoutDomainNestedInput
     analysisReports?: AnalysisReportUncheckedUpdateManyWithoutDomainNestedInput
     communityInsights?: CommunityInsightUncheckedUpdateManyWithoutDomainNestedInput
@@ -51381,6 +51551,7 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     intent?: NullableStringFieldUpdateOperationsInput | string | null
+    isCustom?: BoolFieldUpdateOperationsInput | boolean
     communityInsights?: CommunityInsightUpdateManyWithoutKeywordNestedInput
     communityMiningResults?: CommunityMiningResultUpdateManyWithoutKeywordNestedInput
     generatedIntentPhrases?: GeneratedIntentPhraseUpdateManyWithoutKeywordNestedInput
@@ -51401,6 +51572,7 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     domainId?: NullableIntFieldUpdateOperationsInput | number | null
     intent?: NullableStringFieldUpdateOperationsInput | string | null
+    isCustom?: BoolFieldUpdateOperationsInput | boolean
     communityInsights?: CommunityInsightUncheckedUpdateManyWithoutKeywordNestedInput
     communityMiningResults?: CommunityMiningResultUncheckedUpdateManyWithoutKeywordNestedInput
     generatedIntentPhrases?: GeneratedIntentPhraseUncheckedUpdateManyWithoutKeywordNestedInput
@@ -51503,6 +51675,7 @@ export namespace Prisma {
     intentPhrases?: string | null
     runAllModels?: boolean
     locationContext?: string | null
+    currentStep?: number
     analysisPhases?: AnalysisPhaseCreateNestedManyWithoutDomainInput
     analysisReports?: AnalysisReportCreateNestedManyWithoutDomainInput
     communityInsights?: CommunityInsightCreateNestedManyWithoutDomainInput
@@ -51540,6 +51713,7 @@ export namespace Prisma {
     intentPhrases?: string | null
     runAllModels?: boolean
     locationContext?: string | null
+    currentStep?: number
     analysisPhases?: AnalysisPhaseUncheckedCreateNestedManyWithoutDomainInput
     analysisReports?: AnalysisReportUncheckedCreateNestedManyWithoutDomainInput
     communityInsights?: CommunityInsightUncheckedCreateNestedManyWithoutDomainInput
@@ -51577,6 +51751,7 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     intent?: string | null
+    isCustom?: boolean
     communityInsights?: CommunityInsightCreateNestedManyWithoutKeywordInput
     communityMiningResults?: CommunityMiningResultCreateNestedManyWithoutKeywordInput
     intentClassificationResults?: IntentClassificationResultCreateNestedManyWithoutKeywordInput
@@ -51597,6 +51772,7 @@ export namespace Prisma {
     updatedAt?: Date | string
     domainId?: number | null
     intent?: string | null
+    isCustom?: boolean
     communityInsights?: CommunityInsightUncheckedCreateNestedManyWithoutKeywordInput
     communityMiningResults?: CommunityMiningResultUncheckedCreateNestedManyWithoutKeywordInput
     intentClassificationResults?: IntentClassificationResultUncheckedCreateNestedManyWithoutKeywordInput
@@ -51718,6 +51894,7 @@ export namespace Prisma {
     intentPhrases?: NullableStringFieldUpdateOperationsInput | string | null
     runAllModels?: BoolFieldUpdateOperationsInput | boolean
     locationContext?: NullableStringFieldUpdateOperationsInput | string | null
+    currentStep?: IntFieldUpdateOperationsInput | number
     analysisPhases?: AnalysisPhaseUpdateManyWithoutDomainNestedInput
     analysisReports?: AnalysisReportUpdateManyWithoutDomainNestedInput
     communityInsights?: CommunityInsightUpdateManyWithoutDomainNestedInput
@@ -51755,6 +51932,7 @@ export namespace Prisma {
     intentPhrases?: NullableStringFieldUpdateOperationsInput | string | null
     runAllModels?: BoolFieldUpdateOperationsInput | boolean
     locationContext?: NullableStringFieldUpdateOperationsInput | string | null
+    currentStep?: IntFieldUpdateOperationsInput | number
     analysisPhases?: AnalysisPhaseUncheckedUpdateManyWithoutDomainNestedInput
     analysisReports?: AnalysisReportUncheckedUpdateManyWithoutDomainNestedInput
     communityInsights?: CommunityInsightUncheckedUpdateManyWithoutDomainNestedInput
@@ -51798,6 +51976,7 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     intent?: NullableStringFieldUpdateOperationsInput | string | null
+    isCustom?: BoolFieldUpdateOperationsInput | boolean
     communityInsights?: CommunityInsightUpdateManyWithoutKeywordNestedInput
     communityMiningResults?: CommunityMiningResultUpdateManyWithoutKeywordNestedInput
     intentClassificationResults?: IntentClassificationResultUpdateManyWithoutKeywordNestedInput
@@ -51818,6 +51997,7 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     domainId?: NullableIntFieldUpdateOperationsInput | number | null
     intent?: NullableStringFieldUpdateOperationsInput | string | null
+    isCustom?: BoolFieldUpdateOperationsInput | boolean
     communityInsights?: CommunityInsightUncheckedUpdateManyWithoutKeywordNestedInput
     communityMiningResults?: CommunityMiningResultUncheckedUpdateManyWithoutKeywordNestedInput
     intentClassificationResults?: IntentClassificationResultUncheckedUpdateManyWithoutKeywordNestedInput
@@ -51853,6 +52033,7 @@ export namespace Prisma {
     intentPhrases?: string | null
     runAllModels?: boolean
     locationContext?: string | null
+    currentStep?: number
     analysisPhases?: AnalysisPhaseCreateNestedManyWithoutDomainInput
     analysisReports?: AnalysisReportCreateNestedManyWithoutDomainInput
     communityInsights?: CommunityInsightCreateNestedManyWithoutDomainInput
@@ -51890,6 +52071,7 @@ export namespace Prisma {
     intentPhrases?: string | null
     runAllModels?: boolean
     locationContext?: string | null
+    currentStep?: number
     analysisPhases?: AnalysisPhaseUncheckedCreateNestedManyWithoutDomainInput
     analysisReports?: AnalysisReportUncheckedCreateNestedManyWithoutDomainInput
     communityInsights?: CommunityInsightUncheckedCreateNestedManyWithoutDomainInput
@@ -51982,6 +52164,7 @@ export namespace Prisma {
     intentPhrases?: NullableStringFieldUpdateOperationsInput | string | null
     runAllModels?: BoolFieldUpdateOperationsInput | boolean
     locationContext?: NullableStringFieldUpdateOperationsInput | string | null
+    currentStep?: IntFieldUpdateOperationsInput | number
     analysisPhases?: AnalysisPhaseUpdateManyWithoutDomainNestedInput
     analysisReports?: AnalysisReportUpdateManyWithoutDomainNestedInput
     communityInsights?: CommunityInsightUpdateManyWithoutDomainNestedInput
@@ -52019,6 +52202,7 @@ export namespace Prisma {
     intentPhrases?: NullableStringFieldUpdateOperationsInput | string | null
     runAllModels?: BoolFieldUpdateOperationsInput | boolean
     locationContext?: NullableStringFieldUpdateOperationsInput | string | null
+    currentStep?: IntFieldUpdateOperationsInput | number
     analysisPhases?: AnalysisPhaseUncheckedUpdateManyWithoutDomainNestedInput
     analysisReports?: AnalysisReportUncheckedUpdateManyWithoutDomainNestedInput
     communityInsights?: CommunityInsightUncheckedUpdateManyWithoutDomainNestedInput
@@ -52102,6 +52286,7 @@ export namespace Prisma {
     intentPhrases?: string | null
     runAllModels?: boolean
     locationContext?: string | null
+    currentStep?: number
   }
 
   export type DomainUpdateWithoutUserInput = {
@@ -52115,6 +52300,7 @@ export namespace Prisma {
     intentPhrases?: NullableStringFieldUpdateOperationsInput | string | null
     runAllModels?: BoolFieldUpdateOperationsInput | boolean
     locationContext?: NullableStringFieldUpdateOperationsInput | string | null
+    currentStep?: IntFieldUpdateOperationsInput | number
     analysisPhases?: AnalysisPhaseUpdateManyWithoutDomainNestedInput
     analysisReports?: AnalysisReportUpdateManyWithoutDomainNestedInput
     communityInsights?: CommunityInsightUpdateManyWithoutDomainNestedInput
@@ -52151,6 +52337,7 @@ export namespace Prisma {
     intentPhrases?: NullableStringFieldUpdateOperationsInput | string | null
     runAllModels?: BoolFieldUpdateOperationsInput | boolean
     locationContext?: NullableStringFieldUpdateOperationsInput | string | null
+    currentStep?: IntFieldUpdateOperationsInput | number
     analysisPhases?: AnalysisPhaseUncheckedUpdateManyWithoutDomainNestedInput
     analysisReports?: AnalysisReportUncheckedUpdateManyWithoutDomainNestedInput
     communityInsights?: CommunityInsightUncheckedUpdateManyWithoutDomainNestedInput
@@ -52187,6 +52374,7 @@ export namespace Prisma {
     intentPhrases?: NullableStringFieldUpdateOperationsInput | string | null
     runAllModels?: BoolFieldUpdateOperationsInput | boolean
     locationContext?: NullableStringFieldUpdateOperationsInput | string | null
+    currentStep?: IntFieldUpdateOperationsInput | number
   }
 
   export type AnalysisPhaseCreateManyDomainInput = {
@@ -52339,6 +52527,7 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     intent?: string | null
+    isCustom?: boolean
   }
 
   export type KeywordAnalysisCreateManyDomainInput = {
@@ -52867,6 +53056,7 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     intent?: NullableStringFieldUpdateOperationsInput | string | null
+    isCustom?: BoolFieldUpdateOperationsInput | boolean
     communityInsights?: CommunityInsightUpdateManyWithoutKeywordNestedInput
     communityMiningResults?: CommunityMiningResultUpdateManyWithoutKeywordNestedInput
     generatedIntentPhrases?: GeneratedIntentPhraseUpdateManyWithoutKeywordNestedInput
@@ -52886,6 +53076,7 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     intent?: NullableStringFieldUpdateOperationsInput | string | null
+    isCustom?: BoolFieldUpdateOperationsInput | boolean
     communityInsights?: CommunityInsightUncheckedUpdateManyWithoutKeywordNestedInput
     communityMiningResults?: CommunityMiningResultUncheckedUpdateManyWithoutKeywordNestedInput
     generatedIntentPhrases?: GeneratedIntentPhraseUncheckedUpdateManyWithoutKeywordNestedInput
@@ -52905,6 +53096,7 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     intent?: NullableStringFieldUpdateOperationsInput | string | null
+    isCustom?: BoolFieldUpdateOperationsInput | boolean
   }
 
   export type KeywordAnalysisUpdateWithoutDomainInput = {

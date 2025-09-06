@@ -142,7 +142,8 @@ router.post('/', authenticateToken, asyncHandler(async (req: Request, res: Respo
         data: {
           url: normalizedUrl,
           userId: authReq.user.userId,
-          location: location || null
+          location: location || null,
+          currentStep: 0
         }
       });
       isNewDomain = true;
@@ -373,6 +374,56 @@ router.get('/:id', authenticateToken, asyncHandler(async (req: Request, res: Res
   } catch (error) {
     console.error('Error fetching domain:', error);
     res.status(500).json({ error: 'Failed to fetch domain information' });
+  }
+}));
+
+// PUT /api/domain/:id/current-step - Update domain current step
+router.put('/:id/current-step', authenticateToken, asyncHandler(async (req: Request, res: Response) => {
+  const authReq = req as AuthenticatedRequest;
+  const domainId = Number(req.params.id);
+  const { currentStep } = req.body;
+
+  if (!domainId || isNaN(domainId)) {
+    return res.status(400).json({ error: 'Invalid domain ID' });
+  }
+
+  if (currentStep === undefined || currentStep === null || currentStep < 0 || currentStep > 4) {
+    return res.status(400).json({ error: 'Current step must be between 0 and 4' });
+  }
+
+  try {
+    // Verify domain access
+    const domain = await prisma.domain.findFirst({
+      where: {
+        id: domainId,
+        userId: authReq.user.userId
+      }
+    });
+
+    if (!domain) {
+      return res.status(404).json({ error: 'Domain not found' });
+    }
+
+    // Update the current step
+    const updatedDomain = await prisma.domain.update({
+      where: { id: domainId },
+      data: { currentStep },
+      select: {
+        id: true,
+        url: true,
+        currentStep: true,
+        updatedAt: true
+      }
+    });
+
+    res.json({
+      success: true,
+      domain: updatedDomain
+    });
+
+  } catch (error) {
+    console.error('Error updating domain current step:', error);
+    res.status(500).json({ error: 'Failed to update domain current step' });
   }
 }));
 
