@@ -141,7 +141,8 @@ exports.Prisma.DomainScalarFieldEnum = {
   customKeywords: 'customKeywords',
   intentPhrases: 'intentPhrases',
   runAllModels: 'runAllModels',
-  locationContext: 'locationContext'
+  locationContext: 'locationContext',
+  currentStep: 'currentStep'
 };
 
 exports.Prisma.CrawlResultScalarFieldEnum = {
@@ -164,7 +165,8 @@ exports.Prisma.KeywordScalarFieldEnum = {
   createdAt: 'createdAt',
   updatedAt: 'updatedAt',
   domainId: 'domainId',
-  intent: 'intent'
+  intent: 'intent',
+  isCustom: 'isCustom'
 };
 
 exports.Prisma.PhraseScalarFieldEnum = {

@@ -1,6 +1,6 @@
 import { Router, Request, Response } from 'express';
 import { PrismaClient } from '../../generated/prisma';
-import { aiQueryService } from '../services/aiQueryService';
+import { aiQueryService, scoreResponseWithAI, analyzeResponseWithAI } from '../services/aiQueryService';
 import { authenticateToken, AuthenticatedRequest } from '../middleware/auth';
 import { analyzeCompetitors, suggestCompetitors } from '../services/geminiService';
 
@@ -83,6 +83,7 @@ router.get('/all', authenticateToken, asyncHandler(async (req: AuthenticatedRequ
         url: domain.url,
         context: domain.context,
         location: domain.location,
+        currentStep: domain.currentStep,
         createdAt: domain.createdAt,
         updatedAt: domain.updatedAt,
         lastAnalyzed: domain.dashboardAnalyses[0]?.updatedAt || domain.updatedAt,
@@ -501,6 +502,10 @@ router.get('/:domainId', authenticateToken, asyncHandler(async (req: Authenticat
           },
           dashboardAnalyses: {
             orderBy: { createdAt: 'asc' } // fetch full history for time series
+          },
+          competitorAnalyses: {
+            orderBy: { updatedAt: 'desc' },
+            take: 1
           }
         }
       });
@@ -651,14 +656,81 @@ router.get('/:domainId', authenticateToken, asyncHandler(async (req: Authenticat
           phrase.aiQueryResults.map((result: any) => ({
             ...result,
             keyword: keyword.term,
-            phraseText: phrase.phrase
+            phraseText: phrase.phrase,
+            // Include competitor data if available
+            competitors: result.competitorNames && result.competitorNames.length > 0 ? {
+              names: Array.isArray(result.competitorNames) ? result.competitorNames : [],
+              mentions: Array.isArray(result.competitorMentions) ? result.competitorMentions.map((mention: any) => ({
+                name: mention.name || mention.domain || '',
+                domain: mention.domain || mention.name || '',
+                position: mention.position || 0,
+                context: mention.context || '',
+                sentiment: mention.sentiment || 'neutral',
+                mentionType: mention.mentionType || 'text'
+              })) : [],
+              totalMentions: typeof result.competitorCount === 'number' ? result.competitorCount : (result.competitorMentions ? result.competitorMentions.length : 0)
+            } : undefined
           }))
         )
       );
-      console.log(`Successfully flattened ${flatAIQueryResults.length} AI query results`);
+      console.log(`Successfully flattened ${flatAIQueryResults.length} AI query results with competitor data`);
     } catch (flattenError) {
       console.error('Error flattening AI query results:', flattenError);
       flatAIQueryResults = [];
+    }
+
+    // Prepare competitor analysis data
+    let competitorData = null;
+    if (domain.competitorAnalyses && domain.competitorAnalyses.length > 0) {
+      const analysis = domain.competitorAnalyses[0];
+      
+      // Parse competitorList string to array
+      let competitorListArr: string[] = [];
+      if (analysis.competitorList) {
+        competitorListArr = analysis.competitorList
+          .split('\n')
+          .map((s: string) => s.replace(/^[-\s]+/, '').trim())
+          .filter(Boolean);
+      }
+
+      // Parse JSON fields safely
+      const safeParseArray = (val: any): any[] => {
+        try {
+          if (!val) return [];
+          if (typeof val === 'string') return JSON.parse(val);
+          if (Array.isArray(val)) return val;
+          return [];
+        } catch { return []; }
+      };
+
+      const safeParseObject = (val: any): Record<string, any> => {
+        try {
+          if (!val) return {};
+          if (typeof val === 'string') return JSON.parse(val);
+          if (typeof val === 'object') return val as Record<string, any>;
+          return {};
+        } catch { return {}; }
+      };
+
+      // Parse the stored data structure
+      const storedCompetitors = safeParseObject(analysis.competitors);
+      const storedMarketInsights = safeParseObject(analysis.marketInsights);
+      const storedStrategicRecommendations = safeParseObject(analysis.strategicRecommendations);
+      const storedCompetitiveAnalysis = safeParseObject(analysis.competitiveAnalysis);
+
+      competitorData = {
+        ...analysis,
+        competitorListArr,
+        competitors: storedCompetitors.newAnalysis || safeParseArray(analysis.competitors),
+        oldCompetitors: storedCompetitors.oldAnalysis || [],
+        marketInsights: storedMarketInsights.newAnalysis || safeParseObject(analysis.marketInsights),
+        oldMarketInsights: storedMarketInsights.oldAnalysis || {},
+        strategicRecommendations: storedStrategicRecommendations.newAnalysis || safeParseArray(analysis.strategicRecommendations),
+        oldStrategicRecommendations: storedStrategicRecommendations.oldAnalysis || [],
+        competitiveAnalysis: storedCompetitiveAnalysis.newAnalysis || safeParseObject(analysis.competitiveAnalysis),
+        oldCompetitiveAnalysis: storedCompetitiveAnalysis.oldAnalysis || {},
+        cached: true
+      };
     }
 
     // Prepare response data with error handling
@@ -686,7 +758,8 @@ router.get('/:domainId', authenticateToken, asyncHandler(async (req: Authenticat
         industryAnalysis,
         extraction: crawlData ? {
           tokenUsage: crawlData.tokenUsage || 0
-        } : undefined
+        } : undefined,
+        competitorData // Include competitor analysis data
       };
       console.log('Response data prepared successfully');
     } catch (responseError) {
@@ -936,6 +1009,316 @@ router.post('/:domainId/competitors', authenticateToken, async (req: any, res: a
   }
 });
 
+// POST /api/dashboard/:domainId/competitors/analyze-responses - Analyze competitors using existing AI responses
+router.post('/:domainId/competitors/analyze-responses', authenticateToken, async (req: any, res: any) => {
+  try {
+    const { domainId } = req.params;
+    const { competitors } = req.body;
+
+    // Check domain ownership
+    const domain = await prisma.domain.findUnique({
+      where: { id: parseInt(domainId) },
+      include: {
+        keywords: {
+          where: { isSelected: true },
+          include: {
+            generatedIntentPhrases: {
+              include: {
+                aiQueryResults: true
+              }
+            }
+          }
+        }
+      }
+    });
+
+    if (!domain) {
+      return res.status(404).json({ error: 'Domain not found' });
+    }
+
+    if (domain.userId !== req.user.userId) {
+      return res.status(403).json({ error: 'Access denied' });
+    }
+
+    if (!competitors || competitors.length === 0) {
+      return res.status(400).json({ error: 'Competitors list is required' });
+    }
+
+    // Check if analysis already exists with same competitor list
+    const existingAnalysis = await prisma.competitorAnalysis.findFirst({
+      where: { domainId: parseInt(domainId) },
+      orderBy: { updatedAt: 'desc' }
+    });
+
+    if (existingAnalysis) {
+      const normalizeList = (list: string[]): string[] =>
+        list
+          .map((s) => String(s))
+          .map((s) => s.replace(/^[-\s]+/, '').trim().toLowerCase())
+          .filter(Boolean)
+          .sort();
+
+      const existingListRaw = (existingAnalysis.competitorList || '')
+        .split('\n')
+        .map((s) => s)
+        .filter(Boolean);
+
+      const existingList = normalizeList(existingListRaw);
+      const incomingList = normalizeList(Array.isArray(competitors) ? competitors : []);
+
+      const listsMatch = existingList.length > 0 && existingList.length === incomingList.length && existingList.every((x, i) => x === incomingList[i]);
+
+      if (listsMatch) {
+        // Return cached analysis
+        const safeParseArray = (val: any): any[] => {
+          try {
+            if (!val) return [];
+            if (typeof val === 'string') return JSON.parse(val);
+            if (Array.isArray(val)) return val;
+            return [];
+          } catch { return []; }
+        };
+        const safeParseObject = (val: any): Record<string, any> => {
+          try {
+            if (!val) return {};
+            if (typeof val === 'string') return JSON.parse(val);
+            if (typeof val === 'object') return val as Record<string, any>;
+            return {};
+          } catch { return {}; }
+        };
+
+        const storedCompetitors = safeParseObject(existingAnalysis.competitors);
+        const storedMarketInsights = safeParseObject(existingAnalysis.marketInsights);
+        const storedStrategicRecommendations = safeParseObject(existingAnalysis.strategicRecommendations);
+        const storedCompetitiveAnalysis = safeParseObject(existingAnalysis.competitiveAnalysis);
+
+        return res.json({
+          ...existingAnalysis,
+          competitorListArr: existingListRaw.map((s) => s.replace(/^[-\s]+/, '').trim()).filter(Boolean),
+          competitors: storedCompetitors.newAnalysis || safeParseArray(existingAnalysis.competitors),
+          oldCompetitors: storedCompetitors.oldAnalysis || [],
+          marketInsights: storedMarketInsights.newAnalysis || safeParseObject(existingAnalysis.marketInsights),
+          oldMarketInsights: storedMarketInsights.oldAnalysis || {},
+          strategicRecommendations: storedStrategicRecommendations.newAnalysis || safeParseArray(existingAnalysis.strategicRecommendations),
+          oldStrategicRecommendations: storedStrategicRecommendations.oldAnalysis || [],
+          competitiveAnalysis: storedCompetitiveAnalysis.newAnalysis || safeParseObject(existingAnalysis.competitiveAnalysis),
+          oldCompetitiveAnalysis: storedCompetitiveAnalysis.oldAnalysis || {},
+          cached: true
+        });
+      }
+    }
+
+    // Collect all AI query results with phrase information
+    const allAIResults = domain.keywords.flatMap(keyword => 
+      keyword.generatedIntentPhrases.flatMap(phrase => 
+        phrase.aiQueryResults.map(result => ({
+          ...result,
+          phraseText: phrase.phrase || `Phrase ${phrase.id}`,
+          keywordText: keyword.term
+        }))
+      )
+    );
+
+    if (allAIResults.length === 0) {
+      return res.status(400).json({ error: 'No AI query results found for analysis' });
+    }
+
+    // Use the imported scoring function
+
+    // Analyze each competitor against each AI response
+    const competitorAnalysisResults = [];
+
+    for (const competitor of competitors) {
+      const competitorScores = [];
+      let totalScore = 0;
+      let totalRank = 0;
+      let totalMentions = 0;
+      let totalRelevance = 0;
+      let totalAccuracy = 0;
+      let totalSentiment = 0;
+      let totalOverall = 0;
+      let responseCount = 0;
+
+      for (const aiResult of allAIResults) {
+        try {
+          // First, analyze the response to detect all competitors
+          const responseAnalysis = await analyzeResponseWithAI(aiResult.response, domain.url);
+          
+          // Check if our target competitor is mentioned in this response
+          const competitorMention = responseAnalysis.competitors.mentions.find(mention => 
+            mention.name.toLowerCase().includes(competitor.toLowerCase()) ||
+            mention.domain.toLowerCase().includes(competitor.toLowerCase()) ||
+            competitor.toLowerCase().includes(mention.name.toLowerCase()) ||
+            competitor.toLowerCase().includes(mention.domain.toLowerCase())
+          );
+
+          if (competitorMention) {
+            // Calculate scores based on competitor mention
+            const presence = 1;
+            const rank = competitorMention.position;
+            const relevance = 4; // High relevance since competitor was found
+            const accuracy = competitorMention.mentionType === 'url' ? 5 : 
+                           competitorMention.mentionType === 'brand' ? 4 : 3;
+            const sentiment = competitorMention.sentiment === 'positive' ? 5 :
+                            competitorMention.sentiment === 'negative' ? 1 : 3;
+            const overall = (relevance + accuracy + sentiment) / 3;
+
+            competitorScores.push({
+              phraseId: aiResult.phraseId,
+              phraseText: aiResult.phraseText,
+              model: aiResult.model,
+              response: aiResult.response,
+              presence: presence,
+              rank: rank,
+              relevance: relevance,
+              accuracy: accuracy,
+              sentiment: sentiment,
+              overall: overall,
+              mentions: 1,
+              context: competitorMention.context,
+              highlightContext: competitorMention.context,
+              detectionMethod: competitorMention.mentionType,
+              competitors: responseAnalysis.competitors
+            });
+
+            totalScore += overall;
+            totalRank += rank;
+            totalMentions += 1;
+            totalRelevance += relevance;
+            totalAccuracy += accuracy;
+            totalSentiment += sentiment;
+            totalOverall += overall;
+            responseCount++;
+          }
+        } catch (error) {
+          console.error(`Error analyzing competitor ${competitor} in response ${aiResult.id}:`, error);
+        }
+      }
+
+      // Calculate averages
+      const avgScore = responseCount > 0 ? totalOverall / responseCount : 0;
+      const avgRank = responseCount > 0 ? totalRank / responseCount : 0;
+      const avgRelevance = responseCount > 0 ? totalRelevance / responseCount : 0;
+      const avgAccuracy = responseCount > 0 ? totalAccuracy / responseCount : 0;
+      const avgSentiment = responseCount > 0 ? totalSentiment / responseCount : 0;
+
+      competitorAnalysisResults.push({
+        competitor,
+        totalResponses: allAIResults.length,
+        foundInResponses: responseCount,
+        presenceRate: (responseCount / allAIResults.length) * 100,
+        avgScore: parseFloat(avgScore.toFixed(2)),
+        avgRank: parseFloat(avgRank.toFixed(2)),
+        avgRelevance: parseFloat(avgRelevance.toFixed(2)),
+        avgAccuracy: parseFloat(avgAccuracy.toFixed(2)),
+        avgSentiment: parseFloat(avgSentiment.toFixed(2)),
+        totalMentions,
+        detailedScores: competitorScores
+      });
+    }
+
+    // Sort competitors by average score (descending)
+    competitorAnalysisResults.sort((a, b) => b.avgScore - a.avgScore);
+
+    // Also run the old analysis for comparison
+    let oldAnalysisResults: Array<{
+      name: string;
+      domain: string;
+      strength: string;
+      marketShare: string;
+      keyStrengths: string[];
+      weaknesses: string[];
+      threatLevel: string;
+      recommendations: string[];
+      comparisonToDomain: {
+        keywordOverlap: string;
+        marketPosition: string;
+        competitiveAdvantage: string;
+        vulnerabilityAreas: string[];
+      };
+    }> = [];
+    let oldMarketInsights: any = {};
+    let oldStrategicRecommendations: any[] = [];
+    let oldCompetitiveAnalysis: any = {};
+    
+    try {
+      console.log('Running old competitor analysis...');
+      const oldAnalysis = await analyzeCompetitors(
+        domain.url,
+        `Domain analysis for ${domain.url} with competitors: ${competitors.join(', ')}`,
+        competitors,
+        domain.location || undefined
+      );
+      oldAnalysisResults = oldAnalysis.competitors;
+      oldMarketInsights = oldAnalysis.marketInsights;
+      oldStrategicRecommendations = oldAnalysis.strategicRecommendations;
+      oldCompetitiveAnalysis = oldAnalysis.competitiveAnalysis;
+      console.log('Old analysis completed:', oldAnalysisResults.length, 'competitors analyzed');
+      console.log('Old analysis market insights:', oldMarketInsights);
+      console.log('Old analysis strategic recommendations:', oldStrategicRecommendations.length);
+    } catch (error) {
+      console.error('Old analysis failed:', error);
+      // Continue with new analysis even if old analysis fails
+    }
+
+    // Save the analysis with both new and old data
+    const savedAnalysis = await prisma.competitorAnalysis.create({
+      data: {
+        domainId: parseInt(domainId),
+        competitorList: competitors.join('\n'),
+        competitors: JSON.stringify({
+          newAnalysis: competitorAnalysisResults,
+          oldAnalysis: oldAnalysisResults
+        }),
+        marketInsights: JSON.stringify({
+          newAnalysis: {
+            totalCompetitors: competitors.length,
+            totalResponses: allAIResults.length,
+            analysisDate: new Date().toISOString()
+          },
+          oldAnalysis: oldMarketInsights
+        }),
+        strategicRecommendations: JSON.stringify({
+          newAnalysis: [],
+          oldAnalysis: oldStrategicRecommendations
+        }),
+        competitiveAnalysis: JSON.stringify({
+          newAnalysis: {
+            analysisType: 'response_based',
+            totalPhrases: allAIResults.length,
+            competitorsAnalyzed: competitors.length
+          },
+          oldAnalysis: oldCompetitiveAnalysis
+        })
+      }
+    });
+
+    // Parse the saved data for response
+    const savedCompetitors = JSON.parse(savedAnalysis.competitors as string);
+    const savedMarketInsights = JSON.parse(savedAnalysis.marketInsights as string);
+    const savedStrategicRecommendations = JSON.parse(savedAnalysis.strategicRecommendations as string);
+    const savedCompetitiveAnalysis = JSON.parse(savedAnalysis.competitiveAnalysis as string);
+
+    res.json({
+      ...savedAnalysis,
+      competitorListArr: competitors,
+      competitors: savedCompetitors.newAnalysis,
+      oldCompetitors: savedCompetitors.oldAnalysis,
+      oldMarketInsights: savedMarketInsights.oldAnalysis,
+      oldStrategicRecommendations: savedStrategicRecommendations.oldAnalysis,
+      oldCompetitiveAnalysis: savedCompetitiveAnalysis.oldAnalysis,
+      marketInsights: savedMarketInsights.newAnalysis,
+      strategicRecommendations: savedStrategicRecommendations.newAnalysis,
+      competitiveAnalysis: savedCompetitiveAnalysis.newAnalysis,
+      cached: false
+    });
+
+  } catch (error) {
+    console.error('Error analyzing competitors from responses:', error);
+    res.status(500).json({ error: 'Failed to analyze competitors from responses' });
+  }
+});
+
 // GET /api/dashboard/:domainId/suggested-competitors - Get suggested competitors
 router.get('/:domainId/suggested-competitors', authenticateToken, async (req: any, res: any) => {
   try {
@@ -1053,38 +1436,82 @@ router.post('/:domainId/report', authenticateToken, asyncHandler(async (req: Aut
     console.log('Report Generation - Selected phrases:', selectedPhrases.length);
     console.log('Report Generation - Selected phrases details:', selectedPhrases.map((p: any) => ({ id: p.id, text: p.text || p.phrase || '', keyword: domain.keywords.find((kw: any) => kw.generatedIntentPhrases.some((ph: any) => ph.id === p.id))?.term })));
 
-    // Calculate overall score based on various metrics
+    // Calculate overall score based on various metrics with improved domain presence handling
     const calculateOverallScore = () => {
       let totalScore = 0;
       let totalWeight = 0;
 
-      // Phrase Performance (40% weight) - based on selected phrases only
-      const phrasePerformance = selectedPhrases.length > 0 ? 
-        selectedPhrases.reduce((sum, phrase) => sum + (phrase.relevanceScore || 0), 0) / selectedPhrases.length : 0;
+      // Enhanced Phrase Performance (40% weight) - now considers domain presence and quality
+      let phrasePerformance = 0;
+      if (selectedPhrases.length > 0) {
+        // Get AI query results for selected phrases to check domain presence
+        const phraseScores = selectedPhrases.map(phrase => {
+          // Check if this phrase has AI query results
+          const aiResults = phrase.aiQueryResults || [];
+          if (aiResults.length === 0) {
+            // No AI results yet - use relevance score as fallback
+            return (phrase.relevanceScore || 0) * 0.5; // Reduce weight for phrases without AI analysis
+          }
+          
+          // Calculate average score from AI results
+          const avgOverall = aiResults.reduce((sum, result) => sum + (result.overall || 0), 0) / aiResults.length;
+          const avgPresence = aiResults.reduce((sum, result) => sum + (result.presence || 0), 0) / aiResults.length;
+          
+          // If domain is not present in any AI result, score is 0
+          if (avgPresence === 0) {
+            return 0;
+          }
+          
+          // Combine relevance score with AI analysis results
+          const relevanceScore = phrase.relevanceScore || 0;
+          const aiScore = avgOverall * 20; // Convert 1-5 scale to 0-100 scale
+          
+          return (relevanceScore * 0.6) + (aiScore * 0.4); // Weighted combination
+        });
+        
+        phrasePerformance = phraseScores.reduce((sum, score) => sum + score, 0) / phraseScores.length;
+      }
       totalScore += phrasePerformance * 0.4;
       totalWeight += 0.4;
 
-      // Keyword Opportunity (25% weight) - based on keywords that have selected phrases
-      const keywordOpportunity = keywordsWithSelectedPhrases.length > 0 ?
-        keywordsWithSelectedPhrases.reduce((sum, kw) => {
+      // Enhanced Keyword Opportunity (25% weight) - considers domain presence in AI results
+      let keywordOpportunity = 0;
+      if (keywordsWithSelectedPhrases.length > 0) {
+        const keywordScores = keywordsWithSelectedPhrases.map(kw => {
           const difficulty = parseFloat(kw.difficulty) || 50;
-          return sum + (difficulty < 50 ? 90 : difficulty < 70 ? 70 : 50);
-        }, 0) / keywordsWithSelectedPhrases.length : 0;
+          let baseScore = difficulty < 50 ? 90 : difficulty < 70 ? 70 : 50;
+          
+          // Check if any phrases for this keyword have domain presence
+          const hasDomainPresence = kw.generatedIntentPhrases.some(phrase => {
+            const aiResults = phrase.aiQueryResults || [];
+            return aiResults.some(result => result.presence > 0);
+          });
+          
+          // Reduce score if no domain presence found
+          if (!hasDomainPresence) {
+            baseScore *= 0.3; // Significantly reduce score for keywords with no domain presence
+          }
+          
+          return baseScore;
+        });
+        
+        keywordOpportunity = keywordScores.reduce((sum, score) => sum + score, 0) / keywordScores.length;
+      }
       totalScore += keywordOpportunity * 0.25;
       totalWeight += 0.25;
 
-      // Domain Authority/Pages (20% weight)
+      // Domain Authority/Pages (20% weight) - unchanged
       const domainAuthority = domain.crawlResults[0]?.pagesScanned ? 
         Math.min(100, (domain.crawlResults[0].pagesScanned / 100) * 100) : 50;
       totalScore += domainAuthority * 0.2;
       totalWeight += 0.2;
 
-      // On-Page Optimization (10% weight)
+      // On-Page Optimization (10% weight) - unchanged
       const onPageOptimization = domain.semanticAnalyses[0] ? 88 : 50;
       totalScore += onPageOptimization * 0.1;
       totalWeight += 0.1;
 
-      // Competitor Gaps (5% weight)
+      // Competitor Gaps (5% weight) - unchanged
       const competitorGaps = 92; // Default high score
       totalScore += competitorGaps * 0.05;
       totalWeight += 0.05;

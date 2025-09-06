@@ -41,6 +41,291 @@ setInterval(() => {
   }
 }, 5 * 60 * 1000);
 
+// Bulk reanalyze phrases endpoint
+router.post('/reanalyze-phrases', authenticateToken, async (req: Request, res: Response) => {
+  try {
+    const { phraseIds, domain, context, location } = req.body;
+    
+    if (!phraseIds || !Array.isArray(phraseIds) || phraseIds.length === 0) {
+      return res.status(400).json({ error: 'Phrase IDs array is required' });
+    }
+
+    console.log(`Bulk reanalyzing ${phraseIds.length} phrases with their respective models`);
+
+    const results = [];
+    const errors = [];
+
+    // Process each phrase with its respective model
+    for (const phraseId of phraseIds) {
+      try {
+        // Get existing AI query results for this phrase to determine which models to re-analyze
+        const existingResults = await prisma.aIQueryResult.findMany({
+          where: { phraseId: parseInt(phraseId) },
+          select: { model: true }
+        });
+
+        if (existingResults.length === 0) {
+          errors.push({ phraseId: parseInt(phraseId), error: 'No existing AI query results found for this phrase' });
+          continue;
+        }
+
+        // Get the phrase details
+        const generatedPhrase = await prisma.generatedIntentPhrase.findUnique({
+          where: { id: parseInt(phraseId) },
+          include: {
+            keyword: {
+              include: {
+                domain: true
+              }
+            }
+          }
+        });
+        
+        if (!generatedPhrase) {
+          errors.push({ phraseId: parseInt(phraseId), error: 'Phrase not found' });
+          continue;
+        }
+
+        const phrase = {
+          id: generatedPhrase.id,
+          text: generatedPhrase.phrase,
+          keywordId: generatedPhrase.keywordId,
+          keyword: generatedPhrase.keyword
+        };
+
+        const domainData = phrase.keyword?.domain;
+        if (!domainData) {
+          errors.push({ phraseId: parseInt(phraseId), error: 'Domain data not found' });
+          continue;
+        }
+        
+        const targetDomain = domain || domainData.url;
+        const brandContext = context || domainData.context;
+
+        // Re-analyze each existing model for this phrase
+        for (const existingResult of existingResults) {
+          const model = existingResult.model;
+          
+          console.log(`Reanalyzing phrase ${phraseId} with model ${model} for domain ${targetDomain}`);
+
+          // Query the AI model with the phrase
+          const queryResult = await aiQueryService.query(
+            phrase.text,
+            model as 'GPT-4o' | 'Claude 3' | 'Gemini 1.5',
+            targetDomain,
+            location
+          );
+
+          // Score the response
+          const scoringResult = await aiQueryService.scoreResponse(
+            phrase.text,
+            queryResult.response,
+            model,
+            targetDomain,
+            location
+          );
+
+          // Update the existing AI query result
+          const updatedResult = await prisma.aIQueryResult.updateMany({
+            where: {
+              phraseId: parseInt(phraseId),
+              model: model
+            },
+            data: {
+              response: queryResult.response,
+              latency: 0,
+              cost: queryResult.cost || 0,
+              presence: scoringResult.presence,
+              relevance: scoringResult.relevance,
+              accuracy: scoringResult.accuracy,
+              sentiment: scoringResult.sentiment,
+              overall: scoringResult.overall,
+              // Add competitor fields
+              competitorNames: scoringResult.competitors?.names,
+              competitorMentions: scoringResult.competitors?.mentions,
+              competitorCount: scoringResult.competitors?.totalMentions,
+              competitorDomains: scoringResult.competitors?.mentions?.map((m: any) => m.domain),
+              competitorUrls: scoringResult.competitorUrls,
+              competitorMatchScore: scoringResult.competitorMatchScore
+            }
+          });
+
+          results.push({
+            phraseId: parseInt(phraseId),
+            model,
+            success: true,
+            scores: scoringResult
+          });
+        }
+
+      } catch (error) {
+        console.error(`Error reanalyzing phrase ${phraseId}:`, error);
+        errors.push({ 
+          phraseId: parseInt(phraseId), 
+          error: error instanceof Error ? error.message : 'Unknown error' 
+        });
+      }
+    }
+
+    res.json({
+      success: true,
+      results,
+      errors,
+      summary: {
+        total: results.length + errors.length,
+        successful: results.length,
+        failed: errors.length
+      }
+    });
+
+  } catch (error) {
+    console.error('Error in bulk reanalyze:', error);
+    res.status(500).json({ 
+      error: 'Failed to bulk reanalyze phrases',
+      details: error instanceof Error ? error.message : 'Unknown error'
+    });
+  }
+});
+
+// Reanalyze individual phrase endpoint
+router.post('/reanalyze-phrase', authenticateToken, async (req: Request, res: Response) => {
+  try {
+    const { phraseId, model, domain, context, location } = req.body;
+    
+    if (!phraseId || !model) {
+      return res.status(400).json({ error: 'Phrase ID and model are required' });
+    }
+
+    // Get the phrase from generatedIntentPhrase table only
+    const generatedPhrase = await prisma.generatedIntentPhrase.findUnique({
+      where: { id: parseInt(phraseId) },
+      include: {
+        keyword: {
+          include: {
+            domain: true
+          }
+        }
+      }
+    });
+    
+    if (!generatedPhrase) {
+      return res.status(404).json({ error: 'Phrase not found' });
+    }
+
+    // Convert generatedIntentPhrase to phrase format for compatibility
+    const phrase = {
+      id: generatedPhrase.id,
+      text: generatedPhrase.phrase,
+      keywordId: generatedPhrase.keywordId,
+      keyword: generatedPhrase.keyword
+    };
+
+    const domainData = phrase.keyword?.domain;
+    if (!domainData) {
+      return res.status(404).json({ error: 'Domain data not found' });
+    }
+    const targetDomain = domain || domainData.url;
+    const brandContext = context || domainData.context;
+
+    console.log(`Reanalyzing phrase ${phraseId} with model ${model} for domain ${targetDomain}`);
+
+    // Query the AI model with the phrase
+    const queryResult = await aiQueryService.query(
+      phrase.text,
+      model as 'GPT-4o' | 'Claude 3' | 'Gemini 1.5',
+      targetDomain,
+      location
+    );
+
+    // Score the response
+    const scoringResult = await aiQueryService.scoreResponse(
+      phrase.text,
+      queryResult.response,
+      model,
+      targetDomain,
+      location
+    );
+
+    // Update the existing AI query result
+    const updatedResult = await prisma.aIQueryResult.updateMany({
+      where: {
+        phraseId: parseInt(phraseId),
+        model: model
+      },
+      data: {
+        response: queryResult.response,
+        latency: 0, // Default latency since it's not returned by the service
+        cost: queryResult.cost || 0,
+        presence: scoringResult.presence,
+        relevance: scoringResult.relevance,
+        accuracy: scoringResult.accuracy,
+        sentiment: scoringResult.sentiment,
+        overall: scoringResult.overall,
+        // Add competitor fields
+        competitorNames: scoringResult.competitors?.names,
+        competitorMentions: scoringResult.competitors?.mentions,
+        competitorCount: scoringResult.competitors?.totalMentions,
+        competitorDomains: scoringResult.competitors?.mentions?.map((m: any) => m.domain),
+        competitorUrls: scoringResult.competitorUrls,
+        competitorMatchScore: scoringResult.competitorMatchScore
+      }
+    });
+
+    if (updatedResult.count === 0) {
+      // If no existing result found, create a new one
+      await prisma.aIQueryResult.create({
+        data: {
+          phraseId: parseInt(phraseId),
+          model: model,
+          response: queryResult.response,
+          latency: 0, // Default latency since it's not returned by the service
+          cost: queryResult.cost || 0,
+          presence: scoringResult.presence,
+          relevance: scoringResult.relevance,
+          accuracy: scoringResult.accuracy,
+          sentiment: scoringResult.sentiment,
+          overall: scoringResult.overall,
+          // Add competitor fields
+          competitorNames: scoringResult.competitors?.names,
+          competitorMentions: scoringResult.competitors?.mentions,
+          competitorCount: scoringResult.competitors?.totalMentions,
+          competitorDomains: scoringResult.competitors?.mentions?.map((m: any) => m.domain),
+          competitorUrls: scoringResult.competitorUrls,
+          competitorMatchScore: scoringResult.competitorMatchScore
+        }
+      });
+    }
+
+    // Return the updated result
+    const result = await prisma.aIQueryResult.findFirst({
+      where: {
+        phraseId: parseInt(phraseId),
+        model: model
+      },
+      include: {
+        phrase: {
+          include: {
+            keyword: true
+          }
+        }
+      }
+    });
+
+    res.json({
+      success: true,
+      result: result,
+      message: 'Phrase reanalyzed successfully'
+    });
+
+  } catch (error) {
+    console.error('Error reanalyzing phrase:', error);
+    res.status(500).json({ 
+      error: 'Failed to reanalyze phrase',
+      details: error instanceof Error ? error.message : 'Unknown error'
+    });
+  }
+});
+
 // AI-powered scoring logic with timeout
 async function scoreResponseWithAI(phrase: string, response: string, model: string, domain?: string, location?: string) {
   const timeoutPromise = new Promise((_, reject) => 
@@ -63,7 +348,7 @@ async function scoreResponseWithAI(phrase: string, response: string, model: stri
   }
 }
 
-// Basic fallback scoring when AI fails
+// Enhanced fallback scoring when AI fails - properly handles domain presence
 function basicFallbackScoring(phrase: string, response: string, domain?: string, location?: string) {
   const lowerResponse = response.toLowerCase();
   const target = domain ? domain.toLowerCase().replace(/^https?:\/\//, '').replace(/^www\./, '') : '';
@@ -106,20 +391,62 @@ function basicFallbackScoring(phrase: string, response: string, domain?: string,
     totalMentions: domains.length
   };
   
+  // CRITICAL: If domain is not present, return all zeros
+  if (presence === 0) {
+    return {
+      presence: 0,
+      relevance: 0,
+      accuracy: 0,
+      sentiment: 0,
+      overall: 0,
+      domainRank: 0,
+      foundDomains: [],
+      confidence: 0,
+      sources: ['Fallback Analysis'],
+      competitorUrls: [],
+      competitorMatchScore: 0,
+      comprehensiveness: 0,
+      context: 'not_found',
+      mentions: 0,
+      highlightContext: '',
+      detectionMethod: 'none',
+      competitors
+    };
+  }
+  
+  // Domain is present - calculate quality-based scores
+  const responseLength = response.length;
+  const comprehensiveness = responseLength > 1000 ? 5 : responseLength > 800 ? 4 : responseLength > 600 ? 3 : responseLength > 400 ? 2 : 1;
+  
+  // Enhanced relevance scoring
+  const phraseWords = phrase.toLowerCase().split(/\s+/).filter(word => word.length > 3);
+  const responseWords = response.toLowerCase().split(/\s+/);
+  const matchedWords = phraseWords.filter(word => responseWords.includes(word));
+  const relevance = Math.min(5, Math.max(1, (matchedWords.length / phraseWords.length) * 5));
+  
+  // Enhanced accuracy based on detection method
+  const accuracy = detectionMethod === 'text' ? 3 : 2;
+  
+  // Enhanced sentiment (neutral for fallback)
+  const sentiment = 3;
+  
+  // Enhanced overall scoring
+  const overall = Math.max(1, Math.round((rank / 10) * 5));
+  
   return {
     presence,
-    relevance: 3,
-    accuracy: 3,
-    sentiment: 3,
-    overall: presence > 0 ? Math.max(1, Math.round((rank / 10) * 5)) : 0,
+    relevance,
+    accuracy,
+    sentiment,
+    overall,
     domainRank: rank || undefined,
-    foundDomains: presence > 0 ? [domain || ''] : [],
+    foundDomains: [domain || ''],
     confidence: 60,
     sources: ['Fallback Analysis'],
     competitorUrls: domains.slice(0, 5).map(d => `https://${d}`),
     competitorMatchScore: domains.length * 10,
-    comprehensiveness: response.length > 500 ? 3 : 2,
-    context: presence > 0 ? 'neutral' : 'not_found',
+    comprehensiveness,
+    context: 'neutral',
     mentions,
     highlightContext,
     detectionMethod,
@@ -758,6 +1085,19 @@ async function processQueryBatch(
                   totalMentions: typeof (existingResult as any).competitorCount === 'number' ? (existingResult as any).competitorCount : ((existingResult as any).competitorMentions ? (existingResult as any).competitorMentions.length : 0)
                 }
               },
+              // Add competitor data at the top level for easy access
+              competitors: {
+                names: (existingResult as any).competitorNames || [],
+                mentions: Array.isArray((existingResult as any).competitorMentions) ? (existingResult as any).competitorMentions.map((mention: any) => ({
+                  name: mention.name || mention.domain || '',
+                  domain: mention.domain || mention.name || '',
+                  position: mention.position || 0,
+                  context: mention.context || '',
+                  sentiment: mention.sentiment || 'neutral',
+                  mentionType: mention.mentionType || 'text'
+                })) : [],
+                totalMentions: typeof (existingResult as any).competitorCount === 'number' ? (existingResult as any).competitorCount : ((existingResult as any).competitorMentions ? (existingResult as any).competitorMentions.length : 0)
+              },
               aiQueryResultId: existingResult.id,
               phraseId: phraseRecord.id
             };
@@ -885,6 +1225,8 @@ async function processQueryBatch(
             sources: scores.sources,
             competitorUrls: scores.competitorUrls,
             competitorMatchScore: scores.competitorMatchScore,
+            // Add competitor data at the top level for easy access
+            competitors: scoresWithCompetitors.competitors,
             aiQueryResultId: aiQueryResultRecord ? aiQueryResultRecord.id : undefined,
             phraseId: phraseRecord ? phraseRecord.id : undefined
           };
@@ -1704,6 +2046,23 @@ router.get('/results/:domainId', authenticateToken, asyncHandler(async (req: Aut
       const finalHighlightContext = (result as any).highlightContext || undefined;
       const finalDetectionMethod = (result as any).detectionMethod || undefined;
 
+      const competitorData = {
+        names: (result as any).competitorNames || derivedCompetitorNames || [],
+        mentions: Array.isArray((result as any).competitorMentions) && (result as any).competitorMentions.length > 0 ? 
+          (result as any).competitorMentions.map((mention: any) => ({
+            name: mention.name || mention.domain || '',
+            domain: mention.domain || mention.name || '',
+            position: mention.position || 0,
+            context: mention.context || '',
+            sentiment: mention.sentiment || 'neutral',
+            mentionType: mention.mentionType || 'text'
+          })) : 
+          (derivedCompetitorMentions || []),
+        totalMentions: typeof (result as any).competitorCount === 'number' ? (result as any).competitorCount : 
+          ((result as any).competitorMentions ? (result as any).competitorMentions.length : 
+           (derivedCompetitorMentions ? derivedCompetitorMentions.length : 0))
+      };
+
       return {
         phrase: phraseText,
         keyword: keywordTerm,
@@ -1728,23 +2087,10 @@ router.get('/results/:domainId', authenticateToken, asyncHandler(async (req: Aut
           mentions: finalMentions,
           highlightContext: finalHighlightContext,
           detectionMethod: finalDetectionMethod,
-          competitors: {
-            names: (result as any).competitorNames || derivedCompetitorNames || [],
-            mentions: Array.isArray((result as any).competitorMentions) && (result as any).competitorMentions.length > 0 ? 
-              (result as any).competitorMentions.map((mention: any) => ({
-                name: mention.name || mention.domain || '',
-                domain: mention.domain || mention.name || '',
-                position: mention.position || 0,
-                context: mention.context || '',
-                sentiment: mention.sentiment || 'neutral',
-                mentionType: mention.mentionType || 'text'
-              })) : 
-              (derivedCompetitorMentions || []),
-            totalMentions: typeof (result as any).competitorCount === 'number' ? (result as any).competitorCount : 
-              ((result as any).competitorMentions ? (result as any).competitorMentions.length : 
-               (derivedCompetitorMentions ? derivedCompetitorMentions.length : 0))
-          }
+          competitors: competitorData
         },
+        // Add competitor data at the top level for easy access
+        competitors: competitorData,
         progress: 100
       };
     });
