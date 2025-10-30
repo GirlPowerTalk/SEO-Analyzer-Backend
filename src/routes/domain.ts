@@ -427,4 +427,75 @@ router.put('/:id/current-step', authenticateToken, asyncHandler(async (req: Requ
   }
 }));
 
+// DELETE /api/domain/:id - Delete a domain and related records
+router.delete('/:id', authenticateToken, asyncHandler(async (req: Request, res: Response) => {
+  const authReq = req as AuthenticatedRequest;
+  const domainId = Number(req.params.id);
+
+  if (!domainId || isNaN(domainId)) {
+    return res.status(400).json({ error: 'Invalid domain ID' });
+  }
+
+  // Verify the domain belongs to the user
+  const domain = await prisma.domain.findFirst({
+    where: { id: domainId, userId: authReq.user.userId },
+    select: { id: true }
+  });
+
+  if (!domain) {
+    return res.status(404).json({ error: 'Domain not found' });
+  }
+
+  // Collect keyword and phrase ids for cleanup of dependent tables without domainId
+  const keywords = await prisma.keyword.findMany({ where: { domainId }, select: { id: true } });
+  const keywordIds = keywords.map(k => k.id);
+  const phrases = keywordIds.length > 0
+    ? await prisma.phrase.findMany({ where: { keywordId: { in: keywordIds } }, select: { id: true } })
+    : [];
+  const phraseIds = phrases.map(p => p.id);
+
+  // GeneratedIntentPhrase and AIQueryResult cleanup
+  const generatedPhrases = await prisma.generatedIntentPhrase.findMany({ where: { domainId }, select: { id: true } });
+  const generatedPhraseIds = generatedPhrases.map(p => p.id);
+  if (generatedPhraseIds.length > 0) {
+    await prisma.aIQueryResult.deleteMany({ where: { phraseId: { in: generatedPhraseIds } } });
+  }
+  await prisma.relevanceScoreResult.deleteMany({ where: { domainId } });
+  await prisma.generatedIntentPhrase.deleteMany({ where: { domainId } });
+
+  // Cleanup models that reference domainId directly (batched where possible)
+  await prisma.analysisPhase.deleteMany({ where: { domainId } });
+  await prisma.analysisReport.deleteMany({ where: { domainId } });
+  await prisma.communityInsight.deleteMany({ where: { domainId } });
+  await prisma.communityMiningResult.deleteMany({ where: { domainId } });
+  await prisma.competitorAnalysis.deleteMany({ where: { domainId } });
+  await prisma.competitorTracking.deleteMany({ where: { domainId } });
+  await prisma.crawlResult.deleteMany({ where: { domainId } });
+  await prisma.dashboardAnalysis.deleteMany({ where: { domainId } });
+  await prisma.intentClassification.deleteMany({ where: { domainId } });
+  await prisma.intentPhraseGeneration.deleteMany({ where: { domainId } });
+  await prisma.intentClassificationResult.deleteMany({ where: { domainId } });
+  await prisma.keywordAnalysis.deleteMany({ where: { domainId } });
+  await prisma.modelPerformance.deleteMany({ where: { domainId } });
+  await prisma.performanceInsight.deleteMany({ where: { domainId } });
+  await prisma.searchPattern.deleteMany({ where: { domainId } });
+  await prisma.searchPatternResult.deleteMany({ where: { domainId } });
+  await prisma.searchVolumeClassification.deleteMany({ where: { domainId } });
+  await prisma.semanticAnalysis.deleteMany({ where: { domainId } });
+  await prisma.suggestedCompetitor.deleteMany({ where: { domainId } });
+
+  // Cleanup phrase-dependent models then phrases then keywords
+  if (phraseIds.length > 0) {
+    await prisma.phraseScore.deleteMany({ where: { phraseId: { in: phraseIds } } });
+    await prisma.phraseIntentClassification.deleteMany({ where: { phraseId: { in: phraseIds } } });
+    await prisma.phrase.deleteMany({ where: { id: { in: phraseIds } } });
+  }
+  await prisma.keyword.deleteMany({ where: { domainId } });
+
+  // Finally, delete the domain
+  await prisma.domain.delete({ where: { id: domainId } });
+
+  res.json({ success: true });
+}));
+
 export default router; 
